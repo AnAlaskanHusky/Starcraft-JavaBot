@@ -1,0 +1,104 @@
+package javaBot;
+	import java.util.*;
+	import bwapi.*;
+	
+
+public class Minerals {
+	private int[][] mineralGathererArray = new int[1000][4]; 
+	private int numberOfGatherers = 0; 
+	
+	//public int getListOfMinerals(int listIndex) {
+	//	return listOfMinerals.get(listIndex);	
+	//}
+	
+	public void initializePatches(Game game) {
+		int counter = 0; 
+		for (int i = 0; i < mineralGathererArray.length; i++) {
+			for (int j = 0; j < 4; j++) {
+				mineralGathererArray[i][j] = -1; 
+			}
+		}
+		
+		for (Unit mineralPatch : game.getMinerals()) {
+			mineralGathererArray[counter][0] = mineralPatch.getID();
+			counter = counter + 1; 
+		}
+	}
+	
+	public void assignWorker(Game game, int workerID) {
+		LinkedList<Integer> distances = new LinkedList<Integer>();
+		LinkedList<Integer> arrayPosition = new LinkedList<Integer>(); 
+		//int[] distances = new int[1000]; 
+		
+		// determine distances		
+		for(int i = 0; i < mineralGathererArray.length; i++) {									
+			if (mineralGathererArray[i][0]!=-1) {
+				distances.add(game.getUnit(mineralGathererArray[i][0]).getDistance(game.getUnit(workerID)));
+				//unitID.add(game.getUnit(mineralGathererArray[i][0])); 
+				arrayPosition.add(i);
+			}
+		}
+		
+		// determine availability of mineral patch 
+		int row = 0;  
+		int emptySlots = 0;
+		int mostSlots = 0;
+		int shortestDistance = Integer.MAX_VALUE;
+		int bestRow = 0; 
+		boolean checkRow = false; 
+		
+		for (int i = arrayPosition.size() - 1; i >= 0; i--) {
+			emptySlots = 0; 
+			checkRow = false; 
+			for (int j = 1; j < 4; j++) {
+				if(mineralGathererArray[i][j]==-1) {
+					emptySlots = emptySlots + 1; 
+				}
+			}
+			
+			if (emptySlots > 0) {
+				if (emptySlots>1) {
+					checkRow = true; 
+				}else {
+					if (emptySlots >= mostSlots) {
+						mostSlots = emptySlots; 
+						checkRow = true; 
+					}
+				}
+			}
+			
+			if (checkRow) {
+				if (distances.get(i) < shortestDistance) {
+					shortestDistance = distances.get(i);
+					bestRow = i; 
+				}
+			}
+			
+			
+		}
+		
+		
+		// assign mineral; 
+		for (int j = 1; j < 4 ; j++) {
+			if (mineralGathererArray[bestRow][j]== -1 ) {
+				mineralGathererArray[bestRow][j]= workerID; 
+				break; 
+			}
+		}
+		
+		game.getUnit(workerID).gather(game.getUnit(mineralGathererArray[bestRow][0])); 
+
+	}
+	
+	public void updateListOfMineralPatches(Game game) {
+		 
+		for (Unit mineralPatch : game.getMinerals()) {
+			//listOfMinerals.add(mineralPatch.getID());
+			
+		}
+	
+	}
+	
+	
+	
+}

@@ -1,0 +1,415 @@
+package javaBot;
+
+import bwapi.*;
+import java.util.*;
+
+public class GameMaps {
+
+	// buildable Location Map uses Matrix Convention 
+	private boolean[][] buildableLocations; 
+	private int[][] groundInfluence;
+	private int[][] airInfluence;
+	
+	private final Map<UnitType,boolean[][]> buildingSize = initializeBuildingSize();		
+	private final Map<UnitType,boolean[][]> cancelledBuildingSize = initializeCancelledBuildingSize();		
+
+	
+	private void addBuilding(Unit unit) {
+		UnitType unitType = unit.getType();
+		int x = unit.getTilePosition().getX();
+		int y = unit.getTilePosition().getY();
+		int row = y;
+		int col = x; 
+		
+		//boolean[][] buildLayout = buildingSize.get(unitType);
+
+		boolean[][] buildLayout = getBuildLayout(unitType);
+		switchTiles(row, col, buildLayout);
+		
+		//if (buildLayout == null){
+		//	height = unitType.tileHeight();
+		//	width = unitType.tileWidth();
+		//	switchTiles(row, col, width, height, false);
+			//for (int i = row; i < row + height; i++) {
+			//	for (int j = col; j < col + width; j++ ) {					
+			//		buildableLocations[i][j] = false; 
+			//	}
+			//}
+		//}else {
+		//	height = buildLayout.length;
+		//	width = buildLayout[0].length;
+		//	switchTiles(row, col, width, height, buildLayout);
+			//for (int i = 0; i < height; i++) {
+			//	for (int j = 0; j < width; j++ ) {					
+			//		buildableLocations[row + i][col + j] = buildLayout[i][j]; 
+			//	}
+			//}
+		//}
+	}	
+	
+	public void cancelReservation(UnitType unitType, TilePosition tilePosition) {
+		//if (unitType != null) {
+			if (!unitType.isAddon()) {
+				int x = tilePosition.getX();
+				int y = tilePosition.getY();
+				int row = y; 
+				int col = x;
+								 
+				boolean[][] buildLayout = getBuildLayout(unitType);
+				buildLayout = setTrueFalseArray(buildLayout, true);
+				switchTiles(row, col, buildLayout);		
+			}else {
+				UnitType baseUnitType = Reference.getAddonBuilding(unitType);
+				int x = tilePosition.getX() - 4;
+				int y = tilePosition.getY() - 1;
+				int row = y; 
+				int col = x;
+				
+				boolean[][] buildLayout = getBuildLayout(baseUnitType);
+				buildLayout = setTrueFalseArray(buildLayout, true);
+				switchTiles(row, col, buildLayout);
+			}
+		//}
+	}
+	
+
+	
+	private boolean[][] fillArray(boolean[][] booleanArray, boolean truefalse){
+		for (int i = 0; i < booleanArray.length; i++) {
+			for (int j = 0; j < booleanArray[i].length; j++) {
+				booleanArray[i][j] = truefalse;
+			}		
+		}
+		return booleanArray; 
+	}
+	
+	private boolean[][] getBuildLayout(UnitType unitType){
+		boolean[][] buildLayout = buildingSize.get(unitType);	
+		
+		if (buildLayout != null) {
+			return buildLayout; 
+		}else {
+			int height = 0;
+			int width = 0;
+			height = unitType.tileHeight();
+			width = unitType.tileWidth();
+			buildLayout = new boolean[height][width];
+			for (int i = 0; i < height; i++) {
+				for (int j = 0; j < width; j++) {
+					buildLayout[i][j] = false; 
+				}
+			}
+			return buildLayout; 
+		}				
+	}
+	
+
+	private boolean[][] getCancelledBuildLayout(UnitType unitType){
+		boolean[][] buildLayout = cancelledBuildingSize.get(unitType);	
+		
+		if (buildLayout != null) {
+			return buildLayout; 
+		}else {
+			int height = 0;
+			int width = 0;
+			height = unitType.tileHeight();
+			width = unitType.tileWidth();
+			buildLayout = new boolean[height][width];
+			for (int i = 0; i < height; i++) {
+				for (int j = 0; j < width; j++) {
+					buildLayout[i][j] = true; 
+				}
+			}
+			return buildLayout; 
+		}				
+	}
+	
+	
+	public void initialize(Game game) {
+		buildableLocations = new boolean[game.mapHeight()][game.mapWidth()];
+		groundInfluence = new int[game.mapHeight()][game.mapWidth()];
+		airInfluence = new int[game.mapHeight()][game.mapWidth()];
+
+		int x = 0; 
+		int y = 0; 
+		
+		for (int i = 0; i < game.mapHeight(); i++) {
+			y = i; 
+			for (int j = 0; j < game.mapWidth(); j++ ) {
+				x = j;
+				groundInfluence[i][j] = 0;
+				airInfluence[i][j] = 0; 
+				
+				// assume all areas are buildable. 
+				// if they aren't, then other build checks will lock it out.
+				buildableLocations[i][j] = true;
+				//if (!game.isExplored(x,y)) {	
+				//	buildableLocations[i][j] = true;
+				//	
+				//}else {
+				//	buildableLocations[i][j] = game.isBuildable(x, y); 
+				//}
+				 
+			}
+		}
+	}
+	
+	
+	
+	private HashMap<UnitType,boolean[][]> initializeBuildingSize(){
+		HashMap<UnitType,boolean[][]> hashMap = new HashMap<UnitType,boolean[][]>();
+		
+		// use row by column convention
+		boolean[][] commandCenter = new boolean[4][6];
+		commandCenter = fillArray(commandCenter, false);
+		commandCenter[0][4] = true;
+		commandCenter[0][5] = true;
+		
+		// Factory
+		boolean[][] factory = new boolean[5][8];
+		factory = fillArray(factory, false);
+
+		// Starport and Science Facility
+		boolean[][] starScience = new boolean[3][6];
+		starScience = fillArray(starScience, false);
+		starScience[0][4] = true;
+		starScience[0][5] = true;
+
+		hashMap.put(UnitType.Terran_Command_Center, commandCenter);
+		hashMap.put(UnitType.Terran_Factory, factory);
+		hashMap.put(UnitType.Terran_Starport, starScience);
+		hashMap.put(UnitType.Terran_Science_Facility, starScience);
+
+		return hashMap;  
+	}
+	
+	private HashMap<UnitType,boolean[][]> initializeCancelledBuildingSize(){
+		HashMap<UnitType,boolean[][]> hashMap = new HashMap<UnitType,boolean[][]>();
+		
+		// use row by column convention
+		boolean[][] commandCenter = new boolean[4][6];
+		commandCenter = fillArray(commandCenter, true);
+		
+		// Factory
+		boolean[][] factory = new boolean[5][8];
+		factory = fillArray(factory, true);
+
+		// Starport and Science Facility
+		boolean[][] starScience = new boolean[3][6];
+		starScience = fillArray(starScience, true);
+
+		hashMap.put(UnitType.Terran_Command_Center, commandCenter);
+		hashMap.put(UnitType.Terran_Factory, factory);
+		hashMap.put(UnitType.Terran_Starport, starScience);
+		hashMap.put(UnitType.Terran_Science_Facility, starScience);
+
+		return hashMap; 
+	}
+	
+	// is clear checks for buildings
+	public boolean isClear(int x, int y, UnitType buildingType, Unit builder) {
+		int row = y;
+		int col = x; 
+		if (!buildingType.isAddon()) {
+
+			boolean[][] buildLayout = getBuildLayout(buildingType);
+
+			int height = buildLayout.length;
+			int width = buildLayout[0].length;
+			
+			for (int i = 0; i < height; i++) {
+				for (int j = 0; j < width; j++) {
+					if ((row + i < height)  && (col+ j < width)) {
+						if(!buildableLocations[row + i][col + j]) {
+							return false;
+						}
+					}
+				}
+			}
+			return true;
+		}else {
+			int diffX = builder.getTilePosition().getX() + 4 - x;
+			int diffY = builder.getTilePosition().getY() + 1 - y;			
+			// do not check buildingZones for Adjacent Addons 
+			// other safeguards will have to check 
+			if (diffX == 0 && diffY == 0) {
+				return true; 
+			}else {
+				return noConflict(row, col, buildingType, builder); 
+			}
+			
+			 
+		}
+	}
+
+	private boolean isInsideBox(int rowStart, int colStart, int rowEnd, int colEnd, int row, int col) {
+		
+		if (rowStart <= row && row <= rowEnd) {
+			if (colStart <= col && col <= colEnd) {
+				return true; 
+			}
+		}
+		
+		return false; 
+	}
+	
+	private boolean isInsideGameMap(int row, int col) {
+		if (row < 0 || (row > buildableLocations.length - 1)) {
+			return false; 
+		}
+		
+		if(col < 0 || (col > buildableLocations[0].length - 1) ) {
+			return false; 
+		}
+		return true; 
+	}
+	
+	private boolean noConflict(int row, int col, UnitType buildingType, Unit builder) {
+		int width = buildingType.tileWidth();
+		int height = buildingType.tileHeight();
+		
+		if (row == 1 && col == 4) {
+			System.out.println("What...");
+		}
+		
+		int builderColStart = builder.getTilePosition().getX();
+		int builderRowStart = builder.getTilePosition().getY();
+
+		boolean[][] buildLayout = getBuildLayout(builder.getType());
+		int builderWidth = buildLayout[0].length;
+		int builderHeight = buildLayout.length;
+		
+		int builderColEnd = builderColStart + builderWidth - 1; 
+		int builderRowEnd = builderRowStart + builderHeight - 1; 
+		
+		if (buildingType.isAddon()) {
+			row = row - 1; 
+			col = col - 4; 
+			height = builderHeight;
+			width = builderWidth;
+		}
+		
+		// disregard a building's own zone. 
+		for (int i = row; i < row + height; i++) {
+			for (int j = col; j < col + width; j++) {
+				if (isInsideGameMap(i,j)) {
+					//if((i < builderRowStart) || (i > builderRowEnd)) {
+					//	if ((j < builderColStart) || (j > builderColEnd)) {
+					if (!isInsideBox(builderRowStart,builderColStart,builderRowEnd,builderColEnd,i,j)) {
+							if (buildableLocations[i][j]==false) {
+								return false;
+							}
+					}
+				}
+				
+			}
+		}
+		
+		return true;
+	}
+	
+	private void removeBuilding(Unit unit) {
+		UnitType unitType = unit.getType();
+		int x = unit.getTilePosition().getX();
+		int y = unit.getTilePosition().getY();
+		int row = y;
+		int col = x; 
+
+		boolean[][] buildLayout = getBuildLayout(unitType);
+
+		switchTiles(row, col, buildLayout);
+		
+		/*
+		boolean[][] buildLayout = buildingSize.get(unitType);
+		int height = 0;
+		int width = 0; 
+		if (buildLayout == null){
+			height = unitType.tileHeight();
+			width = unitType.tileWidth();	
+		}else {
+			height = buildLayout.length;
+			width = buildLayout[0].length;
+		}
+		switchTiles(row, col, width, height, true);
+		*/
+		//for (int i = row; i < row + height; i++) {
+		//	for (int j = col; j < col + width; j++ ) {					
+		//		buildableLocations[i][j] = true; 
+		//	}
+		//}
+		
+	}
+
+	public void reserveSpace(UnitType unitType, TilePosition tilePosition) {
+		if (!unitType.isAddon()) {	
+			int x = tilePosition.getX();
+			int y = tilePosition.getY();
+			int row = y; 
+			int col = x;
+					
+			boolean[][] buildLayout = getBuildLayout(unitType);
+			switchTiles(row, col, buildLayout);
+		}else {
+			UnitType baseUnitType = Reference.getAddonBuilding(unitType);
+			int x = tilePosition.getX() - 4;
+			int y = tilePosition.getY() - 1;
+			int row = y; 
+			int col = x;
+			
+			boolean[][] buildLayout = getBuildLayout(baseUnitType);
+			switchTiles(row, col, buildLayout);
+		}
+	}
+
+	private boolean[][] setTrueFalseArray(boolean[][] trueFalseArray, boolean truefalse ) {
+		int height = trueFalseArray.length;
+		int width = trueFalseArray[0].length;
+		
+		boolean[][] newArray = new boolean[height][width];
+		
+		for (int i = 0; i < height; i++) {
+			for (int j = 0; j < width; j++) {
+				newArray[i][j] = truefalse;
+			}
+		}
+		return newArray; 
+	}
+
+	
+	private void switchTiles(int row, int col, int height, int width, boolean truefalse ) {
+		
+		for (int i = row; i < row + height; i++) {
+			for (int j = col; j < col + width; j++) {
+				buildableLocations[i][j] = truefalse;
+			}
+		}
+		
+	}
+
+	private void switchTiles(int row, int col, boolean[][] truefalse ) {
+		int height = truefalse.length;
+		int width = truefalse[0].length; 
+		for (int i = 0; i < height; i++) {
+			for (int j = 0; j < width; j++) {
+				buildableLocations[row + i][col + j] = truefalse[i][j];
+			}
+		}
+		
+	}
+	
+	public void update(Game game, Unit unit) {
+		//Unit unit = game.getUnit(unitID);
+		if (unit.exists() && unit.getType().isBuilding()) {			
+			if (!unit.isLifted()) {
+				addBuilding(unit);
+			}else {
+				removeBuilding(unit);
+			}
+		}else {			
+			removeBuilding(unit);
+		}		
+	}
+	
+	
+	
+}

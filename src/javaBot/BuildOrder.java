@@ -1,0 +1,193 @@
+package javaBot;
+import bwapi.*;
+import java.io.File;  // Import the File class
+import java.io.IOException;  // Import the IOException class to handle errors
+import java.io.FileNotFoundException;  // Import this class to handle errors
+import java.util.HashMap;
+import java.util.Scanner; // Import the Scanner class to read text files
+
+
+
+public class BuildOrder {
+	private int arraySize = 200; 
+	private int researchSize = 20;
+	
+	private UnitType[] buildingQueue = new UnitType[arraySize];
+	private int[] buildingSupply = new int[arraySize];
+	private int[] workerAssigned = new int[arraySize];
+	private TilePosition[] assignedTile = new TilePosition[arraySize];
+	
+	private UnitType[] unitQueue = new UnitType[arraySize];
+	private int[] unitSupply = new int[arraySize];
+	
+	private UpgradeType[] upgradeQueue = new UpgradeType[researchSize];
+	private int[] upgradeSupply = new int[researchSize];
+
+	
+	public void addToBuildingQueue(UnitType unitType, int supplyCount) {
+		for (int i = 0; i < buildingQueue.length; i++) {
+			if (buildingQueue[i].equals(null)) {
+				buildingQueue[i] = unitType; 
+				buildingSupply[i] = supplyCount; 
+				break;
+			}
+		}
+	}
+	
+	public void addToUnitQueue(UnitType unitType, int supplyCount) {
+		for (int i = 0; i < unitQueue.length; i++) {
+			
+			if (unitQueue[i] == null ) {
+				
+				unitQueue[i] = unitType; 
+				unitSupply[i] = supplyCount; 
+				break;
+			}
+		}
+	}
+	
+	
+	public void addToUpgradeQueue(UpgradeType upgradeType, int supplyCount) {
+		for (int i = 0; i < upgradeQueue.length; i++) {
+			
+			if (upgradeQueue[i] == null ) {
+				
+				upgradeQueue[i] = upgradeType; 
+				upgradeSupply[i] = supplyCount; 
+				break;
+			}
+		}
+	}
+
+	
+	
+	public void assignTile(int indexLocation, TilePosition tilePosition) {
+		assignedTile[indexLocation] = tilePosition; 
+	}
+	
+	public void assignWorker(int indexLocation, int workerID) {
+		workerAssigned[indexLocation] = workerID; 
+	}
+		
+	public int getAssignedWorker(int indexLocation) {
+		return workerAssigned[indexLocation];
+	}
+	
+	public UnitType getBuildingQueue(int indexLocation) {
+		return buildingQueue[indexLocation];
+	}
+	
+	public int getBuildingQueueLength() {
+		return buildingQueue.length;
+	}
+	
+	public int getBuildingSupply(int indexLocation) {
+		return buildingSupply[indexLocation];
+	}
+	
+	public TilePosition getAssignedTile(int indexLocation) {
+		return assignedTile[indexLocation];
+	}
+	
+	public UnitType getUnitQueue(int indexLocation) {
+		return unitQueue[indexLocation];
+	}
+	
+	public int getUnitQueueLength() {
+		return unitQueue.length;
+	}
+	
+	public int getUnitSupply(int indexLocation) {
+		return unitSupply[indexLocation];
+	}
+	
+	public void initializeBuildOrder(String filePath){
+		//String filePath = "src/buildOrderList/1_test.txt";
+		//String filePath = "src/buildOrderList/2_addOnTest.txt";
+		
+		for (int i = 0; i < workerAssigned.length; i++) {
+			workerAssigned[i] = -1;
+		}
+		
+		try {
+	        File myObj = new File(filePath);
+	        Scanner myReader = new  Scanner(myObj);
+	        int spaceLocation = 0; 
+	        int counterBuilding = 0;
+	        int counterUnit = 0;
+	        
+	        while (myReader.hasNextLine()) {
+	          String data = myReader.nextLine();
+	          if (data.length()>0){
+		          spaceLocation = data.indexOf(" ");
+		          if (UnitType.valueOf(data.substring(spaceLocation + 1)).isBuilding()) {
+		          	buildingSupply[counterBuilding] = Integer.parseInt(data.substring(0, spaceLocation));
+		          	buildingQueue[counterBuilding] = UnitType.valueOf(data.substring(spaceLocation + 1));
+		          	counterBuilding = counterBuilding + 1;
+		          }else {
+		        	  unitSupply[counterUnit] = Integer.parseInt(data.substring(0, spaceLocation));
+		        	  unitQueue[counterUnit] = UnitType.valueOf(data.substring(spaceLocation + 1));
+		        	  counterUnit = counterUnit + 1;  
+		          }
+		          
+	          }
+	        }
+	        myReader.close();
+	      } catch (FileNotFoundException e) {
+	        System.out.println("An error occurred.");
+	        e.printStackTrace();
+	      }
+	    
+	}
+	
+	public boolean isWorkerAssigned(int unitID){
+		for (int i = 0; i < workerAssigned.length; i++) {
+			if (workerAssigned[i]==unitID) {
+				return true;
+			}
+		}
+		
+		return false; 
+	}
+
+	
+	public void removeFromQueue(Player self, Unit unit, GameStatus gameStatus) {
+		UnitType unitType = unit.getType(); 
+		if (unitType.isBuilding()){
+			for (int i = 0; i < buildingQueue.length; i++) {
+				if (buildingQueue[i]==unitType) {
+					if (self.supplyUsed()>=buildingSupply[i]) {
+						
+						// for refinery builders
+						if (unitType == UnitType.Terran_Refinery) {
+							// add actual worker
+							gameStatus.addGasWorker(unit.getID(), workerAssigned[i]);
+						}
+						
+						// free queue
+						buildingQueue[i] = null;
+						buildingSupply[i] = 0;
+						workerAssigned[i] = -1;
+						assignedTile[i] = null; 
+						break;
+					}
+				}
+			}
+		}else {
+			for (int i = 0; i < unitQueue.length; i++) {
+				if (unitQueue[i]==unitType) {
+					if (self.supplyUsed()>=unitSupply[i]) {
+						unitQueue[i] = null;
+						unitSupply[i] = 0; 
+						break;
+					}
+				}
+			}
+		}
+	}
+	
+	public void removeFromUpgradeQueue(Player self, UpgradeType upgradeType, GameStatus gameStatus) {
+		
+	}
+	
+}

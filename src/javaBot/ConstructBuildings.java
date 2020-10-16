@@ -1,0 +1,226 @@
+package javaBot;
+
+import java.util.*;
+
+import bwapi.*;
+
+
+public class ConstructBuildings {
+	
+	private static void buildAddon(Game game, Player self, GameStatus gameStatus, 
+			BuildOrder buildOrder, int orderPosition, UnitType unitType, 
+			GameMaps gameMaps) {
+		List<Integer> buildingList = gameStatus.getUnitTrainingBuildings(unitType);
+		int builderID = -1; 
+		Unit builder = null; 
+		for (int i = 0; i < buildingList.size(); i++) {
+			builderID = buildingList.get(i);
+			builder = game.getUnit(builderID); 
+			if (builder.isCompleted() && !Reference.hasAddon(builder)) {
+				if (!buildOrder.isWorkerAssigned(builderID)) {
+					buildOrder.assignWorker(orderPosition, builderID);
+					TilePosition buildTile = getAddOnTile(game, builder, unitType, gameMaps);
+					if (buildTile != null) {
+						buildOrder.assignTile(orderPosition, buildTile);
+						int diff1 = builder.getTilePosition().getX() + 4 - buildTile.getX();
+						int diff2 = builder.getTilePosition().getY() + 1 -	buildTile.getY();
+						
+						if (diff1+diff2 == 0) {
+							builder.buildAddon(unitType);
+						}else {
+							builder.build(unitType, buildTile);
+							gameMaps.cancelReservation(builder.getType(),builder.getTilePosition());
+							//TilePosition baseTile = new TilePosition(buildTile.getX() - 4, buildTile.getY() - 1);
+							gameMaps.reserveSpace(unitType,buildTile);
+						}
+						break;
+					}
+				}
+			}				
+		}
+	}
+	
+	public static void buildBuilding(Game game, Player self, GameStatus gameStatus, 
+			BuildOrder buildOrder, int orderPosition, GameMaps gameMaps ) {
+		
+		UnitType unitType = buildOrder.getBuildingQueue(orderPosition);
+		// find Worker
+		if (!unitType.isAddon()) {
+			constructWithWorker(game, self, gameStatus, buildOrder, orderPosition, unitType, gameMaps);
+		}else {
+			buildAddon(game, self, gameStatus, buildOrder, orderPosition, unitType, gameMaps);
+		}
+		
+	}
+	
+	private static void constructWithWorker(Game game, Player self, GameStatus gameStatus, 
+			BuildOrder buildOrder, int orderPosition, UnitType unitType, 
+			GameMaps gameMaps) {
+		int workerID = -1; 
+		
+		while(true) {			
+			workerID = Reference.findWorker(game, gameStatus);
+			if (gameStatus.getNumberOfWorkers()>1) {
+				break; 
+			}else {
+				if (!buildOrder.isWorkerAssigned(workerID)) {
+					break; 
+				}
+			}
+		}
+		
+		Unit worker = game.getUnit(workerID);
+		
+		// find build Tile
+		TilePosition buildTile = getBuildTile(game, worker, unitType, self.getStartLocation(), gameMaps);
+		
+		// save build Tile and Worker ID
+		buildOrder.assignWorker(orderPosition, workerID);
+		buildOrder.assignTile(orderPosition, buildTile);
+		gameMaps.reserveSpace(unitType, buildTile);
+		
+		
+		if (buildTile != null) {
+			worker.build(unitType,buildTile);			
+		}
+		
+	}
+	
+	private static TilePosition getAddOnTile(Game game, Unit building, UnitType addOn, 
+			GameMaps gameMaps) {
+		TilePosition tilePosition = building.getTilePosition();
+		TilePosition addOnPosition = new TilePosition(tilePosition.getX() + 4, tilePosition.getY() + 1);
+		
+		if (!game.canBuildHere(addOnPosition, addOn)) { 
+			addOnPosition = getBuildTile(game, building, addOn, addOnPosition, gameMaps);
+		}
+		return addOnPosition; 
+
+	}
+	
+	
+	 // Returns a suitable TilePosition to build a given building type near 
+	 // specified TilePosition aroundTile, or null if not found. (builder parameter is our worker)
+	 private static TilePosition getBuildTile(Game game, Unit builder, UnitType buildingType, 
+			 TilePosition aroundTile, GameMaps gameMaps) {
+	   //System.out.println("trigger build tile");
+	   TilePosition ret = null;
+	   int maxDist = 3;
+	   int stopDist = 40;
+	  
+	   // Refinery, Assimilator, Extractor
+	   if (buildingType.isRefinery()) {
+	     for (Unit n : game.neutral().getUnits()) {
+	       if ((n.getType() == UnitType.Resource_Vespene_Geyser) && 
+	           ( Math.abs(n.getTilePosition().getX() - aroundTile.getX()) < stopDist ) &&
+	           ( Math.abs(n.getTilePosition().getY() - aroundTile.getY()) < stopDist ) ) {
+	               return n.getTilePosition();
+	       }
+	     }
+	   }
+	   
+	   
+	   while ((maxDist < stopDist) && (ret == null)) {
+	     for (int i=aroundTile.getX()-maxDist; i<=aroundTile.getX()+maxDist; i++) {
+	       
+    	   for (int j=aroundTile.getY()-maxDist; j<=aroundTile.getY()+maxDist; j++) {
+    		 //System.out.println(i + " " + j);  
+	         if (game.canBuildHere(new TilePosition(i,j), buildingType, builder, false)) {
+	           // units that are blocking the tile
+	           //System.out.println("canBuildHere");
+	           boolean unitsInWay = false;
+	           for (Unit u : game.getAllUnits()) {
+	             if (u.getID() == builder.getID()) continue;
+	             if ((Math.abs(u.getTilePosition().getX()-i) < 4)  && (Math.abs(u.getTilePosition().getY()-j) < 4)) {
+	               unitsInWay = true;
+	             }
+	           }
+	           //System.out.println("Units In Way:" unitsInWay); 
+	           if (!unitsInWay) {
+        		  UnitType builderType = builder.getType();
+        		  if (gameMaps.isClear(i, j, buildingType, builder)) {
+		        	  if (builderType.isWorker()) {
+			        	 //System.out.println(i + " " + j);   
+			             return new TilePosition(i, j);
+		        	  }else {
+		        		  if (builderType.isBuilding()) {
+		        			 if (game.canBuildHere(new TilePosition(i-4, j-1), builderType)) {
+		        			 //if (builder.canLand(new TilePosition(i-4, j-1))) {
+		        				 return new TilePosition(i, j);
+		        			 }
+		        		  }	        		  
+		        	  }
+        		  }
+	           }
+	           // creep for Zerg
+	           if (buildingType.requiresCreep()) {
+	             boolean creepMissing = false;
+	             for (int k=i; k<=i+buildingType.tileWidth(); k++) {
+	               for (int l=j; l<=j+buildingType.tileHeight(); l++) {
+	                 if (!game.hasCreep(k, l)) creepMissing = true;
+	                 break;
+	               }
+	             }
+	             if (creepMissing) continue; 
+	           }
+	         }
+	       }
+	     }
+	     maxDist += 2;
+	   }
+	  
+	   if (ret == null) game.printf("Unable to find suitable build position for "+buildingType.toString());
+	   //System.out.println("Ret:" + ret); 
+	   return ret;
+	   
+	 }
+	
+	 
+	 public static void pushWorker(Game game, Player self, BuildOrder buildOrder, 
+			 int orderPosition, GameMaps gameMaps) {
+		 
+		 int workerID = buildOrder.getAssignedWorker(orderPosition);
+		 Unit worker = game.getUnit(workerID);
+		 TilePosition tilePosition = buildOrder.getAssignedTile(orderPosition);
+		 UnitType unitType = buildOrder.getBuildingQueue(orderPosition);
+		 
+		 if (game.canBuildHere(tilePosition, unitType)){
+			 if (worker.getType().isWorker()) {
+				 worker.build(unitType,tilePosition);
+			 }else {
+				if (worker.getType().isBuilding()) {
+					int diffx = worker.getTilePosition().getX() + 4 - tilePosition.getX();
+					int diffy = worker.getTilePosition().getY() + 1 - tilePosition.getY();
+					
+					if(diffx == 0 && diffy == 0) {
+						worker.buildAddon(unitType);
+					}else {
+						worker.build(unitType,tilePosition);
+					}
+				}
+			 }					 
+		 }else{
+			 if(!worker.isConstructing() && !worker.isMoving()) {
+				TilePosition oldTile = buildOrder.getAssignedTile(orderPosition);
+				gameMaps.cancelReservation(unitType,oldTile);
+				TilePosition newTile = null; 
+				if (!worker.getType().isBuilding()) {				
+					newTile = getBuildTile(game, worker, unitType, self.getStartLocation(), gameMaps);
+					//buildOrder.assignTile(orderPosition, newTile);
+					//worker.build(unitType,newTile);
+				}else {
+					newTile = getBuildTile(game, worker, unitType, worker.getTilePosition(), gameMaps);
+					//buildOrder.assignTile(orderPosition, newTile);					
+					//worker.build(unitType,newTile);
+					//TilePosition baseTile = new TilePosition(newTile.getX() - 4, newTile.getY() - 1);	
+				}
+				buildOrder.assignTile(orderPosition, newTile);					
+				worker.build(unitType,newTile);
+				gameMaps.reserveSpace(unitType, newTile);
+
+			 }
+		 }
+		 
+	 }
+	
+}
