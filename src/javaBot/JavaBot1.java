@@ -6,7 +6,7 @@ import bwem.Neutral;
 //import bwapi.Game;
 //import bwapi.Player;
 
-public class ExampleBot extends DefaultBWListener {
+public class JavaBot1 extends DefaultBWListener {
     BWClient bwClient;
     private Game game;
     private Neutral neutral; 
@@ -111,6 +111,6 @@ public class ExampleBot extends DefaultBWListener {
     }
     
     public static void main(String[] args) {
-        new ExampleBot().run();
+        new JavaBot1().run();
     }
 }
