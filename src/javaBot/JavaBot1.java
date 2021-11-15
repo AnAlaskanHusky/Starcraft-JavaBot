@@ -38,24 +38,6 @@ public class JavaBot1 extends DefaultBWListener {
     	gameMaps.initialize(game);
     	//gameStatus.initializeHashMap();
     	
-    	System.out.println("Machine Shop: " + Reference.getAddonBuilding(UnitType.Terran_Machine_Shop));
-    	System.out.println("Control Tower: " + Reference.getAddonBuilding(UnitType.Terran_Control_Tower));
-
-    	System.out.println("Comsat: " + Reference.getAddonBuilding(UnitType.Terran_Comsat_Station));
-    	System.out.println("Nuclear Silo: " + Reference.getAddonBuilding(UnitType.Terran_Nuclear_Silo));
-
-    	System.out.println("Covert Ops: " + Reference.getAddonBuilding(UnitType.Terran_Covert_Ops));
-    	System.out.println("Physics Lab: " + Reference.getAddonBuilding(UnitType.Terran_Physics_Lab));
-    	
-    	System.out.println("Marine: " + Reference.getAddonBuilding(UnitType.Terran_Marine));
-
-    	//;
-		//UnitType.Terran_Control_Tower;
-		//UnitType.Terran_Comsat_Station;
-		//UnitType.Terran_Nuclear_Silo;
-		//UnitType.Terran_Covert_Ops;
-		//UnitType.Terran_Physics_Lab;
-    	
     }
 
     @Override

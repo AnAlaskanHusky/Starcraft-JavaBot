@@ -6,7 +6,10 @@ public class Strategy {
 	private String initialBuildOrder = "src/buildOrderList/1_test.txt";
 	private String gameStage = "early"; 
 	private List<Player> enemyList;
-	int numOfEnemies = 0; 
+	private int numOfEnemies = 0; 
+	
+	private boolean scout = false;
+	private boolean expand = false; 
 	
 	private void analyzeMapName(String mapFileName) {
 		String baseFilePath = "src/buildOrderList/";
@@ -22,6 +25,16 @@ public class Strategy {
 				initialBuildOrder = baseFilePath.concat(filename);
 				break;
 			
+			case "destroyTest1.scm":
+				filename = "3_destroyTest.txt";
+				initialBuildOrder = baseFilePath.concat(filename);
+				break;	
+			
+			case "destroyTest2.scm":
+				filename = "3_destroyTest.txt";
+				initialBuildOrder = baseFilePath.concat(filename);
+				break;		
+				
 			default : filename = "1_test.txt";
 				initialBuildOrder = baseFilePath.concat(filename);
 				break;
@@ -39,12 +52,21 @@ public class Strategy {
 		}
 	}
 	
+	
+	public boolean getExpandStatus() {		
+		return expand; 
+	}
+	
 	public String getInitialBuildOrder() {
 		//String filePath = "src/buildOrderList/1_test.txt";
 		//String filePath = "src/buildOrderList/2_addOnTest.txt";
 		return initialBuildOrder; 
 	}
 	
+	
+	public boolean getScoutStatus() {		
+		return scout; 
+	}
 	
 	public void initialize(Game game) {
 		List<Player> playerList = game.getPlayers();
@@ -68,4 +90,13 @@ public class Strategy {
 	public static void c() {
 		
 	}
+	
+	public void setExpandStatus(boolean newStatus) {		
+		expand = newStatus; 
+	}
+	
+	public void setScoutStatus(boolean newStatus) {		
+		scout = newStatus; 
+	}
+	
 }

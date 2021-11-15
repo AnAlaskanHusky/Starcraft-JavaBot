@@ -207,8 +207,11 @@ public class GameStatus {
 			
 		}else {
 			
-			// circulate through list -- see what stuff was destroyed... 
-			unitTypeListMap.get(unitType).remove(unit.getID());
+			// circulate through list -- see what stuff was destroyed...
+			
+			int listPosition = unitTypeListMap.get(unitType).indexOf(unit.getID()); 
+			unitTypeListMap.get(unitType).remove(listPosition);
+			 
 			if (unitType.isWorker()) {
 				// check if worker was mining gas
 				removeGasWorker(unit.getID());
