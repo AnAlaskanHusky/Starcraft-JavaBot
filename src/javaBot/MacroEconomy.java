@@ -11,6 +11,50 @@ public class MacroEconomy {
 	}
 	
 	
+	public static int calculateRequiredGasWorkers(List<Unit> unitList) {
+		return unitList.size()*3;
+	}
+	
+	public static int calculateRequiredMineralWorkers(Game game, List<Integer> unitList) {
+		List<Unit> mineralList = null; 
+		int numOfMinerals = 0; 
+		Unit gameUnit = null; 
+		for (int i = 0; i < unitList.size() ; i++) {
+			gameUnit = game.getUnit(unitList.get(i));
+			mineralList = checkSurroundingMinerals(game, gameUnit);
+			numOfMinerals = numOfMinerals + mineralList.size(); 
+		}
+		
+		// visualization
+		for (int j = 0; j < mineralList.size(); j++) {
+			game.drawCircle(CoordinateType.Map,mineralList.get(j).getX(),
+					mineralList.get(j).getY(),10,Color.Orange);	
+		}
+		
+		float requiredNumberOfWorkers = ((float) numOfMinerals* (float) 2.5);
+		return (int) requiredNumberOfWorkers; 
+	}
+	
+	
+	
+	public static List<Unit> checkSurroundingMinerals(Game game, Unit unit) {
+		int radius = 300; 
+		List<Unit> surroundingUnitsList = unit.getUnitsInRadius(radius);
+		game.drawCircle(CoordinateType.Map,unit.getX(),unit.getY(),radius,Color.Orange);
+		List<Unit> surroundingResourceList = new LinkedList<Unit>(); 
+		
+		for (int i = 0; i < surroundingUnitsList.size(); i++) {
+			if (surroundingUnitsList.get(i).getType().isMineralField()) {
+				surroundingResourceList.add(surroundingUnitsList.get(i));
+			}			
+		}
+		return surroundingResourceList; 
+	}
+	
+
+
+
+	
 	public static void executeBuildOrder(Game game, Player self, GameStatus gameStatus, 
 			BuildOrder buildOrder, GameMaps gameMaps) {
 		
@@ -100,7 +144,16 @@ public class MacroEconomy {
 	
 	public static void maintainWorkers(Game game, Player self, GameStatus gameStatus, BuildOrder buildOrder){
 		
-		int desiredSCVs = 30; 
+		int desiredSCVs = gameStatus.getDesiredNumberOfWorkers();
+		int neededWorkers = 0; 
+		neededWorkers = calculateRequiredMineralWorkers(game, gameStatus.getUnitTypeList(UnitType.Terran_Command_Center));
+		
+		if (neededWorkers > desiredSCVs) {
+			gameStatus.setDesiredNumberOfWorkers(neededWorkers);
+		}
+		
+		desiredSCVs = gameStatus.getDesiredNumberOfWorkers();
+		
 		int numWorkers = gameStatus.getNumberOfWorkers();
 		if (numWorkers < desiredSCVs ) {
 			
@@ -109,31 +162,10 @@ public class MacroEconomy {
 					numWorkers = numWorkers + 1; 
 				}
 			}
-			
-			
-
-			
-			/*
-			Unit commandCenter; 
-			for (int unitID: gameStatus.listOfCommandCenters) {
-				commandCenter = game.getUnit(unitID);
-				
-				if (!commandCenter.isTraining()) {
-					if (Reference.checkResourceAvailability(self, UnitType.Terran_SCV)){
-						commandCenter.train(UnitType.Terran_SCV);						
-					}					
-				}
-				
-			}
-			*/
 		}
 		
 		if (numWorkers < desiredSCVs) {
-			buildOrder.addToUnitQueue(UnitType.Terran_SCV, 0);
-			//for (int i = 0; i < (desiredSCVs - numWorkers); i++ ) {
-			//	buildOrder.addToUnitQueue(UnitType.Terran_SCV, 0);
-			//}
-			
+			buildOrder.addToUnitQueue(UnitType.Terran_SCV, 0);			
 		}
 	}
 	

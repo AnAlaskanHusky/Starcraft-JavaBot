@@ -3,9 +3,11 @@ import bwapi.*;
 import java.util.*;
 
 public class Strategy {
-	private String initialBuildOrder = "src/buildOrderList/1_test.txt";
-	private String gameStage = "early"; 
+	private String diplomaticGoal = "defend";
 	private List<Player> enemyList;
+	private String gameStage = "early"; 
+	private String initialBuildOrder = "src/buildOrderList/1_test.txt";
+
 	private int numOfEnemies = 0; 
 	
 	private boolean scout = false;
@@ -52,9 +54,18 @@ public class Strategy {
 		}
 	}
 	
+
+	public String getDiplomaticGoal() {		
+		return diplomaticGoal; 
+	}
 	
 	public boolean getExpandStatus() {		
 		return expand; 
+	}
+	
+	
+	public String getGameStage() {		
+		return gameStage; 
 	}
 	
 	public String getInitialBuildOrder() {
@@ -90,6 +101,15 @@ public class Strategy {
 	public static void c() {
 		
 	}
+
+	public void setDiplomaticGoalToAttack() {		
+		diplomaticGoal = "attack"; 
+	}
+
+	public void setDiplomaticGoalToDefend() {		
+		diplomaticGoal = "defend"; 
+	}
+
 	
 	public void setExpandStatus(boolean newStatus) {		
 		expand = newStatus; 

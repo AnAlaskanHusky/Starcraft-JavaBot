@@ -54,6 +54,7 @@ public class GameStatus {
 	private LinkedList<Integer> listOfCovertOps = new LinkedList<Integer>();
 	private LinkedList<Integer> listOfPhysicsLabs = new LinkedList<Integer>();
 
+	private int desiredNumberOfWorkers = 0; 
 	
 	int mineralGatherers = 0;
 	int gasGatherers = 0; 
@@ -66,6 +67,10 @@ public class GameStatus {
 	public void addGasWorker(int gasBuildingID, int unitID) {
 		List<Integer> unitList = gasBuildingWorkerMap.get(gasBuildingID);
 		unitList.add(unitID);
+	}
+	
+	public int getDesiredNumberOfWorkers() {
+		return desiredNumberOfWorkers; 
 	}
 	
 	public List<Integer> getUnitTrainingBuildings(UnitType unitType){
@@ -324,5 +329,8 @@ public class GameStatus {
 		}
 	}
 	
-
+	public void setDesiredNumberOfWorkers(int numOfWorkers) {
+		desiredNumberOfWorkers = numOfWorkers; 
+	}
+	
 }
