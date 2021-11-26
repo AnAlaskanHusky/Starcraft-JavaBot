@@ -56,7 +56,7 @@ public class MacroEconomy {
 
 	
 	public static void executeBuildOrder(Game game, Player self, GameStatus gameStatus, 
-			BuildOrder buildOrder, GameMaps gameMaps) {
+			BuildOrder buildOrder, GameMaps gameMaps, Strategy strategy) {
 		
 		UnitType unitInQueue = null;
 		int orderPosition = -1; 
@@ -66,10 +66,10 @@ public class MacroEconomy {
 			if (unitInQueue != null) {
 				if (2*buildOrder.getBuildingSupply(i) <= self.supplyUsed()) {
 					if(buildOrder.getAssignedWorker(i)==-1) {
-						ConstructBuildings.buildBuilding(game, self, gameStatus, buildOrder, orderPosition, gameMaps);						
+						ConstructBuildings.buildBuilding(game, self, gameStatus, buildOrder, orderPosition, gameMaps, strategy);						
 					}else {
 						if (!game.getUnit(buildOrder.getAssignedWorker(i)).isConstructing()) {
-							ConstructBuildings.pushWorker(game, self, buildOrder, orderPosition, gameMaps);
+							ConstructBuildings.pushWorker(game, self, buildOrder, orderPosition, gameMaps, strategy);
 						}
 					}
 
@@ -83,7 +83,7 @@ public class MacroEconomy {
 			unitInQueue = buildOrder.getUnitQueue(i);
 			if (unitInQueue != null) {
 				if (2*buildOrder.getUnitSupply(i) <= self.supplyUsed()) {
-					ConstructUnits.constructUnit(game, self, gameStatus, buildOrder, unitInQueue, orderPosition, gameMaps);
+					ConstructUnits.constructUnit(game, self, gameStatus, buildOrder, unitInQueue, orderPosition, gameMaps, strategy);
 				}
 			}
 		}

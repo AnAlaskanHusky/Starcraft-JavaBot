@@ -4,7 +4,9 @@ import bwapi.*;
 import java.util.*;
 
 public class GameMaps {
-
+    private bwem.BWEM newBWEM; 
+    private bwem.BWMap newBWMap; 
+    
 	// buildable Location Map uses Matrix Convention 
 	private boolean[][] buildableLocations; 
 	private int[][] groundInfluence;
@@ -26,25 +28,6 @@ public class GameMaps {
 		boolean[][] buildLayout = getBuildLayout(unitType);
 		switchTiles(row, col, buildLayout);
 		
-		//if (buildLayout == null){
-		//	height = unitType.tileHeight();
-		//	width = unitType.tileWidth();
-		//	switchTiles(row, col, width, height, false);
-			//for (int i = row; i < row + height; i++) {
-			//	for (int j = col; j < col + width; j++ ) {					
-			//		buildableLocations[i][j] = false; 
-			//	}
-			//}
-		//}else {
-		//	height = buildLayout.length;
-		//	width = buildLayout[0].length;
-		//	switchTiles(row, col, width, height, buildLayout);
-			//for (int i = 0; i < height; i++) {
-			//	for (int j = 0; j < width; j++ ) {					
-			//		buildableLocations[row + i][col + j] = buildLayout[i][j]; 
-			//	}
-			//}
-		//}
 	}	
 	
 	public void cancelReservation(UnitType unitType, TilePosition tilePosition) {
@@ -124,6 +107,9 @@ public class GameMaps {
 		}				
 	}
 	
+	public bwem.BWMap getBWMap(){
+		return newBWMap;
+	}
 	
 	public void initialize(Game game) {
 		buildableLocations = new boolean[game.mapHeight()][game.mapWidth()];
@@ -152,6 +138,9 @@ public class GameMaps {
 				 
 			}
 		}
+		newBWEM = new bwem.BWEM(game);
+		newBWEM.initialize(); 
+		newBWMap = newBWEM.getMap(); 
 	}
 	
 	
@@ -208,8 +197,12 @@ public class GameMaps {
 	
 	// is clear checks for buildings
 	public boolean isClear(int x, int y, UnitType buildingType, Unit builder) {
-		int row = y;
+		
+		int row = y;		
 		int col = x; 
+		//if (col==14) {
+		//	System.out.println(row); 
+		//}
 		if (!buildingType.isAddon()) {
 
 			boolean[][] buildLayout = getBuildLayout(buildingType);
@@ -219,7 +212,8 @@ public class GameMaps {
 			
 			for (int i = 0; i < height; i++) {
 				for (int j = 0; j < width; j++) {
-					if ((row + i < height)  && (col+ j < width)) {
+					//check if this is accurate
+					if ((row + i < row+height)  && (col+ j < col+width)) {
 						if(!buildableLocations[row + i][col + j]) {
 							return false;
 						}
@@ -268,9 +262,9 @@ public class GameMaps {
 		int width = buildingType.tileWidth();
 		int height = buildingType.tileHeight();
 		
-		if (row == 1 && col == 4) {
-			System.out.println("What...");
-		}
+		//if (row == 1 && col == 4) {
+		//	System.out.println("What...");
+		//}
 		
 		int builderColStart = builder.getTilePosition().getX();
 		int builderRowStart = builder.getTilePosition().getY();
@@ -293,8 +287,6 @@ public class GameMaps {
 		for (int i = row; i < row + height; i++) {
 			for (int j = col; j < col + width; j++) {
 				if (isInsideGameMap(i,j)) {
-					//if((i < builderRowStart) || (i > builderRowEnd)) {
-					//	if ((j < builderColStart) || (j > builderColEnd)) {
 					if (!isInsideBox(builderRowStart,builderColStart,builderRowEnd,builderColEnd,i,j)) {
 							if (buildableLocations[i][j]==false) {
 								return false;
@@ -410,6 +402,38 @@ public class GameMaps {
 		}		
 	}
 	
+	public void visualize(Game game, GameStatus gameStatus) {
+		List<Integer> buildingList = gameStatus.getListOfBuildings();
+		UnitType unitType; 
+		//Unit unit; 
+		int row0 = 0; 
+		int rows = 0;
+		int col0 = 0; 
+		int cols = 0; 
+		
+		for (int i = 0; i < buildingList.size(); i++) {
+			unitType = game.getUnit(buildingList.get(i)).getType(); 
+			col0 = 32*game.getUnit(buildingList.get(i)).getTilePosition().getX();
+			row0 = 32*game.getUnit(buildingList.get(i)).getTilePosition().getY();
+			boolean[][] buildLayout = getBuildLayout(unitType); 
+			rows = 32*buildLayout.length; 
+			cols = 32*buildLayout[0].length;
+			game.drawBoxMap(col0,row0,col0+cols,row0+rows,Color.Cyan);
+		}
+		
+		for (int i = 0; i<buildableLocations.length; i++) {
+			row0 = 32*i; 
+			for (int j = 0; j<buildableLocations[0].length; j++) {
+				col0 = 32*j;
+				if (buildableLocations[i][j] == false) {
+					
+					game.drawBoxMap(col0,row0,col0+32,row0+32,Color.White);
+				}
+			}
+		}
+		
+		
+	}
 	
 	
 }

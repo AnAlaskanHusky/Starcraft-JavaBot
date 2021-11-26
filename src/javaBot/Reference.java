@@ -134,6 +134,18 @@ public class Reference {
 
 	}
 	
+	public static int getDistance(int x1, int y1, int x2, int y2) {
+		int distance = (x1-x2)^2 + (y1-y2)^2;
+		double distanceSqrt = distance;
+		distanceSqrt = Math.sqrt(distanceSqrt); 
+		distance = (int) distanceSqrt; 
+		return distance; 
+	}
+	
+	public static int getTileDistance(TilePosition t1, TilePosition t2) {
+		int distance = getDistance(t1.getX(),t1.getY(),t2.getX(),t2.getY()); 
+		return distance; 
+	}
 	
 	public static boolean hasAddon(Unit unit) {
 		if (unit.getAddon()==null) {

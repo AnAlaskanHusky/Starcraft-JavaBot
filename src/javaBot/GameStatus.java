@@ -88,6 +88,10 @@ public class GameStatus {
 		return gasBuildingWorkerMap.get(gasBuildingID);		
 	}
 	
+	public List<Integer> getListOfBuildings(){
+		return listOfBuildings; 
+	}
+	
 	public int getWorkers(int index) {
 		return listOfWorkers.get(index);		
 	}

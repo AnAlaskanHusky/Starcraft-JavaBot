@@ -2,6 +2,8 @@ package javaBot;
 
 import bwapi.*;
 import bwem.Neutral;
+import bwta.BWTA;
+import bwta.BaseLocation;
 //import bwapi.DefaultBWListener;
 //import bwapi.Game;
 //import bwapi.Player;
@@ -18,11 +20,14 @@ public class JavaBot1 extends DefaultBWListener {
     private Minerals minerals = new Minerals(); 
     private Strategy strategy = new Strategy(); 
     
-    int game_speed = 10; //25;
+     
+    private int game_speed = 10; //25;
     
     @Override
     public void onStart() {
-   
+        //BWTA.readMap(game);
+        //BWTA.analyze();
+    	
     	game = bwClient.getGame();
         self = game.self();
 
@@ -30,7 +35,10 @@ public class JavaBot1 extends DefaultBWListener {
     	game.setLocalSpeed(game_speed);
     	game.drawTextScreen(10, 10, "Game speed set to" + game_speed);
     	strategy.initialize(game);
+    	strategy.addBases(self.getStartLocation());
     	minerals.initializePatches(game);
+    	
+    	
     	
 		//String filePath = "src/buildOrderList/1_test.txt";
 		//String filePath = "src/buildOrderList/2_addOnTest.txt";
@@ -38,15 +46,25 @@ public class JavaBot1 extends DefaultBWListener {
     	gameMaps.initialize(game);
     	//gameStatus.initializeHashMap();
     	
+    	// reserve first Command Center Space
+   	 
+    	//for (int i = 0; i < self.getUnits().size(); i++) {
+    		//System.out.println("Unit: " + self.getUnits().get(i).getType());	
+    	//	gameMaps.update(game, self.getUnits().get(i));    		
+    	//}
+    		
+    	
     }
 
     @Override
     public void onFrame() {
     	//gameStatus.updateListsOfUnits(self);
-        game.drawTextScreen(20, 20, self.getName() + " has " + self.minerals() + " minerals");
+        game.drawTextScreen(20,10, "Clock" + game.elapsedTime());
+    	game.drawTextScreen(20, 20, self.getName() + " has " + self.minerals() + " minerals");
         game.drawTextScreen(20, 30, "APM: " + game.getAPM());
         MacroEconomy.maintainEconomy(game, self, gameStatus, minerals, buildOrder);
-        MacroEconomy.executeBuildOrder(game, self, gameStatus, buildOrder, gameMaps);
+        MacroEconomy.executeBuildOrder(game, self, gameStatus, buildOrder, gameMaps, strategy);
+        gameMaps.visualize(game, gameStatus);
     }
 
     void run() {
@@ -65,23 +83,20 @@ public class JavaBot1 extends DefaultBWListener {
 	    	//if (unit.getType().isWorker()) {
 	    	//	 minerals.assignWorker(game, workerID);
 	    	//}
-    	}
     	
-    	/*
-        if (unit.getType().isWorker()) {
-            Unit closestMineral = null;
-            int closestDistance = Integer.MAX_VALUE;
-            for (Unit mineral : game.getMinerals()) {
-                int distance = unit.getDistance(mineral);
-                if (distance < closestDistance) {
-                    closestMineral = mineral;
-                    closestDistance = distance;
-                }
-            }
-            // Gather the closest mineral
-            unit.gather(closestMineral);
-        }
-        */
+	    	if (unit.getType()==UnitType.Terran_Command_Center) {
+	    		strategy.addBases(unit.getTilePosition());
+	    	}
+    	
+	    	if (gameStatus.getNumberOfWorkers()>14){
+	    		if (strategy.getExpandStatus()==false){
+	    			strategy.setExpandStatus(true);
+	    		}
+	    	}
+
+    	
+    	}    	
+
     }
     
     @Override
@@ -89,6 +104,10 @@ public class JavaBot1 extends DefaultBWListener {
     	if (unit.getPlayer()==self) {
     		gameStatus.updateListsOfUnits(unit);
     		gameMaps.update(game, unit);
+    		
+	    	if (unit.getType()==UnitType.Terran_Command_Center) {
+	    		strategy.removeBases(unit.getTilePosition());
+	    	}
     	}
     }
     

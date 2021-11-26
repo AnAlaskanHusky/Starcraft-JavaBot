@@ -8,11 +8,12 @@ public class ConstructUnits {
 	
 	
 	public static void constructUnit(Game game, Player self, GameStatus gameStatus, 
-			BuildOrder buildOrder, UnitType unitType, int orderPosition, GameMaps gameMaps) {
+			BuildOrder buildOrder, UnitType unitType, int orderPosition, GameMaps gameMaps, 
+			Strategy strategy) {
 		
 		if (Reference.checkResourceAvailability(self, unitType)) {
 			if (unitType.isBuilding()) {
-				ConstructBuildings.buildBuilding(game, self, gameStatus, buildOrder, orderPosition, gameMaps);
+				ConstructBuildings.buildBuilding(game, self, gameStatus, buildOrder, orderPosition, gameMaps, strategy);
 			}else {
 				// find relevant building
 				List<Integer> buildingList = gameStatus.getUnitTrainingBuildings(unitType);
