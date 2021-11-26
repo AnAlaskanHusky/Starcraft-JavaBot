@@ -5,7 +5,14 @@ import java.util.*;
 
 public class GameMaps {
     private bwem.BWEM newBWEM; 
-    private bwem.BWMap newBWMap; 
+    private bwem.BWMap newBWMap;
+      
+    private LinkedList<Integer> baseDistances = new LinkedList<Integer>();
+    private LinkedList<Integer> baseDistancesSorted = new LinkedList<Integer>();
+    private List<TilePosition> baseSorted = new LinkedList<TilePosition>();
+    private LinkedList<Integer> startLocationDistances = new LinkedList<Integer>();
+    private LinkedList<Integer> startLocationDistancesSorted = new LinkedList<Integer>();
+    private List<TilePosition> startLocationSorted = new LinkedList<TilePosition>();
     
 	// buildable Location Map uses Matrix Convention 
 	private boolean[][] buildableLocations; 
@@ -29,6 +36,20 @@ public class GameMaps {
 		switchTiles(row, col, buildLayout);
 		
 	}	
+	
+	private void calculateBaseDistance(Game game) {
+		int distance = 0; 
+		for(int i = 0; i<newBWMap.getBases().size();i++) {			 
+			distance = Reference.getTileDistance(newBWMap.getBases().get(i).getLocation(),game.self().getStartLocation()); 
+			baseDistances.add(distance);
+		}
+		
+		for(int i = 0; i<game.getStartLocations().size();i++) {			 
+			distance = (int) game.getStartLocations().get(i).getDistance(game.self().getStartLocation()); 
+			startLocationDistances.add(distance);
+		}
+		 
+	};  
 	
 	public void cancelReservation(UnitType unitType, TilePosition tilePosition) {
 		//if (unitType != null) {
@@ -66,6 +87,7 @@ public class GameMaps {
 		return booleanArray; 
 	}
 	
+	
 	private boolean[][] getBuildLayout(UnitType unitType){
 		boolean[][] buildLayout = buildingSize.get(unitType);	
 		
@@ -86,7 +108,10 @@ public class GameMaps {
 		}				
 	}
 	
-
+	public bwem.BWMap getBWMap(){
+		return newBWMap;
+	}
+	
 	private boolean[][] getCancelledBuildLayout(UnitType unitType){
 		boolean[][] buildLayout = cancelledBuildingSize.get(unitType);	
 		
@@ -107,8 +132,20 @@ public class GameMaps {
 		}				
 	}
 	
-	public bwem.BWMap getBWMap(){
-		return newBWMap;
+	public LinkedList<Integer> getListOfBaseDistances(){
+		return baseDistances; 
+	}
+	
+	public List<TilePosition> getListOfBaseSorted(){
+		return baseSorted; 
+	}
+	
+	public LinkedList<Integer> getListOfStartLocationDistances(){
+		return startLocationDistances; 
+	}
+	
+	public List<TilePosition> getListOfStartLocationSorted(){
+		return startLocationSorted; 
 	}
 	
 	public void initialize(Game game) {
@@ -140,7 +177,9 @@ public class GameMaps {
 		}
 		newBWEM = new bwem.BWEM(game);
 		newBWEM.initialize(); 
-		newBWMap = newBWEM.getMap(); 
+		newBWMap = newBWEM.getMap();
+		calculateBaseDistance(game);
+		sortBaseDistance(game); 
 	}
 	
 	
@@ -193,6 +232,33 @@ public class GameMaps {
 		hashMap.put(UnitType.Terran_Science_Facility, starScience);
 
 		return hashMap; 
+	}
+	
+	
+	public boolean isClear(int x, int y, UnitType buildingType) {
+		boolean clearStatus = false; 
+		int row = y;		
+		int col = x; 
+		if (!buildingType.isAddon()) {
+
+			boolean[][] buildLayout = getBuildLayout(buildingType);
+
+			int height = buildLayout.length;
+			int width = buildLayout[0].length;
+			
+			for (int i = 0; i < height; i++) {
+				for (int j = 0; j < width; j++) {
+					//check if this is accurate
+					if ((row + i < row+height)  && (col+ j < col+width)) {
+						if(!buildableLocations[row + i][col + j]) {
+							return clearStatus;
+						}
+					}
+				}
+			}
+			clearStatus = true; 	
+		}
+		return clearStatus;
 	}
 	
 	// is clear checks for buildings
@@ -367,6 +433,59 @@ public class GameMaps {
 		return newArray; 
 	}
 
+	
+	private void sortBaseDistance(Game game) {
+		
+		int minVal = -1;
+		int minValLoc = -1; 
+		//LinkedList<Integer> sortHold = (LinkedList<Integer>) baseDistances.clone(); 
+		LinkedList<Boolean> sortStatus = new LinkedList<Boolean>();  
+		for (int i = 0; i<baseDistances.size();i++) {
+			sortStatus.add(false); 
+		}
+		
+		while (baseDistances.size()>baseDistancesSorted.size()) {
+			minVal = Integer.MAX_VALUE;
+			for (int i = 0; i<baseDistances.size();i++) {
+				if (!sortStatus.get(i)) {
+					if (baseDistances.get(i)<minVal) {						
+						minVal = baseDistances.get(i); 
+						minValLoc = i; 							 
+					}
+				}
+			}
+			baseDistancesSorted.add(minVal);
+			baseSorted.add(newBWMap.getBases().get(minValLoc).getLocation());
+			sortStatus.set(minValLoc, true);
+		}
+		
+		
+		//List<Boolean> sortHold = LinkedList<Boolean>(); 
+		minVal = -1;
+		minValLoc = -1;
+		sortStatus.clear();   
+		for (int i = 0; i<startLocationDistances.size();i++) {
+			sortStatus.add(false); 
+		}
+		
+		while (startLocationDistances.size()>startLocationDistancesSorted.size()) {
+			minVal = Integer.MAX_VALUE;
+			for (int i = 0; i<startLocationDistances.size();i++) {
+				if(!sortStatus.get(i)) {
+					if(startLocationDistances.get(i)<minVal) {
+						minVal = startLocationDistances.get(i);
+						minValLoc = i; 
+					}
+				}
+			}
+			startLocationDistancesSorted.add(minVal);
+			startLocationSorted.add(game.getStartLocations().get(minValLoc));
+			sortStatus.set(minValLoc, true); 
+			
+		}
+		System.out.println("check"); 
+		
+	}
 	
 	private void switchTiles(int row, int col, int height, int width, boolean truefalse ) {
 		

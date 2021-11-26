@@ -18,6 +18,8 @@ public class JavaBot1 extends DefaultBWListener {
     private GameStatus gameStatus = new GameStatus(); 
     private GameMaps gameMaps = new GameMaps(); 
     private Minerals minerals = new Minerals(); 
+    
+    private Reconnaissance reconnaissance  = new Reconnaissance (); 
     private Strategy strategy = new Strategy(); 
     
      
@@ -52,6 +54,8 @@ public class JavaBot1 extends DefaultBWListener {
     		//System.out.println("Unit: " + self.getUnits().get(i).getType());	
     	//	gameMaps.update(game, self.getUnits().get(i));    		
     	//}
+    	
+    	
     		
     	
     }
@@ -65,6 +69,11 @@ public class JavaBot1 extends DefaultBWListener {
         MacroEconomy.maintainEconomy(game, self, gameStatus, minerals, buildOrder);
         MacroEconomy.executeBuildOrder(game, self, gameStatus, buildOrder, gameMaps, strategy);
         gameMaps.visualize(game, gameStatus);
+        
+        if (strategy.getScoutStatus() && !reconnaissance.getInitialScoutStatus()) {
+    		reconnaissance.initialScout(game,gameStatus, gameMaps); 
+    	}
+        
     }
 
     void run() {
@@ -88,10 +97,17 @@ public class JavaBot1 extends DefaultBWListener {
 	    		strategy.addBases(unit.getTilePosition());
 	    	}
     	
+	    	if (gameStatus.getNumberOfWorkers()>10){
+	    		if (strategy.getScoutStatus()==false){
+	    			strategy.setScoutStatus(true);
+	    		}
+	    	}
+	    	
 	    	if (gameStatus.getNumberOfWorkers()>14){
 	    		if (strategy.getExpandStatus()==false){
 	    			strategy.setExpandStatus(true);
 	    		}
+	    			    		
 	    	}
 
     	
@@ -108,6 +124,7 @@ public class JavaBot1 extends DefaultBWListener {
 	    	if (unit.getType()==UnitType.Terran_Command_Center) {
 	    		strategy.removeBases(unit.getTilePosition());
 	    	}
+	    	reconnaissance.removeScouts(unit.getID());
     	}
     }
     

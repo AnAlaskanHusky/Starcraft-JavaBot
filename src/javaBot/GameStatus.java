@@ -68,6 +68,7 @@ public class GameStatus {
 		List<Integer> unitList = gasBuildingWorkerMap.get(gasBuildingID);
 		unitList.add(unitID);
 	}
+
 	
 	public int getDesiredNumberOfWorkers() {
 		return desiredNumberOfWorkers; 
@@ -332,6 +333,7 @@ public class GameStatus {
 			}
 		}
 	}
+	
 	
 	public void setDesiredNumberOfWorkers(int numOfWorkers) {
 		desiredNumberOfWorkers = numOfWorkers; 

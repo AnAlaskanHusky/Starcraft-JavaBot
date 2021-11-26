@@ -100,6 +100,71 @@ public class ConstructBuildings {
 
 	}
 	
+	private static TilePosition getExpansionTile(Game game, TilePosition aroundTile, 
+			GameMaps gameMaps, Strategy strategy) {
+			
+		TilePosition bestLocation = null;
+		TilePosition candidateTilePosition = null;
+		
+		//find Base Locations
+		BWMap tempMap = gameMaps.getBWMap();
+		List<Base> baseLocations = tempMap.getBases();
+		
+		List<TilePosition> ownBases = strategy.getListOfBases();
+		List<TilePosition> allyBases = strategy.getListOfAllyBases();
+		List<TilePosition> enemyBases = strategy.getListOfEnemyBases();
+		    
+		    
+		   int minDistance = Integer.MAX_VALUE;
+		   int curDistance = Integer.MAX_VALUE;
+		   //List<TilePosition> candidatePositions = new LinkedList<>();
+		   //bwem.BWMap.getBaseLocations(); 
+		   
+		   for (int i = 0; i<tempMap.getBases().size(); i++) {
+			   int qualifications = 0; 
+			   candidateTilePosition = tempMap.getBases().get(i).getLocation(); 
+			   
+			   for (int j = 0; j<ownBases.size(); j++) {
+				   if (Reference.getTileDistance(candidateTilePosition,ownBases.get(j)) > 8) {
+					   	qualifications = qualifications +1; 
+				   }
+			   }
+			   
+			   if (qualifications>0) {
+				   for (int j = 0; j<allyBases.size(); j++) {
+					   if (Reference.getTileDistance(candidateTilePosition,allyBases.get(j)) > 8) {
+						   	qualifications = qualifications +1; 
+					   }
+				   }
+	   			}
+			   
+		       if (qualifications>1) {
+		   		   for (int j = 0; j<enemyBases.size(); j++) {
+		   			   if (Reference.getTileDistance(candidateTilePosition,enemyBases.get(j)) > 8) {
+						   	qualifications = qualifications +1; 
+					   }
+				   }
+		       }
+			   
+		       if (gameMaps.isClear(candidateTilePosition.getX(), 
+		    		   candidateTilePosition.getY(), UnitType.Terran_Command_Center)) {
+		    	   qualifications = qualifications + 1; 
+		       }
+		       
+			   if (qualifications==4) {
+				   curDistance = Reference.getTileDistance(game.self().getStartLocation(),candidateTilePosition);
+				    if (curDistance<minDistance){
+				    	bestLocation = candidateTilePosition;
+				    	minDistance = curDistance;
+				    }
+				    		
+				    //candidatePositions.add(candidateTilePosition);
+			   		
+			   }
+			   
+		   }
+		   return bestLocation; 
+	}
 	
 	 // Returns a suitable TilePosition to build a given building type near 
 	 // specified TilePosition aroundTile, or null if not found. (builder parameter is our worker)
@@ -124,66 +189,11 @@ public class ConstructBuildings {
 	   // Command Center
 	   if (buildingType == UnitType.Terran_Command_Center) {
 		   if (strategy.getExpandStatus()==true){
-			   BWMap tempMap = gameMaps.getBWMap();
-			   //bwta.BaseLocation.
-			   List<TilePosition> ownBases = strategy.getListOfBases();
-			   List<TilePosition> allyBases = strategy.getListOfAllyBases();
-			   List<TilePosition> enemyBases = strategy.getListOfEnemyBases();
-			   TilePosition candidateTilePosition; 
-			   TilePosition bestLocation = game.self().getStartLocation(); 
-			   int minDistance = Integer.MAX_VALUE;
-			   int curDistance = Integer.MAX_VALUE;
-			   //List<TilePosition> candidatePositions = new LinkedList<>();
-			   //bwem.BWMap.getBaseLocations(); 
-			   List<Base> baseLocations = tempMap.getBases();
-			   for (int i = 0; i<tempMap.getBases().size(); i++) {
-				   int qualifications = 0; 
-				   candidateTilePosition = tempMap.getBases().get(i).getLocation(); 
-				   
-				   for (int j = 0; j<ownBases.size(); j++) {
-					   if (Reference.getTileDistance(candidateTilePosition,ownBases.get(j)) > 8) {
-						   	qualifications = qualifications +1; 
-					   }
-				   }
-				   
-				   if (qualifications>0) {
-					   for (int j = 0; j<allyBases.size(); j++) {
-						   if (Reference.getTileDistance(candidateTilePosition,allyBases.get(j)) > 8) {
-							   	qualifications = qualifications +1; 
-						   }
-					   }
-		   			}
-				   
-			       if (qualifications>1) {
-			   		   for (int j = 0; j<enemyBases.size(); j++) {
-			   			   if (Reference.getTileDistance(candidateTilePosition,enemyBases.get(j)) > 8) {
-							   	qualifications = qualifications +1; 
-						   }
-					   }
-			       }
-				   
-			       if (gameMaps.isClear(candidateTilePosition.getX(), 
-			    		   candidateTilePosition.getY(), buildingType, builder)) {
-			    	   qualifications = qualifications + 1; 
-			       }
-			       
-				   if (qualifications==4) {
-					   curDistance = Reference.getTileDistance(game.self().getStartLocation(),candidateTilePosition);
-					    if (curDistance<minDistance){
-					    	bestLocation = candidateTilePosition;
-					    	minDistance = curDistance;
-					    }
-					    		
-					    //candidatePositions.add(candidateTilePosition);
-				   		
-				   }
-				   
+			   TilePosition expansionLocation = getExpansionTile(game, aroundTile, gameMaps, strategy);
+			   if (expansionLocation!=null) {
+				   return expansionLocation;  
 			   }
-			   return bestLocation; 
-		   }
-
-		   
-		   
+		   }	   
 	   }
 	   
 	   
