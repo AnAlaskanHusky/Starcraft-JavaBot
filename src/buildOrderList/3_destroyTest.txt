@@ -1,0 +1,3 @@
+0 Terran_Command_Center
+1 Terran_Supply_Depot
+1 Terran_Supply_Depot

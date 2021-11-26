@@ -1,0 +1,4 @@
+9 Terran_Supply_Depot
+10 Terran_Barracks
+12 Terran_Barracks
+16 Terran_Command_Center
