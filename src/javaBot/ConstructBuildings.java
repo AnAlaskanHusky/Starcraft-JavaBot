@@ -100,71 +100,7 @@ public class ConstructBuildings {
 
 	}
 	
-	private static TilePosition getExpansionTile(Game game, TilePosition aroundTile, 
-			GameMaps gameMaps, Strategy strategy) {
-			
-		TilePosition bestLocation = null;
-		TilePosition candidateTilePosition = null;
-		
-		//find Base Locations
-		BWMap tempMap = gameMaps.getBWMap();
-		List<Base> baseLocations = tempMap.getBases();
-		
-		List<TilePosition> ownBases = strategy.getListOfBases();
-		List<TilePosition> allyBases = strategy.getListOfAllyBases();
-		List<TilePosition> enemyBases = strategy.getListOfEnemyBases();
-		    
-		    
-		   int minDistance = Integer.MAX_VALUE;
-		   int curDistance = Integer.MAX_VALUE;
-		   //List<TilePosition> candidatePositions = new LinkedList<>();
-		   //bwem.BWMap.getBaseLocations(); 
-		   
-		   for (int i = 0; i<tempMap.getBases().size(); i++) {
-			   int qualifications = 0; 
-			   candidateTilePosition = tempMap.getBases().get(i).getLocation(); 
-			   
-			   for (int j = 0; j<ownBases.size(); j++) {
-				   if (Reference.getTileDistance(candidateTilePosition,ownBases.get(j)) > 8) {
-					   	qualifications = qualifications +1; 
-				   }
-			   }
-			   
-			   if (qualifications>0) {
-				   for (int j = 0; j<allyBases.size(); j++) {
-					   if (Reference.getTileDistance(candidateTilePosition,allyBases.get(j)) > 8) {
-						   	qualifications = qualifications +1; 
-					   }
-				   }
-	   			}
-			   
-		       if (qualifications>1) {
-		   		   for (int j = 0; j<enemyBases.size(); j++) {
-		   			   if (Reference.getTileDistance(candidateTilePosition,enemyBases.get(j)) > 8) {
-						   	qualifications = qualifications +1; 
-					   }
-				   }
-		       }
-			   
-		       if (gameMaps.isClear(candidateTilePosition.getX(), 
-		    		   candidateTilePosition.getY(), UnitType.Terran_Command_Center)) {
-		    	   qualifications = qualifications + 1; 
-		       }
-		       
-			   if (qualifications==4) {
-				   curDistance = Reference.getTileDistance(game.self().getStartLocation(),candidateTilePosition);
-				    if (curDistance<minDistance){
-				    	bestLocation = candidateTilePosition;
-				    	minDistance = curDistance;
-				    }
-				    		
-				    //candidatePositions.add(candidateTilePosition);
-			   		
-			   }
-			   
-		   }
-		   return bestLocation; 
-	}
+	
 	
 	 // Returns a suitable TilePosition to build a given building type near 
 	 // specified TilePosition aroundTile, or null if not found. (builder parameter is our worker)
@@ -189,9 +125,9 @@ public class ConstructBuildings {
 	   // Command Center
 	   if (buildingType == UnitType.Terran_Command_Center) {
 		   if (strategy.getExpandStatus()==true){
-			   TilePosition expansionLocation = getExpansionTile(game, aroundTile, gameMaps, strategy);
+			   TilePosition expansionLocation = getExpansionTile(game, aroundTile, gameMaps, strategy, builder);
 			   if (expansionLocation!=null) {
-				   return expansionLocation;  
+			      return expansionLocation;  
 			   }
 		   }	   
 	   }
@@ -254,6 +190,104 @@ public class ConstructBuildings {
 	   
 	 }
 	
+	 private static TilePosition getExpansionTile(Game game, TilePosition aroundTile, 
+				GameMaps gameMaps, Strategy strategy, Unit builder) {
+				
+			TilePosition bestLocation = null;
+			
+			//find Base Locations
+			List<TilePosition> baseLocations = gameMaps.getListOfBaseSorted();			    
+			int xPos = 0;
+			int xPosGraph = 0; 
+			int yPos = 0;
+			int yPosGraph = 0; 
+			
+			int radius = 320;
+			int mineralFields = 0; 
+			int gasFields = 0;
+			int failCriteria = 0;
+			for (int i = 0; i<baseLocations.size();i++) {
+				xPos = baseLocations.get(i).getX();
+				xPosGraph = 32*xPos; 
+				yPos = baseLocations.get(i).getY();
+				yPosGraph = 32*yPos; 
+				// seeing stuff that you shouldn't? 
+				List<Unit> unitList = game.getUnitsInRadius(xPosGraph, yPosGraph, radius);
+				
+				//game.drawCircle(CoordinateType.Map,xPosGraph,yPosGraph,radius+5,Color.White);	
+				game.drawCircleMap(xPosGraph, yPosGraph, radius+5, Color.White);
+				// check resources at location 
+				mineralFields = 0; 
+				gasFields = 0; 
+				failCriteria = 0; 
+				
+				
+				if (!game.isExplored(baseLocations.get(i))){
+					continue; 
+				}
+				
+				for (int j=0; j<unitList.size();j++) {
+					
+					if(unitList.get(j).getType()==UnitType.Resource_Mineral_Field ||
+							unitList.get(j).getType()==UnitType.Resource_Mineral_Field_Type_2 ||
+							unitList.get(j).getType()==UnitType.Resource_Mineral_Field_Type_3) {
+						mineralFields = mineralFields + 1; 
+					}else {
+						if(unitList.get(j).getType()==UnitType.Resource_Vespene_Geyser) {
+							if(unitList.get(j).getResources()>500) {
+								gasFields = gasFields + 1; 
+							}
+							
+						}
+					}	
+				
+					// how to assume area is fine? 
+					
+				}
+				
+				// if no available resources, skip area
+				if (game.elapsedTime()>900)	{
+					if (mineralFields < 3 && gasFields == 0) {
+						failCriteria = failCriteria + 1; 
+						continue; 
+					}
+				}
+				
+				for (int j = 0; j< unitList.size(); j++) {
+					
+					  
+					if (unitList.get(j).getPlayer()!=game.self()) {
+						if (!unitList.get(j).getPlayer().isNeutral()) {
+							// if enemy is in radius, skip candidate...
+							failCriteria = failCriteria + 1; 
+							break; 
+						}
+					}else {
+						// if we've expanded here, pick next spot.
+						if (unitList.get(j).getType()==UnitType.Terran_Command_Center) {
+							failCriteria = failCriteria + 1; 
+							break; 					
+						}
+					}
+				}
+				
+				if (!gameMaps.isClear(xPos, yPos, UnitType.Terran_Command_Center)) {
+					failCriteria = failCriteria + 1; 
+				}
+				
+				if (failCriteria == 0) {
+					
+					bestLocation = baseLocations.get(i); 
+					break; 
+				}
+			}   
+			   
+			if (bestLocation==null) {
+				
+			}
+			return bestLocation; 
+		}
+	 
 	 
 	 public static void pushWorker(Game game, Player self, BuildOrder buildOrder, 
 			 int orderPosition, GameMaps gameMaps, Strategy strategy) {

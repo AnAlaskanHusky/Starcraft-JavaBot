@@ -38,7 +38,7 @@ public class MacroEconomy {
 	
 	
 	public static List<Unit> checkSurroundingMinerals(Game game, Unit unit) {
-		int radius = 300; 
+		int radius = 320; 
 		List<Unit> surroundingUnitsList = unit.getUnitsInRadius(radius);
 		game.drawCircle(CoordinateType.Map,unit.getX(),unit.getY(),radius,Color.Orange);
 		List<Unit> surroundingResourceList = new LinkedList<Unit>(); 

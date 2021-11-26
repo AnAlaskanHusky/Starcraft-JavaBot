@@ -63,7 +63,7 @@ public class JavaBot1 extends DefaultBWListener {
     @Override
     public void onFrame() {
     	//gameStatus.updateListsOfUnits(self);
-        game.drawTextScreen(20,10, "Clock" + game.elapsedTime());
+        game.drawTextScreen(20,10, "Clock: " + game.elapsedTime());
     	game.drawTextScreen(20, 20, self.getName() + " has " + self.minerals() + " minerals");
         game.drawTextScreen(20, 30, "APM: " + game.getAPM());
         MacroEconomy.maintainEconomy(game, self, gameStatus, minerals, buildOrder);

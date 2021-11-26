@@ -483,7 +483,7 @@ public class GameMaps {
 			sortStatus.set(minValLoc, true); 
 			
 		}
-		System.out.println("check"); 
+		//System.out.println("check"); 
 		
 	}
 	
