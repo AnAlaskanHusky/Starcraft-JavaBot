@@ -26,11 +26,12 @@ public class MacroEconomy {
 		}
 		
 		// visualization
-		for (int j = 0; j < mineralList.size(); j++) {
-			game.drawCircle(CoordinateType.Map,mineralList.get(j).getX(),
-					mineralList.get(j).getY(),10,Color.Orange);	
+		if (mineralList != null) {
+			for (int j = 0; j < mineralList.size(); j++) {
+				game.drawCircle(CoordinateType.Map,mineralList.get(j).getX(),
+						mineralList.get(j).getY(),10,Color.Orange);	
+			}
 		}
-		
 		float requiredNumberOfWorkers = ((float) numOfMinerals* (float) 2.5);
 		return (int) requiredNumberOfWorkers; 
 	}

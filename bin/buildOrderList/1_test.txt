@@ -2,6 +2,7 @@
 10 Terran_Barracks
 12 Terran_Barracks
 16 Terran_Supply_Depot
+16 Terran_Command_Center
 17 Terran_Refinery
 21 Terran_Academy
 21 Terran_Supply_Depot
@@ -11,3 +12,4 @@
 28 Terran_Machine_Shop
 28 Terran_Machine_Shop
 28 Terran_Control_Tower
+28 Terran_Command_Center

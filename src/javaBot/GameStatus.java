@@ -219,9 +219,15 @@ public class GameStatus {
 			
 			// circulate through list -- see what stuff was destroyed...
 			
-			int listPosition = unitTypeListMap.get(unitType).indexOf(unit.getID()); 
-			unitTypeListMap.get(unitType).remove(listPosition);
-			 
+			//int listPosition = unitTypeListMap.get(unitType).indexOf(unit.getID()); 
+			//unitTypeListMap.get(unitType).remove(listPosition);
+			for (int i = 0; i<unitTypeListMap.get(unitType).size(); i++) {
+				if (unitTypeListMap.get(unitType).get(i)==unit.getID()) {
+					unitTypeListMap.get(unitType).remove(i); 
+				}
+			}
+			
+			
 			if (unitType.isWorker()) {
 				// check if worker was mining gas
 				removeGasWorker(unit.getID());
@@ -321,7 +327,8 @@ public class GameStatus {
 			//unitList = map.getValue(); 
 			for (int i = 0; i < map.getValue().size(); i++) {
 				if (map.getValue().get(i)==unitID) {
-					map.getValue().remove(unitID);
+					// remove for linkedlist (id issue, change to remove i instead of unitID) 
+					map.getValue().remove(i);
 					gasBuildingWorkerMap.put(map.getKey(), map.getValue());
 					unitFound = true;
 					break;
