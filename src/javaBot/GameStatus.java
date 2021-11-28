@@ -87,13 +87,17 @@ public class GameStatus {
 		List<Integer> unitList = unitTypeListMap.get(unitType);
 		return unitList.size();
 	}
-
+	
+	
+	public int getNumberOfTrainingFacilities(UnitType unitType){
+		List<Integer> unitList = unitBuildingMap.get(unitType);
+		return unitList.size();
+	}
 	
 	public int getUnitID(UnitType unitType, int index){
 		List<Integer> unitList = unitTypeListMap.get(unitType);
 		return unitList.get(index);
-	}
-	
+	}	
 		
 	public List<Integer> getUnitTrainingBuildings(UnitType unitType){
 		List<Integer> list = unitBuildingMap.get(unitType); 
@@ -101,6 +105,10 @@ public class GameStatus {
 		return list;
 	}
 	
+	public int getTrainingFacilities(UnitType unitType, int index){
+		List<Integer> unitList = unitBuildingMap.get(unitType);
+		return unitList.get(index);
+	}
 	
 	public List<Integer> getUnitTypeList(UnitType unitType){
 		return unitTypeListMap.get(unitType);
@@ -244,7 +252,12 @@ public class GameStatus {
 		hashMap.put(UnitType.Terran_Battlecruiser,listOfStarports);
 		hashMap.put(UnitType.Terran_Valkyrie,listOfStarports);
 		hashMap.put(UnitType.Terran_Control_Tower,listOfStarports);		
-	
+		
+		// Science Facilities
+		hashMap.put(UnitType.Terran_Covert_Ops,listOfScienceFacilities);
+		hashMap.put(UnitType.Terran_Physics_Lab,listOfScienceFacilities);
+
+		
 		// Silos
 		hashMap.put(UnitType.Terran_Nuclear_Missile,listOfNuclearSilos);
 
@@ -306,6 +319,8 @@ public class GameStatus {
 							
 							if (unitType==UnitType.Terran_Refinery) {
 								// update gas building map
+								
+								// removing this as there are concerns it won't work. 
 								gasBuildingWorkerMap.remove(unit.getID());
 							}
 						}	
