@@ -123,6 +123,16 @@ public class Reconnaissance {
 	}
 	
 	
+	public boolean isScout (int unitID) {
+		for (int i = 0; i<listOfScouts.size(); i++) {
+			if(listOfScouts.get(i)==unitID) {
+				return true; 
+			}
+		}
+		
+		return false; 
+	}
+	
 	private void removeEnemyUnit(Player self, Unit unit) {
 		if (unit.getPlayer().isEnemy(self)) {
 			

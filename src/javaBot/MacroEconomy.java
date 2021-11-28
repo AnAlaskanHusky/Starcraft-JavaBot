@@ -231,30 +231,24 @@ public class MacroEconomy {
 			numOfWorkers = workerList.size();
 			if (numOfWorkers < 3) {
 				for(int j = 0; j < (3 - numOfWorkers) ; j++) {
-					boolean breakJLoop = false; 
+					
 					for (int k = 0; k < gameStatus.getWorkerNumbers(); k++ ) {
 						workerID = gameStatus.getWorkers(k);
 						
 						// use alternative to loop
-						for (int ll = 0; ll<numOfScouts; ll++) {
-							int scoutID = strategy.getReconnaissance().getScout(ll);
+						
 							
-							if(workerID != scoutID) {
-								if (!workerList.contains(workerID)) {
-									worker = game.getUnit(workerID);
-									if (worker.isIdle() || worker.isGatheringMinerals()) {
-										worker.gather(game.getUnit(map.getKey()));
-										gameStatus.addGasWorker(map.getKey(), workerID);
-										breakJLoop = true; 
-										break;
-									}
+						if(!strategy.getReconnaissance().isScout(workerID)){
+							if (!workerList.contains(workerID)) {
+								worker = game.getUnit(workerID);
+								if (worker.isIdle() || worker.isGatheringMinerals()) {
+									worker.gather(game.getUnit(map.getKey()));
+									gameStatus.addGasWorker(map.getKey(), workerID);
+									 
+									break;
 								}
 							}
 						}
-						if (breakJLoop == true){
-							break;
-						}
-						
 						
 					}					
 				}

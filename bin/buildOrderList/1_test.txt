@@ -13,3 +13,5 @@
 28 Terran_Machine_Shop
 28 Terran_Control_Tower
 28 Terran_Command_Center
+32 Terran_Command_Center
+34 Terran_Command_Center
