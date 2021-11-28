@@ -82,14 +82,30 @@ public class GameStatus {
 		return listOfBuildings; 
 	}
 	
+	
+	public int getNumberOfUnitType(UnitType unitType){
+		List<Integer> unitList = unitTypeListMap.get(unitType);
+		return unitList.size();
+	}
 
 	
+	public int getUnitID(UnitType unitType, int index){
+		List<Integer> unitList = unitTypeListMap.get(unitType);
+		return unitList.get(index);
+	}
+	
+		
 	public List<Integer> getUnitTrainingBuildings(UnitType unitType){
 		List<Integer> list = unitBuildingMap.get(unitType); 
 		
 		return list;
 	}
 	
+	
+	public List<Integer> getUnitTypeList(UnitType unitType){
+		return unitTypeListMap.get(unitType);
+	}
+
 	public int getWorkers(int index) {
 		return listOfWorkers.get(index);		
 	}
@@ -98,14 +114,7 @@ public class GameStatus {
 		return listOfWorkers.size();
 	}
 	
-
 	
-
-	
-	public List<Integer> getUnitTypeList(UnitType unitType){
-		return unitTypeListMap.get(unitType);
-	}
-
 	private HashMap<Integer,List<Integer>> initializeGasBuildingWorkerMap(){
 		HashMap<Integer,List<Integer>> hashMap = new HashMap<Integer,List<Integer>>();
 		return hashMap;
@@ -308,67 +317,6 @@ public class GameStatus {
 		
 	}
 	
-/*
-	public void updateListsOfUnits(Player self) {
-		listOfWorkers.clear();
-		listOfGasBuildings.clear();
-		
-		listOfBuildings.clear();
-		listOfCommandCenters.clear();
-		listOfBarracks.clear();
-		listOfFactories.clear();
-		
-		mineralGatherers = 0; 
-		gasGatherers = 0; 
-		
-		for (Unit myUnit : self.getUnits()) {
-			if(myUnit.getType().isWorker()){
-				listOfWorkers.add(myUnit.getID());
-				if(myUnit.isGatheringMinerals()) {
-					mineralGatherers = mineralGatherers + 1; 
-				}
-				
-				if(myUnit.isGatheringGas()) {
-					gasGatherers = gasGatherers + 1; 
-				}
-			}
-			
-			if(myUnit.getType().isBuilding()){
-				listOfBuildings.add(myUnit.getID());
-			}
-			
-			if(myUnit.getType()==UnitType.Terran_Refinery) {
-				listOfGasBuildings.add(myUnit.getID());
-			}
-			
-			if(myUnit.getType()==UnitType.Terran_Command_Center) {
-				listOfCommandCenters.add(myUnit.getID());
-			}			
-
-			if(myUnit.getType()==UnitType.Terran_Supply_Depot) {
-				listOfSupplyDepot.add(myUnit.getID());
-			}			
-
-			if(myUnit.getType()==UnitType.Terran_Barracks) {
-				listOfBarracks.add(myUnit.getID());
-			}			
-			
-			if(myUnit.getType()==UnitType.Terran_Factory) {
-				listOfFactories.add(myUnit.getID());
-			}
-			
-			if(myUnit.getType()==UnitType.Terran_Starport) {
-					listOfStarports.add(myUnit.getID());
-			}
-		}
-	}
-*/	
-	//public void updateListOfOldGasBuildings() {
-	//	listOfOldGasBuildings.clear();
-	//	for (int i = 0; i < listOfGasBuildings.size(); i++) {
-	//		listOfOldGasBuildings.add(listOfGasBuildings.get(i));
-	//	}
-	//}
 	
 	public void pruneListOfOldGasBuildings() {
 		for (int i = 0; i < listOfOldGasBuildings.size(); i++) {
