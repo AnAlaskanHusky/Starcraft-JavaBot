@@ -26,7 +26,7 @@ public class BuildOrder {
 	
 	public void addToBuildingQueue(UnitType unitType, int supplyCount) {
 		for (int i = 0; i < buildingQueue.length; i++) {
-			if (buildingQueue[i].equals(null)) {
+			if (buildingQueue[i]==null) {
 				buildingQueue[i] = unitType; 
 				buildingSupply[i] = supplyCount; 
 				break;
@@ -150,6 +150,18 @@ public class BuildOrder {
 		return false; 
 	}
 
+	
+	public void removeFromQueue(UnitType unitType) {
+		for (int i = 0; i < buildingQueue.length; i++) {
+			if(buildingQueue[i]==unitType) {
+				buildingQueue[i] = null;
+				buildingSupply[i] = 0;
+				workerAssigned[i] = -1;
+				assignedTile[i] = null; 
+				break;
+			}
+		}
+	}
 	
 	public void removeFromQueue(Player self, Unit unit, GameStatus gameStatus) {
 		UnitType unitType = unit.getType(); 

@@ -4,12 +4,14 @@ package javaBot;
 	import bwapi.*;
 
 public class GameStatus {
-
 	
-	//int test = 0;
+	// Recognized Units
+	private List<UnitType> recognizedUnits = initializeRecognizedUnits();
+	
 	// workers
 	private LinkedList<Integer> listOfWorkers = new LinkedList<Integer>();
 
+	
 	// list of military units
 	private LinkedList<Integer> listOfBattlecruisers = new LinkedList<Integer>();	
 	private LinkedList<Integer> listOfDropships = new LinkedList<Integer>();
@@ -54,11 +56,10 @@ public class GameStatus {
 	private LinkedList<Integer> listOfCovertOps = new LinkedList<Integer>();
 	private LinkedList<Integer> listOfPhysicsLabs = new LinkedList<Integer>();
 
-	private int desiredNumberOfWorkers = 0; 
+
 	
-	int mineralGatherers = 0;
-	int gasGatherers = 0; 
 	
+	// HashMaps
 	private HashMap<Integer,List<Integer>> gasBuildingWorkerMap = initializeGasBuildingWorkerMap(); 
 	private HashMap<UnitType,LinkedList<Integer>> unitBuildingMap = initializeUnitBuildingMap(); 
 	private HashMap<UnitType,LinkedList<Integer>> unitTypeListMap = initializeUnitTypeListMap();
@@ -68,18 +69,6 @@ public class GameStatus {
 		List<Integer> unitList = gasBuildingWorkerMap.get(gasBuildingID);
 		unitList.add(unitID);
 	}
-
-	
-	public int getDesiredNumberOfWorkers() {
-		return desiredNumberOfWorkers; 
-	}
-	
-	public List<Integer> getUnitTrainingBuildings(UnitType unitType){
-		List<Integer> list = unitBuildingMap.get(unitType); 
-		
-		return list;
-	}
-	
 	
 	public HashMap<Integer,List<Integer>> getGasBuildingWorkerMap() {
 		return gasBuildingWorkerMap;		
@@ -93,14 +82,26 @@ public class GameStatus {
 		return listOfBuildings; 
 	}
 	
+
+	
+	public List<Integer> getUnitTrainingBuildings(UnitType unitType){
+		List<Integer> list = unitBuildingMap.get(unitType); 
+		
+		return list;
+	}
+	
 	public int getWorkers(int index) {
 		return listOfWorkers.get(index);		
 	}
 	
-	public int getNumberOfWorkers() {
+	public int getWorkerNumbers() {
 		return listOfWorkers.size();
 	}
+	
 
+	
+
+	
 	public List<Integer> getUnitTypeList(UnitType unitType){
 		return unitTypeListMap.get(unitType);
 	}
@@ -108,6 +109,54 @@ public class GameStatus {
 	private HashMap<Integer,List<Integer>> initializeGasBuildingWorkerMap(){
 		HashMap<Integer,List<Integer>> hashMap = new HashMap<Integer,List<Integer>>();
 		return hashMap;
+	}
+	
+	private List<UnitType> initializeRecognizedUnits(){
+		List<UnitType> mappedUnits = new LinkedList<UnitType>();
+
+		//Add Ons
+		// Command Center
+		mappedUnits.add(UnitType.Terran_Comsat_Station);
+		mappedUnits.add(UnitType.Terran_Nuclear_Silo);
+		// Factory
+		mappedUnits.add(UnitType.Terran_Machine_Shop);		
+		// Starport
+		mappedUnits.add(UnitType.Terran_Control_Tower);		
+		// Science Facility
+		mappedUnits.add(UnitType.Terran_Covert_Ops);
+		mappedUnits.add(UnitType.Terran_Physics_Lab);
+	
+	
+		// Buildings
+		mappedUnits.add(UnitType.Terran_Academy);
+		mappedUnits.add(UnitType.Terran_Armory);
+		mappedUnits.add(UnitType.Terran_Barracks);
+		mappedUnits.add(UnitType.Terran_Bunker);
+		mappedUnits.add(UnitType.Terran_Command_Center);
+		mappedUnits.add(UnitType.Terran_Engineering_Bay);
+		mappedUnits.add(UnitType.Terran_Factory);
+		mappedUnits.add(UnitType.Terran_Missile_Turret);
+		mappedUnits.add(UnitType.Terran_Refinery);
+		mappedUnits.add(UnitType.Terran_Science_Facility);
+		mappedUnits.add(UnitType.Terran_Starport);
+		mappedUnits.add(UnitType.Terran_Supply_Depot);
+		
+		// Units
+		mappedUnits.add(UnitType.Terran_Battlecruiser);
+		mappedUnits.add(UnitType.Terran_Dropship);
+		mappedUnits.add(UnitType.Terran_Firebat);
+		mappedUnits.add(UnitType.Terran_Ghost);
+		mappedUnits.add(UnitType.Terran_Goliath);
+		mappedUnits.add(UnitType.Terran_Marine);
+		mappedUnits.add(UnitType.Terran_Medic);
+		mappedUnits.add(UnitType.Terran_Science_Vessel);
+		mappedUnits.add(UnitType.Terran_SCV);
+		mappedUnits.add(UnitType.Terran_Siege_Tank_Tank_Mode);
+		mappedUnits.add(UnitType.Terran_Valkyrie);
+		mappedUnits.add(UnitType.Terran_Vulture);		
+		mappedUnits.add(UnitType.Terran_Wraith);
+		
+		return mappedUnits;
 	}
 	
 	private HashMap<UnitType,LinkedList<Integer>> initializeUnitTypeListMap(){
@@ -193,57 +242,68 @@ public class GameStatus {
 		return hashMap;  
 	}
 
+	private boolean isExpectedUnit(UnitType unitType) {
+		if (recognizedUnits.contains(unitType)==true) {
+			return true;
+		}else {
+			return false; 
+		}
+		
+	}
+	
 	public void updateListsOfUnits(Unit unit) {
 		UnitType unitType = unit.getType(); 
 		//LinkedList<Integer> unitList = unitTypeListMap.get(unitType);
 		
-		
-		if (unit.exists()) {
-			unitTypeListMap.get(unitType).add(unit.getID());
-			
-			if (unitType.isBuilding()) {
-				listOfBuildings.add(unit.getID());
-				listOfBuildingLocations.add(unit.getTilePosition());
-				if (unitType.canBuildAddon()) {
-					//unit.getTilePosition().add
-				}
+		if (isExpectedUnit(unitType)) {
+			if (unit.exists()) {
 				
-				if (unitType==UnitType.Terran_Refinery) {
-					// update gas building map
-					List<Integer> linkedList = new LinkedList<Integer>(); 
-					gasBuildingWorkerMap.put(unit.getID(),linkedList);
-				}			
-			}
-			
-		}else {
-			
-			// circulate through list -- see what stuff was destroyed...
-			
-			//int listPosition = unitTypeListMap.get(unitType).indexOf(unit.getID()); 
-			//unitTypeListMap.get(unitType).remove(listPosition);
-			for (int i = 0; i<unitTypeListMap.get(unitType).size(); i++) {
-				if (unitTypeListMap.get(unitType).get(i)==unit.getID()) {
-					unitTypeListMap.get(unitType).remove(i); 
-				}
-			}
-			
-			
-			if (unitType.isWorker()) {
-				// check if worker was mining gas
-				removeGasWorker(unit.getID());
-			}else {
+				unitTypeListMap.get(unitType).add(unit.getID());
+				
 				if (unitType.isBuilding()) {
-					int unitIndex = listOfBuildings.indexOf(unit.getID());
-					listOfBuildings.remove(unitIndex);					
+					listOfBuildings.add(unit.getID());
+					listOfBuildingLocations.add(unit.getTilePosition());
+					if (unitType.canBuildAddon()) {
+						//unit.getTilePosition().add
+					}
 					
 					if (unitType==UnitType.Terran_Refinery) {
 						// update gas building map
-						gasBuildingWorkerMap.remove(unit.getID());
+						List<Integer> linkedList = new LinkedList<Integer>(); 
+						gasBuildingWorkerMap.put(unit.getID(),linkedList);
+					}			
+				}
+				
+			}else {
+				
+				// circulate through list -- see what stuff was destroyed...
+				
+				//int listPosition = unitTypeListMap.get(unitType).indexOf(unit.getID()); 
+				//unitTypeListMap.get(unitType).remove(listPosition);
+					for (int i = 0; i<unitTypeListMap.get(unitType).size(); i++) {
+						if (unitTypeListMap.get(unitType).get(i)==unit.getID()) {
+							unitTypeListMap.get(unitType).remove(i); 
+						}
 					}
-				}	
+					
+					
+					if (unitType.isWorker()) {
+						// check if worker was mining gas
+						removeGasWorker(unit.getID());
+					}else {
+						if (unitType.isBuilding()) {
+							int unitIndex = listOfBuildings.indexOf(unit.getID());
+							listOfBuildings.remove(unitIndex);					
+							
+							if (unitType==UnitType.Terran_Refinery) {
+								// update gas building map
+								gasBuildingWorkerMap.remove(unit.getID());
+							}
+						}	
+					}
+				
 			}
 		}
-		
 		//unitTypeListMap.put(unit.getType(), unitList);
 		
 	}
@@ -330,6 +390,7 @@ public class GameStatus {
 					// remove for linkedlist (id issue, change to remove i instead of unitID) 
 					map.getValue().remove(i);
 					gasBuildingWorkerMap.put(map.getKey(), map.getValue());
+					
 					unitFound = true;
 					break;
 				}
@@ -342,8 +403,6 @@ public class GameStatus {
 	}
 	
 	
-	public void setDesiredNumberOfWorkers(int numOfWorkers) {
-		desiredNumberOfWorkers = numOfWorkers; 
-	}
+
 	
 }

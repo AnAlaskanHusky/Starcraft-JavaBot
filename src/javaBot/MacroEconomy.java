@@ -5,23 +5,63 @@ import java.util.*;
 
 public class MacroEconomy {
 	
+	private Minerals minerals = new Minerals();
+	private MicroEconomy microEconomy = new MicroEconomy(); 
+	
+	// Worker Situation 
+	private boolean allowDistanceMining = false; 	
+	private int desiredMaxNumberOfWorkers = 100;
+	private int desiredNumberOfWorkers = 0; 	
+	private int numberOfGasGatherers = 0; 
+	private int numberOfMineralGatherers = 0;
+	private int numberOfIdleWorkers = 0;
+	
+	//private List<Integer> baseCenterList = new LinkedList<Integer>(); 
 	
 	public static void assignWorkers() {
 		
 	}
 	
-	
-	public static int calculateRequiredGasWorkers(List<Unit> unitList) {
-		return unitList.size()*3;
+	private void assignSite(Game game, GameStatus gameStatus, Unit worker) {
+		int minDistance = Integer.MAX_VALUE;
+		int newDistance; 
+		int minID = -1;
+		int unitID;
+		 
+		Unit unitBase = null; 
+		List<Integer> baseCenterList = gameStatus.getUnitTypeList(UnitType.Terran_Command_Center);
+		for (int i = 0; i < baseCenterList.size(); i++) {
+			unitID = baseCenterList.get(i); 
+			unitBase = game.getUnit(unitID);
+			 
+			if (MicroEconomy.isSiteSpaceAvailable(game, unitBase)) {
+				newDistance = worker.getDistance(unitBase);
+				if (newDistance<minDistance) {
+					minDistance = newDistance; 
+					minID = unitID; 
+				}
+			}
+		}
+		
+		if (minID>-1) {
+			unitBase = game.getUnit(minID); 
+		}
+		
+		MicroEconomy.assignWorker(game, unitBase, worker, minerals); 
+		
 	}
 	
-	public static int calculateRequiredMineralWorkers(Game game, List<Integer> unitList) {
+	private int calculateRequiredGasWorkers(Game game, int numberOfRefineries) {
+		return numberOfRefineries*3;
+	}
+	
+	private int calculateRequiredMineralWorkers(Game game, List<Integer> unitList) {
 		List<Unit> mineralList = null; 
 		int numOfMinerals = 0; 
 		Unit gameUnit = null; 
 		for (int i = 0; i < unitList.size() ; i++) {
 			gameUnit = game.getUnit(unitList.get(i));
-			mineralList = checkSurroundingMinerals(game, gameUnit);
+			mineralList = MicroEconomy.checkSurroundingMinerals(game, gameUnit);
 			numOfMinerals = numOfMinerals + mineralList.size(); 
 		}
 		
@@ -32,31 +72,11 @@ public class MacroEconomy {
 						mineralList.get(j).getY(),10,Color.Orange);	
 			}
 		}
-		float requiredNumberOfWorkers = ((float) numOfMinerals* (float) 2.5);
+		float requiredNumberOfWorkers = ((float) numOfMinerals * (float) 2.5);
 		return (int) requiredNumberOfWorkers; 
 	}
 	
-	
-	
-	public static List<Unit> checkSurroundingMinerals(Game game, Unit unit) {
-		int radius = 320; 
-		List<Unit> surroundingUnitsList = unit.getUnitsInRadius(radius);
-		game.drawCircle(CoordinateType.Map,unit.getX(),unit.getY(),radius,Color.Orange);
-		List<Unit> surroundingResourceList = new LinkedList<Unit>(); 
-		
-		for (int i = 0; i < surroundingUnitsList.size(); i++) {
-			if (surroundingUnitsList.get(i).getType().isMineralField()) {
-				surroundingResourceList.add(surroundingUnitsList.get(i));
-			}			
-		}
-		return surroundingResourceList; 
-	}
-	
-
-
-
-	
-	public static void executeBuildOrder(Game game, Player self, GameStatus gameStatus, 
+	public void executeBuildOrder(Game game, Player self, GameStatus gameStatus, 
 			BuildOrder buildOrder, GameMaps gameMaps, Strategy strategy) {
 		
 		UnitType unitInQueue = null;
@@ -70,11 +90,14 @@ public class MacroEconomy {
 						ConstructBuildings.buildBuilding(game, self, gameStatus, buildOrder, orderPosition, gameMaps, strategy);						
 					}else {
 						if (!game.getUnit(buildOrder.getAssignedWorker(i)).isConstructing()) {
+							if (buildOrder.getAssignedTile(orderPosition)==null) {
+								game.printf("Problem");
+							}
 							ConstructBuildings.pushWorker(game, self, buildOrder, orderPosition, gameMaps, strategy);
 						}
 					}
 
-				}; 
+				}
 			}
 		}
 		
@@ -90,18 +113,115 @@ public class MacroEconomy {
 		}
 		
 	}
+
+	public int getDesiredNumberOfWorkers() {
+		return desiredNumberOfWorkers; 
+	}
 	
-	public static void maintainEconomy(Game game, Player self, GameStatus gameStatus, 
-			Minerals minerals, BuildOrder buildOrder) {
+	public int getWorkerNumbersMax() {
+		return desiredMaxNumberOfWorkers ;
+	}
+	
+	public int getWorkerNumbersGas() {
+		return numberOfGasGatherers; 
+	}
+	
+	public int getWorkerNumbersMinerals() {
+		return numberOfMineralGatherers ;
+	}
+	
+	public void initialize(Game game, GameMaps gameMaps, GameStatus gameStatus) {
+		minerals.initializePatches(game);
+		gameMaps.getNumberOfBases(); 
+		/*
+			List<Unit> selfList = game.self().getUnits();
+			Unit unit = null; 
+			for (int i = 0; i < selfList.size() ; i++) {
+				if (selfList.get(i).getType()==UnitType.Terran_Command_Center) {
+					unit = selfList.get(i); 
+					break; 
+				}					
+			}; 
+			
+			List<Unit> workerList = MicroEconomy.checkSiteWorkers(game, unit);
+			<Unit> mineralList = MicroEconomy.checkSurroundingMinerals(game, unit);
+			MicroEconomy.assignMinerals(minerals, mineralList, workerList);
+		*/
 		
-		maintainWorkers(game, self, gameStatus, buildOrder);
-		maintainWorkerActivity(game, gameStatus, minerals);
-		maintainGas(game,gameStatus);
+		/*
+		for (Unit n : game.self().getUnits()) {
+			if (n.getType()==UnitType.Terran_Command_Center) {
+				baseCenterList.add(n.getID());
+			}
+			
+		}
+		*/
+		//baseCenterList = gameStatus.getUnitTypeList(UnitType.Terran_Command_Center);
+
+	}
+	
+	public boolean isDistanceMiningAllowed() {
+		return allowDistanceMining;
 	}
 	
 
-	private static void maintainGas(Game game, GameStatus gameStatus) {
+	
+ 	public void maintainEconomy(Game game, Player self, GameStatus gameStatus, 
+			BuildOrder buildOrder, Strategy strategy) {
+		
+		maintainWorkerCount(game, self, gameStatus, buildOrder);
+		maintainWorkerActivity(game, gameStatus, minerals);
+		if (strategy.getExpandStatus()==true){
+			maintainGas(game,gameStatus, buildOrder);
+		}
+		maintainGasActivity(game,gameStatus,strategy);
+		maintainSupply(game, buildOrder);
+		//trackActivity(game, gameStatus); 
+		//baseCenterList = gameStatus.getUnitTypeList(UnitType.Terran_Command_Center);
+	}
+	
+	private void maintainGas(Game game, GameStatus gameStatus, BuildOrder buildOrder) {
+		List<Integer> unitList = gameStatus.getUnitTypeList(UnitType.Terran_Command_Center);
+		Unit unit;
+		List<Unit> gasUnits;
+		int numOfRefinery = 0; 
+		int numOfGeysers = 0; 
+		for (int i = 0; i<buildOrder.getBuildingQueueLength();i++) {
+			if (buildOrder.getBuildingQueue(i)==UnitType.Terran_Refinery) {
+				numOfRefinery = numOfRefinery + 1; 
+			}
+		}
+		
+		for (int i = 0; i < unitList.size(); i++) {
+			unit = game.getUnit(unitList.get(i));
+			gasUnits = MicroEconomy.checkSurroundingGas(game, unit);
+			
+			for (int j = 0; j < gasUnits.size(); j++) {
+				if (gasUnits.get(j).getType()==UnitType.Resource_Vespene_Geyser) {
+					numOfGeysers = numOfGeysers + 1;  										
+				}
+			}
+			
+			for (int j = 0; j < gasUnits.size(); j++) {
+				if (gasUnits.get(j).getType()==UnitType.Resource_Vespene_Geyser) {
+					
+					if (numOfRefinery < numOfGeysers) {
+						buildOrder.addToBuildingQueue(UnitType.Terran_Refinery, 0);
+					}
+					
+				}
+			}
+			
+			
+		}
+		
+		
+	}
+	
+	private void maintainGasActivity(Game game, GameStatus gameStatus, Strategy strategy) {
 		Map<Integer,List<Integer>> gasWorkerMap = gameStatus.getGasBuildingWorkerMap();
+		
+		int numOfScouts = strategy.getReconnaissance().getScoutNumbers();
 		
 		int numOfWorkers = 0; 
 		int workerID = -1; 
@@ -111,26 +231,71 @@ public class MacroEconomy {
 			numOfWorkers = workerList.size();
 			if (numOfWorkers < 3) {
 				for(int j = 0; j < (3 - numOfWorkers) ; j++) {
-					for (int k = 0; k < gameStatus.getNumberOfWorkers(); k++ ) {
+					boolean breakJLoop = false; 
+					for (int k = 0; k < gameStatus.getWorkerNumbers(); k++ ) {
 						workerID = gameStatus.getWorkers(k);
-						if (!workerList.contains(workerID)) {
-							worker = game.getUnit(workerID);
-							if (worker.isIdle() || worker.isGatheringMinerals()) {
-								worker.gather(game.getUnit(map.getKey()));
-								gameStatus.addGasWorker(map.getKey(), workerID);
-								break;
+						
+						// use alternative to loop
+						for (int ll = 0; ll<numOfScouts; ll++) {
+							int scoutID = strategy.getReconnaissance().getScout(ll);
+							
+							if(workerID != scoutID) {
+								if (!workerList.contains(workerID)) {
+									worker = game.getUnit(workerID);
+									if (worker.isIdle() || worker.isGatheringMinerals()) {
+										worker.gather(game.getUnit(map.getKey()));
+										gameStatus.addGasWorker(map.getKey(), workerID);
+										breakJLoop = true; 
+										break;
+									}
+								}
 							}
 						}
+						if (breakJLoop == true){
+							break;
+						}
+						
+						
 					}					
 				}
 			}
 		}
 	}
 	
-	private static void maintainWorkerActivity(Game game, GameStatus gameStatus, Minerals minerals) {
+	private void maintainSupply(Game game, BuildOrder buildOrder) {
+		int currentSupply = Reference.checkAvailableSupply(game.self());
+		int supplyDifferential = 0; 
+		int addedSupply = 0;
+		int neededSupply = 0; 
+		UnitType unitType; 
+		for (int i = 0; i <buildOrder.getBuildingQueueLength(); i++) {
+			
+			unitType = buildOrder.getBuildingQueue(i);
+			if (unitType != null) {	
+				if (unitType.supplyProvided()>0){
+					//currentSupply = currentSupply + unitType.supplyProvided();
+					addedSupply = addedSupply + unitType.supplyProvided(); 
+				}else{
+					//currentSupply = currentSupply - unitType.supplyRequired(); 
+					neededSupply = neededSupply + 	unitType.supplyRequired();
+				}
+			}
+				
+		}
+		supplyDifferential = currentSupply + addedSupply - neededSupply; 
+		
+		if (supplyDifferential < 8 && game.self().supplyTotal() > 40) {
+			if (game.self().supplyTotal() + addedSupply <400) {
+				buildOrder.addToBuildingQueue(UnitType.Terran_Supply_Depot, 0);
+			}	
+		}
+		
+	}
+	
+	private void maintainWorkerActivity(Game game, GameStatus gameStatus, Minerals minerals) {
 		int workerID = 0;
 		Unit worker = null; 
-		for (int i = 0; i < gameStatus.getNumberOfWorkers(); i++) {
+		for (int i = 0; i < gameStatus.getWorkerNumbers(); i++) {
 			workerID = gameStatus.getWorkers(i);
 			worker = game.getUnit(workerID);
 			if (worker.isIdle()) {
@@ -143,19 +308,25 @@ public class MacroEconomy {
 		}
 	}
 	
-	public static void maintainWorkers(Game game, Player self, GameStatus gameStatus, BuildOrder buildOrder){
+	public void maintainWorkerCount(Game game, Player self, GameStatus gameStatus, BuildOrder buildOrder){
 		
-		int desiredSCVs = gameStatus.getDesiredNumberOfWorkers();
+		int desiredSCVs = getDesiredNumberOfWorkers();
+		int maxWorkers = getWorkerNumbersMax();
 		int neededWorkers = 0; 
 		neededWorkers = calculateRequiredMineralWorkers(game, gameStatus.getUnitTypeList(UnitType.Terran_Command_Center));
-		
+		neededWorkers = neededWorkers + calculateRequiredGasWorkers(game, gameStatus.getUnitTypeList(UnitType.Terran_Refinery).size());
 		if (neededWorkers > desiredSCVs) {
-			gameStatus.setDesiredNumberOfWorkers(neededWorkers);
+			if (neededWorkers < maxWorkers) {
+				setDesiredNumberOfWorkers(neededWorkers);
+			}else {
+				setDesiredNumberOfWorkers(maxWorkers);
+			}
+			
 		}
 		
-		desiredSCVs = gameStatus.getDesiredNumberOfWorkers();
+		desiredSCVs = getDesiredNumberOfWorkers();
 		
-		int numWorkers = gameStatus.getNumberOfWorkers();
+		int numWorkers = gameStatus.getWorkerNumbers();
 		if (numWorkers < desiredSCVs ) {
 			
 			for (int i = 0; i < buildOrder.getUnitQueueLength(); i++) {
@@ -169,5 +340,74 @@ public class MacroEconomy {
 			buildOrder.addToUnitQueue(UnitType.Terran_SCV, 0);			
 		}
 	}
+	
+	private void relocateWorkers(Game game, GameStatus gameStatus, int quantity) {
+		
+		for (int i = 0; i < quantity; i++) {
+			
+		}
+	}
+	
+	public void setDesiredNumberOfWorkers(int numOfWorkers) {
+		desiredNumberOfWorkers = numOfWorkers; 
+	}
+	
+	public void setDistanceMiningPermission(boolean truefalse) {
+		allowDistanceMining = truefalse;
+	}
+	
+	public void setWorkerNumbersMax(int num) {
+		desiredMaxNumberOfWorkers = num;
+	}
+	
+	public void setWorkerNumbersGas(int workerNum) {
+		numberOfGasGatherers = workerNum; 
+	}
+	
+	public void setWorkerNumbersMinerals(int workerNum) {
+		numberOfMineralGatherers = workerNum;
+	}
+	
+	private void siteWorkerSpace() {
+		
+	}
+	
+	private void trackActivity(Game game, GameStatus gameStatus) {
+		numberOfMineralGatherers = 0; 
+		numberOfGasGatherers = 0; 
+		Unit unit = null; 
+		for (int i = 0 ; i < gameStatus.getWorkerNumbers(); i++) {
+			unit = game.getUnit(gameStatus.getWorkers(i));
+			if (unit.isGatheringGas()) {
+				numberOfGasGatherers = numberOfGasGatherers + 1; 
+			}
+			
+			if (unit.isGatheringGas()) {
+				numberOfMineralGatherers = numberOfMineralGatherers + 1; 	
+			}
+			
+			if (unit.isIdle()) {
+				numberOfIdleWorkers = numberOfIdleWorkers + 1; 
+			}
+			 
+		}
+	}
+	
+	public void update(Game game, GameStatus gameStatus, Unit unit) {
+		if (unit.getType().isWorker()) {
+			if (unit.exists()) {
+				assignSite(game, gameStatus, unit); 
+			}		
+		}
+	}
+	
+	public void updateRemove(Game game, Unit unit) {
+		if (unit.getType().isWorker()) {
+			if (!unit.exists()) {
+				minerals.removeWorker(unit);
+			}			
+		}
+	}
+	
 	
 }

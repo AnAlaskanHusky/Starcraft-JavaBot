@@ -7,13 +7,34 @@ public class Reconnaissance {
 	
 	private List<Integer> listOfScouts = new LinkedList<Integer>();
 	private boolean initialScoutStatus = false; 
+	private List<Unit> enemyUnits = new LinkedList<Unit>();
+	private List<UnitType> enemyBuildings = new LinkedList<UnitType>();
+	private List<Position> enemyBuildingLocations = new LinkedList<Position>();
+	
 	
 	public void addScouts(int unitID){
 		listOfScouts.add(unitID); 
 	}
 	
-	public List<Integer> getScouts(){
-		return listOfScouts; 
+	private void addEnemyUnit(Player self, Unit unit) {
+		if (unit.getPlayer().isEnemy(self)) {
+			
+			if (unit.getType().isBuilding()) {
+				enemyBuildings.add(unit.getType()); 
+				enemyBuildingLocations.add(unit.getPosition()); 
+			}else {
+				enemyUnits.add(unit); 
+			}			
+		}		
+	}
+	
+	
+	public int getScout(int num){
+		return listOfScouts.get(num); 
+	}
+	
+	public int getScoutNumbers(){
+		return listOfScouts.size(); 
 	}
 	
 	public boolean getInitialScoutStatus() {
@@ -22,30 +43,64 @@ public class Reconnaissance {
 	
 	public void initialScout(Game game, GameStatus gameStatus, GameMaps gameMaps) {
 		Unit scout = null; 
-		for (int i = 0; i < gameStatus.getNumberOfWorkers(); i++) {
+		
+		for (int i = 0; i < gameStatus.getWorkerNumbers(); i++) {
 			if(game.getUnit(gameStatus.getWorkers(i)).isIdle()) {
 				scout = game.getUnit(gameStatus.getWorkers(i));
 				break; 
 			}else{
 				if(game.getUnit(gameStatus.getWorkers(i)).isGatheringMinerals()) {
-					scout = game.getUnit(gameStatus.getWorkers(i)); 	
+					scout = game.getUnit(gameStatus.getWorkers(i));
+					break;
 				}
 			}			
 		}
 
-		
-		int counter = 0;
-		
+				
 		Position scoutPosition; 
-		List<TilePosition> sortedStarted = gameMaps.getListOfStartLocationSorted(); 
-		for (int i = 0; i<sortedStarted.size(); i++){
-			if (sortedStarted.get(i)!=game.self().getStartLocation()) {
+		List<TilePosition> sortedStart = gameMaps.getListOfStartLocationSorted(); 
+		int startingPosition = 0; 
+		for (int i = 0; i<game.getStartLocations().size(); i++) {
+			if (game.getStartLocations().get(i).getX() == game.self().getStartLocation().getX()) {
+				if (game.getStartLocations().get(i).getY()==
+						game.self().getStartLocation().getY())
+						startingPosition = i; 
+						break;
+			}
+		}
+		
+		int counter = 0; 
+		for (int i = startingPosition; i<game.getStartLocations().size(); i++) {
+			scoutPosition = new Position(game.getStartLocations().get(i));
+			if (i!=startingPosition) {
+				if (counter==0) {
+					//if (!scout.isConstructing()) {
+						scout.move(scoutPosition);
+					//}else {
+					//	scout.move(scoutPosition, true);
+					//}
+						
+				}
+				scout.move(scoutPosition , true);
+				counter = counter + 1;
+			}
+		}
+		
+		for (int i = 0; i < startingPosition; i++) {
+			scoutPosition = new Position(game.getStartLocations().get(i));
+			scout.move(scoutPosition , true);
+		}
+		
+		/*
+		for (int i = 0; i<sortedStart.size(); i++){
+			if (sortedStart.get(i)!=game.self().getStartLocation()) {
 				//xPos = game.getStartLocations().get(i).getX();
 				//yPos = game.getStartLocations().get(i).getY();
 				//scoutPosition = new Position(xPos,yPos); 
 				
 				// effective ? (is this the optimal scout order? ) 
-				scoutPosition = new Position(game.getStartLocations().get(i));
+				scoutPosition = new Position(sortedStart.get(i));
+				//scoutPosition = new Position(game.getStartLocations().get(i));
 				
 				if (counter==0) {
 					scout.move(scoutPosition);
@@ -55,6 +110,7 @@ public class Reconnaissance {
 			}
 			counter = counter + 1; 
 		}
+		*/
 		
 		// have Scout Return to Base
 		int xPos = game.self().getStartLocation().getX(); 
@@ -63,6 +119,20 @@ public class Reconnaissance {
 		
 		setInitialScoutStatus(true);
 		addScouts(scout.getID());
+		
+	}
+	
+	
+	private void removeEnemyUnit(Player self, Unit unit) {
+		if (unit.getPlayer().isEnemy(self)) {
+			
+			if (unit.getType().isBuilding()) {
+				enemyBuildings.remove(unit.getType()); 
+				enemyBuildingLocations.remove(unit.getPosition()); 
+			}else {
+				enemyUnits.remove(unit); 
+			}			
+		}		
 	}
 	
 	public void removeScouts(int unitID){
@@ -77,6 +147,14 @@ public class Reconnaissance {
 	private void setInitialScoutStatus(boolean status) {
 		initialScoutStatus = status; 
 		 
+	}
+	
+	public void updateEnemyUnits(Player self, Unit unit) {
+		if(unit.exists()) {
+			addEnemyUnit(self,unit);
+		}else {
+			removeEnemyUnit(self,unit); 
+		}
 	}
 	
 }

@@ -17,11 +17,12 @@ public class JavaBot1 extends DefaultBWListener {
     private BuildOrder buildOrder = new BuildOrder(); 
     private GameStatus gameStatus = new GameStatus(); 
     private GameMaps gameMaps = new GameMaps(); 
-    private Minerals minerals = new Minerals(); 
+    private MacroEconomy macroEconomy = new MacroEconomy(); 
     
-    private Reconnaissance reconnaissance  = new Reconnaissance (); 
+    //private Reconnaissance reconnaissance  = new Reconnaissance (); 
     private Strategy strategy = new Strategy(); 
     
+    private Unit scout = null; 
      
     private int game_speed = 10; //25;
     
@@ -38,14 +39,13 @@ public class JavaBot1 extends DefaultBWListener {
     	game.drawTextScreen(10, 10, "Game speed set to" + game_speed);
     	strategy.initialize(game);
     	strategy.addBases(self.getStartLocation());
-    	minerals.initializePatches(game);
+
     	
-    	
-    	
-		//String filePath = "src/buildOrderList/1_test.txt";
-		//String filePath = "src/buildOrderList/2_addOnTest.txt";
     	buildOrder.initializeBuildOrder(strategy.getInitialBuildOrder());
     	gameMaps.initialize(game);
+    	
+    	//minerals.initializePatches(game);
+    	macroEconomy.initialize(game, gameMaps, gameStatus); 
     	//gameStatus.initializeHashMap();
     	
     	// reserve first Command Center Space
@@ -66,13 +66,22 @@ public class JavaBot1 extends DefaultBWListener {
         game.drawTextScreen(20,10, "Clock: " + game.elapsedTime());
     	game.drawTextScreen(20, 20, self.getName() + " has " + self.minerals() + " minerals");
         game.drawTextScreen(20, 30, "APM: " + game.getAPM());
-        MacroEconomy.maintainEconomy(game, self, gameStatus, minerals, buildOrder);
-        MacroEconomy.executeBuildOrder(game, self, gameStatus, buildOrder, gameMaps, strategy);
+        macroEconomy.maintainEconomy(game, self, gameStatus, buildOrder, 
+        		strategy);
+        macroEconomy.executeBuildOrder(game, self, gameStatus, buildOrder, gameMaps, strategy);
         gameMaps.visualize(game, gameStatus);
         
-        if (strategy.getScoutStatus() && !reconnaissance.getInitialScoutStatus()) {
-    		reconnaissance.initialScout(game,gameStatus, gameMaps); 
+        if (strategy.getScoutStatus() && 
+        		!strategy.getReconnaissance().getInitialScoutStatus()) {
+    		strategy.getReconnaissance().initialScout(game,gameStatus, gameMaps);
+    		int unitID = strategy.getReconnaissance().getScout(0);
+    		scout = game.getUnit(unitID);
     	}
+        
+        if (scout!=null) {
+        	game.drawCircleMap(scout.getX(), scout.getY(), 10, Color.Cyan);
+        }
+        
         
     }
 
@@ -88,29 +97,24 @@ public class JavaBot1 extends DefaultBWListener {
 	    	gameStatus.updateListsOfUnits(unit);
 	    	buildOrder.removeFromQueue(self, unit, gameStatus);
 	    	gameMaps.update(game, unit);
-	    	//int workerID = unit.getID(); 
-	    	//if (unit.getType().isWorker()) {
-	    	//	 minerals.assignWorker(game, workerID);
-	    	//}
     	
 	    	if (unit.getType()==UnitType.Terran_Command_Center) {
 	    		strategy.addBases(unit.getTilePosition());
 	    	}
     	
-	    	if (gameStatus.getNumberOfWorkers()>10){
+	    	if (gameStatus.getWorkerNumbers()>10){
 	    		if (strategy.getScoutStatus()==false){
 	    			strategy.setScoutStatus(true);
 	    		}
 	    	}
 	    	
-	    	if (gameStatus.getNumberOfWorkers()>14){
+	    	if (gameStatus.getWorkerNumbers()>14){
 	    		if (strategy.getExpandStatus()==false){
 	    			strategy.setExpandStatus(true);
 	    		}
 	    			    		
 	    	}
-
-    	
+	    	
     	}    	
 
     }
@@ -124,9 +128,18 @@ public class JavaBot1 extends DefaultBWListener {
 	    	if (unit.getType()==UnitType.Terran_Command_Center) {
 	    		strategy.removeBases(unit.getTilePosition());
 	    	}
-	    	reconnaissance.removeScouts(unit.getID());
+	    	strategy.getReconnaissance().removeScouts(unit.getID());
+	    	macroEconomy.updateRemove(game, unit);
+    	}else {
+    		strategy.getReconnaissance().updateEnemyUnits(self, unit);
     	}
     }
+    
+    @Override
+    public void onUnitDiscover(Unit unit) {
+    	strategy.getReconnaissance().updateEnemyUnits(self, unit); 
+    }
+    
     
     public static void main(String[] args) {
         new JavaBot1().run();

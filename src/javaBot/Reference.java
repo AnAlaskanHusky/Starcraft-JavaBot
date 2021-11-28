@@ -77,29 +77,41 @@ public class Reference {
 		return true;
 	}
 	
-	public static int findWorker(Game game, GameStatus gameStatus) {
+	public static int findWorker(Game game, GameStatus gameStatus, Strategy strategy) {
 		
 		int unitID = 0; 
-		for (int i = 0; i < gameStatus.getNumberOfWorkers(); i++) { 
+		for (int i = 0; i < gameStatus.getWorkerNumbers(); i++) { 
 			unitID = gameStatus.getWorkers(i);  				
 		
 			if(game.getUnit(unitID).isIdle()) {
-				return unitID;
+				for (int j = 0; j < strategy.getReconnaissance().getScoutNumbers(); j++) {
+					if (strategy.getReconnaissance().getScout(j)!=unitID) {
+						return unitID;
+					}
+				}
 			}			
 		}
 		
-		for (int i = 0; i < gameStatus.getNumberOfWorkers(); i++) { 
+		for (int i = 0; i < gameStatus.getWorkerNumbers(); i++) { 
 			unitID = gameStatus.getWorkers(i);  				
 			if(game.getUnit(unitID).isGatheringMinerals()) {
-				return unitID;
+				for (int j = 0; j < strategy.getReconnaissance().getScoutNumbers(); j++) {
+					if (strategy.getReconnaissance().getScout(j)!=unitID) {
+						return unitID;
+					}
+				}
 			}
 		}
 		
-		for (int i = 0; i < gameStatus.getNumberOfWorkers(); i++) { 
+		for (int i = 0; i < gameStatus.getWorkerNumbers(); i++) { 
 			unitID = gameStatus.getWorkers(i);  				
 			
 			if(game.getUnit(unitID).isGatheringGas()) {
-				return unitID;
+				for (int j = 0; j < strategy.getReconnaissance().getScoutNumbers(); j++) {
+					if (strategy.getReconnaissance().getScout(j)!=unitID) {
+						return unitID;
+					}
+				}
 			}
 		}
 		
@@ -107,6 +119,8 @@ public class Reference {
 		return firstWorker;
 	
 	}
+	
+	
 	
 	public static UnitType getAddonBuilding(UnitType unitType) {
 		UnitType newUnitType = null;
@@ -154,5 +168,10 @@ public class Reference {
 			return true; 
 		}
 		
+	}
+	
+	public static int radius() {
+		// radius in pixels 
+		return 320; 
 	}
 }

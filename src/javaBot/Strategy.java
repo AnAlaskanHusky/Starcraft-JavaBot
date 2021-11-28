@@ -14,8 +14,10 @@ public class Strategy {
 	
 	private int numOfEnemies = 0; 
 	
+	private boolean buildWorkers = true; 
 	private boolean scout = false;
 	private boolean expand = false; 
+	private Reconnaissance reconnaissance = new Reconnaissance(); 
 	
 	public void addAllyBases(TilePosition tilePosition) {
 		listOfAllyBases.add(tilePosition);
@@ -75,7 +77,9 @@ public class Strategy {
 		}
 	}
 	
-
+	public boolean getBuildWorkersStatus() {
+		return buildWorkers; 
+	}
 	public String getDiplomaticGoal() {		
 		return diplomaticGoal; 
 	}
@@ -106,7 +110,10 @@ public class Strategy {
 	public List<TilePosition> getListOfEnemyBases(){
 		return listOfEnemyBases;
 	}
-
+	
+	public Reconnaissance getReconnaissance() {
+		return reconnaissance; 
+	}
 	
 	public boolean getScoutStatus() {		
 		return scout; 
@@ -145,7 +152,11 @@ public class Strategy {
 	public static void c() {
 		
 	}
-
+	
+	public void setBuildWorkersStatus(boolean status) {
+		buildWorkers = status; 
+	}
+	
 	public void setDiplomaticGoalToAttack() {		
 		diplomaticGoal = "attack"; 
 	}

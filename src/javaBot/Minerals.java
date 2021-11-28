@@ -5,11 +5,7 @@ package javaBot;
 
 public class Minerals {
 	private int[][] mineralGathererArray = new int[1000][4]; 
-	private int numberOfGatherers = 0; 
-	
-	//public int getListOfMinerals(int listIndex) {
-	//	return listOfMinerals.get(listIndex);	
-	//}
+
 	
 	public void initializePatches(Game game) {
 		int counter = 0; 
@@ -25,6 +21,28 @@ public class Minerals {
 		}
 	}
 	
+	public void assignWorkers(Unit resourceUnit, Unit worker){
+		int resourceID = resourceUnit.getID(); 
+		int workerID = worker.getID();
+		worker.gather(resourceUnit);
+		
+		for (int i = 0; i < mineralGathererArray.length; i++) {
+			if (mineralGathererArray[i][0]==resourceID) {
+				for (int j = 1; j < mineralGathererArray[i].length; j++) {
+					if (mineralGathererArray[i][j]!=workerID) {
+						if (mineralGathererArray[i][j]==-1) {
+							mineralGathererArray[i][j] = workerID;
+							break;
+						}
+					}else {
+						break; 
+					}
+				}
+			}
+		}
+	}
+	
+	//old way below
 	public void assignWorker(Game game, int workerID) {
 		LinkedList<Integer> distances = new LinkedList<Integer>();
 		LinkedList<Integer> arrayPosition = new LinkedList<Integer>(); 
@@ -88,6 +106,34 @@ public class Minerals {
 		
 		game.getUnit(workerID).gather(game.getUnit(mineralGathererArray[bestRow][0])); 
 
+	}
+	
+	public int slotsAvailable(Unit resourceUnit){
+		int slots = 0; 
+		int resourceID = resourceUnit.getID(); 
+		
+		for (int i = 0; i < mineralGathererArray.length; i++) {
+			if (mineralGathererArray[i][0]==resourceID) {
+				for (int j = 1; j < mineralGathererArray[i].length; j++) {
+					if (mineralGathererArray[i][j]==-1) {
+						slots = slots + 1; 
+					}
+				}
+			}
+		}
+		return slots; 
+	}
+	
+	public void removeWorker(Unit worker) {
+		int workerID = worker.getID();
+		for (int i = 0; i < mineralGathererArray.length; i++) {			
+			for (int j = 1; j < mineralGathererArray[i].length; j++) {
+				if (mineralGathererArray[i][j]==workerID) {
+					mineralGathererArray[i][j] = -1;
+					break;
+				}
+			}			
+		}
 	}
 	
 	public void updateListOfMineralPatches(Game game) {

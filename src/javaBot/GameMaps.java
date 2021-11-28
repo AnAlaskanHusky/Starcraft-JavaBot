@@ -132,6 +132,10 @@ public class GameMaps {
 		}				
 	}
 	
+	public int getNumberOfBases() {
+		return baseSorted.size(); 
+	}
+	
 	public LinkedList<Integer> getListOfBaseDistances(){
 		return baseDistances; 
 	}
@@ -235,10 +239,14 @@ public class GameMaps {
 	}
 	
 	
-	public boolean isClear(int x, int y, UnitType buildingType) {
+	public boolean isClear(TilePosition tilePosition, UnitType buildingType) {		
+		return isClear(tilePosition.getX(),tilePosition.getY(),buildingType);
+	}
+	
+	public boolean isClear(int xTilePosition, int yTilePosition, UnitType buildingType) {
 		boolean clearStatus = false; 
-		int row = y;		
-		int col = x; 
+		int row = yTilePosition;		
+		int col = xTilePosition; 
 		if (!buildingType.isAddon()) {
 
 			boolean[][] buildLayout = getBuildLayout(buildingType);
@@ -262,10 +270,11 @@ public class GameMaps {
 	}
 	
 	// is clear checks for buildings
-	public boolean isClear(int x, int y, UnitType buildingType, Unit builder) {
+	public boolean isClear(int xTilePosition, int yTilePosition, UnitType buildingType, Unit builder) {
 		
-		int row = y;		
-		int col = x; 
+		
+		int row = yTilePosition;		
+		int col = xTilePosition; 
 		//if (col==14) {
 		//	System.out.println(row); 
 		//}
@@ -280,16 +289,23 @@ public class GameMaps {
 				for (int j = 0; j < width; j++) {
 					//check if this is accurate
 					if ((row + i < row+height)  && (col+ j < col+width)) {
-						if(!buildableLocations[row + i][col + j]) {
-							return false;
+						if(row + i < buildableLocations.length && 
+								col + j < buildableLocations[0].length){ 
+							
+							if(!buildableLocations[row + i][col + j]) {
+								return false;
+							}
+						}else {
+							return false; 
 						}
+						
 					}
 				}
 			}
 			return true;
 		}else {
-			int diffX = builder.getTilePosition().getX() + 4 - x;
-			int diffY = builder.getTilePosition().getY() + 1 - y;			
+			int diffX = builder.getTilePosition().getX() + 4 - xTilePosition;
+			int diffY = builder.getTilePosition().getY() + 1 - yTilePosition;			
 			// do not check buildingZones for Adjacent Addons 
 			// other safeguards will have to check 
 			if (diffX == 0 && diffY == 0) {

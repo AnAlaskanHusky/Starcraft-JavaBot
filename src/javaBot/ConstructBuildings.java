@@ -21,7 +21,7 @@ public class ConstructBuildings {
 			if (builder.isCompleted() && !Reference.hasAddon(builder)) {
 				if (!buildOrder.isWorkerAssigned(builderID)) {
 					buildOrder.assignWorker(orderPosition, builderID);
-					TilePosition buildTile = getAddOnTile(game, builder, unitType, gameMaps, strategy);
+					TilePosition buildTile = getAddOnTile(game, builder, unitType, gameMaps, strategy, buildOrder);
 					if (buildTile != null) {
 						buildOrder.assignTile(orderPosition, buildTile);
 						int diff1 = builder.getTilePosition().getX() + 4 - buildTile.getX();
@@ -61,8 +61,8 @@ public class ConstructBuildings {
 		int workerID = -1; 
 		
 		while(true) {			
-			workerID = Reference.findWorker(game, gameStatus);
-			if (gameStatus.getNumberOfWorkers()>1) {
+			workerID = Reference.findWorker(game, gameStatus, strategy);
+			if (gameStatus.getWorkerNumbers()>1) {
 				break; 
 			}else {
 				if (!buildOrder.isWorkerAssigned(workerID)) {
@@ -74,27 +74,27 @@ public class ConstructBuildings {
 		Unit worker = game.getUnit(workerID);
 		
 		// find build Tile
-		TilePosition buildTile = getBuildTile(game, worker, unitType, self.getStartLocation(), gameMaps, strategy);
+		TilePosition buildTile = getBuildTile(game, worker, unitType, self.getStartLocation(), gameMaps,
+				strategy, buildOrder);
 		
 		// save build Tile and Worker ID
-		buildOrder.assignWorker(orderPosition, workerID);
-		buildOrder.assignTile(orderPosition, buildTile);
-		gameMaps.reserveSpace(unitType, buildTile);
-		
 		
 		if (buildTile != null) {
+			buildOrder.assignWorker(orderPosition, workerID);
+			buildOrder.assignTile(orderPosition, buildTile);		
+			gameMaps.reserveSpace(unitType, buildTile);
 			worker.build(unitType,buildTile);			
 		}
 		
 	}
 	
 	private static TilePosition getAddOnTile(Game game, Unit building, UnitType addOn, 
-			GameMaps gameMaps, Strategy strategy) {
+			GameMaps gameMaps, Strategy strategy, BuildOrder buildOrder) {
 		TilePosition tilePosition = building.getTilePosition();
 		TilePosition addOnPosition = new TilePosition(tilePosition.getX() + 4, tilePosition.getY() + 1);
 		
 		if (!game.canBuildHere(addOnPosition, addOn)) { 
-			addOnPosition = getBuildTile(game, building, addOn, addOnPosition, gameMaps, strategy);
+			addOnPosition = getBuildTile(game, building, addOn, addOnPosition, gameMaps, strategy,buildOrder);
 		}
 		return addOnPosition; 
 
@@ -105,7 +105,7 @@ public class ConstructBuildings {
 	 // Returns a suitable TilePosition to build a given building type near 
 	 // specified TilePosition aroundTile, or null if not found. (builder parameter is our worker)
 	 private static TilePosition getBuildTile(Game game, Unit builder, UnitType buildingType, 
-			 TilePosition aroundTile, GameMaps gameMaps, Strategy strategy) {
+			 TilePosition aroundTile, GameMaps gameMaps, Strategy strategy, BuildOrder buildOrder) {
 	   //System.out.println("trigger build tile");
 	   TilePosition ret = null;
 	   int maxDist = 3;
@@ -113,6 +113,10 @@ public class ConstructBuildings {
 	  
 	   // Refinery, Assimilator, Extractor
 	   if (buildingType.isRefinery()) {
+		 return getRefineryTile(game,gameMaps,buildOrder);  
+		 
+		 
+		 /*  
 	     for (Unit n : game.neutral().getUnits()) {
 	       if ((n.getType() == UnitType.Resource_Vespene_Geyser) && 
 	           ( Math.abs(n.getTilePosition().getX() - aroundTile.getX()) < stopDist ) &&
@@ -120,7 +124,8 @@ public class ConstructBuildings {
 	               return n.getTilePosition();
 	       }
 	     }
-	   }
+	     */
+	 }
 	   
 	   // Command Center
 	   if (buildingType == UnitType.Terran_Command_Center) {
@@ -289,6 +294,26 @@ public class ConstructBuildings {
 		}
 	 
 	 
+	 private static TilePosition getRefineryTile(Game game, GameMaps gameMaps, BuildOrder buildOrder) {
+		 for (Unit selfUnits : game.self().getUnits()) {
+			 if (selfUnits.getType()==UnitType.Terran_Command_Center) {
+				 for (Unit n : game.getUnitsInRadius(selfUnits.getPosition(), 320)) {
+				       if ((n.getType() == UnitType.Resource_Vespene_Geyser)) {
+					            
+				    	   if (gameMaps.isClear(n.getTilePosition(),
+				    			   UnitType.Terran_Refinery)) {
+				    	   		return n.getTilePosition();
+				    	   }
+		    	   		}							 
+				 }
+				 
+			 }
+		 }
+		 buildOrder.removeFromQueue(UnitType.Terran_Refinery);
+		 
+		 return null; 
+	 }
+	 
 	 public static void pushWorker(Game game, Player self, BuildOrder buildOrder, 
 			 int orderPosition, GameMaps gameMaps, Strategy strategy) {
 		 
@@ -326,19 +351,22 @@ public class ConstructBuildings {
 				gameMaps.cancelReservation(unitType,oldTile);
 				TilePosition newTile = null; 
 				if (!worker.getType().isBuilding()) {				
-					newTile = getBuildTile(game, worker, unitType, self.getStartLocation(), gameMaps, strategy);
+					newTile = getBuildTile(game, worker, unitType, self.getStartLocation(), 
+							gameMaps, strategy, buildOrder);
 					//buildOrder.assignTile(orderPosition, newTile);
 					//worker.build(unitType,newTile);
 				}else {
-					newTile = getBuildTile(game, worker, unitType, worker.getTilePosition(), gameMaps, strategy);
+					newTile = getBuildTile(game, worker, unitType, worker.getTilePosition(), gameMaps, strategy,
+							buildOrder);
 					//buildOrder.assignTile(orderPosition, newTile);					
 					//worker.build(unitType,newTile);
 					//TilePosition baseTile = new TilePosition(newTile.getX() - 4, newTile.getY() - 1);	
 				}
-				buildOrder.assignTile(orderPosition, newTile);					
-				worker.build(unitType,newTile);
-				gameMaps.reserveSpace(unitType, newTile);
-
+				if (newTile!=null) {
+					buildOrder.assignTile(orderPosition, newTile);					
+					worker.build(unitType,newTile);
+					gameMaps.reserveSpace(unitType, newTile);
+				}
 			 }
 		 }
 		 
