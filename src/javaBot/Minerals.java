@@ -9,13 +9,14 @@ public class Minerals {
 	
 	// mineralGatherer Array: 
 	// <mineral ID>, <base ID>, <worker 1 ID>, <worker 2 ID>, <worker 3 ID>
-	private HashMap<Integer,List<Integer>> mineralIDWorkerIDsMap = new HashMap<Integer,List<Integer>>();	
+	private HashMap<Integer,List<Integer>> mineralIDToWorkerIDsMap = new HashMap<Integer,List<Integer>>();	
+	private HashMap<Integer,List<Integer>> workerIDToMineralIDMap = new HashMap<Integer,List<Integer>>();
 	//LinkedList<Integer,LinkedList<Integer>> mineralGathererArray = new LinkedList<Integer,LinkedList<Integer>>(); 
 
 	public void initialize(Game game) {		
 		for (Unit mineralPatch : game.getMinerals()) {
 			int mineralID = mineralPatch.getID(); 
-			mineralIDWorkerIDsMap.put(mineralID, new LinkedList<Integer>());			
+			mineralIDToWorkerIDsMap.put(mineralID, new LinkedList<Integer>());			
 		} 
 	}
 	

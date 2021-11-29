@@ -16,10 +16,70 @@ public class MacroEconomy {
 	private int numberOfMineralGatherers = 0;
 	private int numberOfIdleWorkers = 0;
 	
-	private HashMap<Integer,List<Integer>> baseIDResourceIDMap = new HashMap<Integer,List<Integer>>();	
-
+	// Hash Maps
+	// base -> resource, resource -> base
+	private HashMap<Integer,List<Integer>> baseIDToResourceIDMap = new HashMap<Integer,List<Integer>>();	
+	private HashMap<Integer,Integer> resourceIDToBaseIDMap = new HashMap<Integer,Integer>();
+	
+	private HashMap<Integer,List<Integer>> baseIDToUnitListMap = new HashMap<Integer,List<Integer>>();
+	private HashMap<Integer,Integer> unitIDToBaseIDMap = new HashMap<Integer,Integer>();
+	
 	
 	//private List<Integer> baseCenterList = new LinkedList<Integer>(); 
+	
+	private void addBaseMaps(Game game, Unit unitBase) {
+		
+		if(unitBase.getType()==UnitType.Terran_Command_Center
+				&& unitBase.getPlayer()==game.self()) {
+			
+			addBaseResourceMaps(game, unitBase);		
+			addBaseWorkerMaps(game,unitBase);
+		}
+	}
+	
+	private void addBaseResourceMaps(Game game, Unit unitBase) {
+		int baseID = unitBase.getID(); 
+		
+		List<Integer> resourceList = new LinkedList<Integer>(); 
+		List<Unit> mineralList = MicroEconomy.checkSurroundingMinerals(game, unitBase); 
+		
+		for (int i = 0; i<mineralList.size(); i++) {
+			resourceList.add(mineralList.get(i).getID());
+			resourceIDToBaseIDMap.put(mineralList.get(i).getID(),baseID);
+		}
+		
+		List<Unit> gasList = MicroEconomy.checkSurroundingGas(game, unitBase);
+		for (int i = 0; i<gasList.size(); i++) {
+			resourceList.add(gasList.get(i).getID()); 
+			resourceIDToBaseIDMap.put(gasList.get(i).getID(),baseID);
+		}
+		
+		if (resourceList.size()>0) {
+			baseIDToResourceIDMap.put(baseID, resourceList);
+		}
+		
+	}
+	
+	private void addBaseWorkerMaps(Game game, Unit unitBase) {
+		int baseID = unitBase.getID(); 
+		
+		// Only Bases with Resources have workers 
+		if(baseIDToResourceIDMap.get(baseID).size()>0) {
+			List<Integer> workerIDList = new LinkedList<Integer>(); 
+			List<Unit> workerList = MicroEconomy.checkSiteWorkers(game, unitBase); 
+					 
+			
+			for (int i = 0; i<workerList.size(); i++) {
+				workerIDList.add(workerList.get(i).getID());
+				unitIDToBaseIDMap.put(workerList.get(i).getID(),baseID);
+			}
+			
+			
+			if (workerIDList.size()>0) {
+				baseIDToUnitListMap.put(baseID, workerIDList);
+			}
+		}
+	}
 	
 	public static void assignWorkers() {
 		
@@ -133,9 +193,7 @@ public class MacroEconomy {
 		return numberOfMineralGatherers ;
 	}
 	
-	public void initialize(Game game, GameMaps gameMaps, GameStatus gameStatus) {
-		
-		
+	public void initialize(Game game, GameMaps gameMaps, GameStatus gameStatus) {	
 		
 		minerals.initializeOld(game);
 		minerals.initialize(game);
@@ -377,37 +435,29 @@ public class MacroEconomy {
 				assignSite(game, gameStatus, unit); 
 			}		
 		}
-		updateBaseResourceMap(game,gameStatus,unit); 
+		updateBaseMaps(game,gameStatus,unit);
+		
+	}
+
+
+	
+	private void removeBaseMaps(Game game, Unit unit) {
+		if(unit.getType()==UnitType.Terran_Command_Center
+				&& unit.getPlayer()==game.self()) {
+			baseIDToResourceIDMap.remove(unit.getID()); 
+		}else {
+			// remove mineral from set
+			
+		}
 	}
 	
-	private void updateBaseResourceMap(Game game, GameStatus gameStatus, Unit unit) {
-		int unitID = unit.getID(); 
-		if (unit.exists()) {
-			if(unit.getType()==UnitType.Terran_Command_Center) {
-				List<Integer> resourceList = new LinkedList<Integer>(); 
-				List<Unit> mineralList = MicroEconomy.checkSurroundingMinerals(game, unit); 
-				for (int i = 0; i<mineralList.size(); i++) {
-					resourceList.add(mineralList.get(i).getID()); 
-				}
-				
-				List<Unit> gasList = MicroEconomy.checkSurroundingGas(game, unit);
-				for (int i = 0; i<gasList.size(); i++) {
-					resourceList.add(gasList.get(i).getID()); 
-				}
-				
-				if (resourceList.size()>0) {
-					baseIDResourceIDMap.put(unitID, resourceList);
-				}
-			}
-		}else {
-			if(unit.getType()==UnitType.Terran_Command_Center) {
-				baseIDResourceIDMap.remove(unitID); 
-			}else {
-				// remove mineral from set
-				
-			}
-		}
+	private void updateBaseMaps(Game game, GameStatus gameStatus, Unit unit) {
 		
+		if (unit.exists()) {
+			addBaseMaps(game,unit);
+		}else {
+			removeBaseMaps(game,unit);
+		}		
 	}
 	
 	public void updateRemove(Game game, Unit unit) {
