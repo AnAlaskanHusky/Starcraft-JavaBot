@@ -441,13 +441,36 @@ public class MacroEconomy {
 
 
 	
-	private void removeBaseMaps(Game game, Unit unit) {
+	private void removeBaseResourceMaps(Game game, Unit unit) {
+		
 		if(unit.getType()==UnitType.Terran_Command_Center
 				&& unit.getPlayer()==game.self()) {
-			baseIDToResourceIDMap.remove(unit.getID()); 
-		}else {
+			int baseID = unit.getID();
+			 
+			List<Integer> resourceIDList = baseIDToResourceIDMap.get(baseID); 
+			for (int i = 0; i<resourceIDList.size(); i++) {				
+				resourceIDToBaseIDMap.remove(resourceIDList.get(i));  
+			}
+						
+			baseIDToResourceIDMap.remove(baseID); 
+		}
+		
+		if (unit.getType().isMineralField() || 
+				(unit.getType().isRefinery() && unit.getPlayer()==game.self())) {
 			// remove mineral from set
+			int resourceID = unit.getID();
+			int baseID = resourceIDToBaseIDMap.get(resourceID);
 			
+			List<Integer> resourceIDList = baseIDToResourceIDMap.get(baseID); 
+			for (int i = 0; i<resourceIDList.size(); i++) {
+				if (resourceIDList.get(i)==resourceID) {
+					resourceIDList.remove(i); 
+					break;
+				}
+			}
+			baseIDToResourceIDMap.replace(baseID, resourceIDList);
+			
+			resourceIDToBaseIDMap.remove(resourceID); 
 		}
 	}
 	
@@ -456,7 +479,7 @@ public class MacroEconomy {
 		if (unit.exists()) {
 			addBaseMaps(game,unit);
 		}else {
-			removeBaseMaps(game,unit);
+			removeBaseResourceMaps(game,unit);
 		}		
 	}
 	
