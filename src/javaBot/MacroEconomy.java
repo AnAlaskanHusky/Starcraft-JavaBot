@@ -18,7 +18,7 @@ public class MacroEconomy {
 	
 	// Hash Maps
 	// base -> resource, resource -> base
-	private HashMap<Integer,List<Integer>> baseIDToResourceIDMap = new HashMap<Integer,List<Integer>>();	
+	private HashMap<Integer,List<Integer>> baseIDToResourceListMap = new HashMap<Integer,List<Integer>>();	
 	private HashMap<Integer,Integer> resourceIDToBaseIDMap = new HashMap<Integer,Integer>();
 	
 	private HashMap<Integer,List<Integer>> baseIDToWorkerListMap = new HashMap<Integer,List<Integer>>();
@@ -27,7 +27,7 @@ public class MacroEconomy {
 	
 	//private List<Integer> baseCenterList = new LinkedList<Integer>(); 
 	
-	private void addBaseMaps(Game game, Unit unitBase) {
+	private void addToBaseMaps(Game game, Unit unitBase) {
 		
 		if(unitBase.getType()==UnitType.Terran_Command_Center
 				&& unitBase.getPlayer()==game.self()) {
@@ -53,7 +53,7 @@ public class MacroEconomy {
 		}
 		
 		if (resourceList.size()>0) {
-			baseIDToResourceIDMap.put(baseID, resourceIDList);
+			baseIDToResourceListMap.put(baseID, resourceIDList);
 		}
 		
 	}
@@ -62,7 +62,7 @@ public class MacroEconomy {
 		int baseID = unitBase.getID(); 
 		
 		// Only Bases with Resources have workers 
-		if(baseIDToResourceIDMap.get(baseID).size()>0) {
+		if(baseIDToResourceListMap.get(baseID).size()>0) {
 			List<Integer> workerIDList = new LinkedList<Integer>(); 
 			List<Unit> workerList = MicroEconomy.checkSiteWorkers(game, unitBase); 
 					 
@@ -336,7 +336,7 @@ public class MacroEconomy {
 			workerID = gameStatus.getWorkers(i);
 			worker = game.getUnit(workerID);
 			if (worker.isIdle()) {
-				minerals.assignWorker(game, workerID);
+				minerals.oldAssignWorker(game, workerID);
 				if (!worker.isGatheringMinerals()) {
 					//worker.move(game.getStartLocations().get(2).toPosition());
 
@@ -439,10 +439,19 @@ public class MacroEconomy {
 				updateRemove(game,unit); 
 			}
 		}
-		updateBaseMaps(game,gameStatus,unit);
-		
+		updateBaseMaps(game,unit);
+		 
 	}
 
+	
+	private void removeBaseMaps(Game game, Unit unitBase) {
+		
+		if(unitBase.getType()==UnitType.Terran_Command_Center
+				&& unitBase.getPlayer()==game.self()) {
+			removeBaseResourceMaps(game,unitBase);
+			removeBaseWorkerMaps(game,unitBase);
+		}
+	}
 	
 	private void removeBaseResourceMaps(Game game, Unit unit) {
 		
@@ -450,12 +459,12 @@ public class MacroEconomy {
 				&& unit.getPlayer()==game.self()) {
 			int baseID = unit.getID();
 			 
-			List<Integer> resourceIDList = baseIDToResourceIDMap.get(baseID); 
+			List<Integer> resourceIDList = baseIDToResourceListMap.get(baseID); 
 			for (int i = 0; i<resourceIDList.size(); i++) {				
 				resourceIDToBaseIDMap.remove(resourceIDList.get(i));  
 			}
 						
-			baseIDToResourceIDMap.remove(baseID); 
+			baseIDToResourceListMap.remove(baseID); 
 		}
 		
 		if (unit.getType().isMineralField() || 
@@ -464,32 +473,69 @@ public class MacroEconomy {
 			int resourceID = unit.getID();
 			int baseID = resourceIDToBaseIDMap.get(resourceID);
 			
-			List<Integer> resourceIDList = baseIDToResourceIDMap.get(baseID); 
+			List<Integer> resourceIDList = baseIDToResourceListMap.get(baseID); 
 			for (int i = 0; i<resourceIDList.size(); i++) {
 				if (resourceIDList.get(i)==resourceID) {
 					resourceIDList.remove(i); 
 					break;
 				}
 			}
-			baseIDToResourceIDMap.replace(baseID, resourceIDList);
+			baseIDToResourceListMap.replace(baseID, resourceIDList);
 			
 			resourceIDToBaseIDMap.remove(resourceID); 
 		}
 	}
 	
-	private void updateBaseMaps(Game game, GameStatus gameStatus, Unit unit) {
+	private void removeBaseWorkerMaps(Game game, Unit unit) {
+		if (unit.getPlayer()==game.self()) {
+			if (unit.getType()==UnitType.Terran_Command_Center) {
+				int baseID = unit.getID();
+				 
+				List<Integer> workerIDList = baseIDToWorkerListMap.get(baseID); 
+				for (int i = 0; i<workerIDList.size(); i++) {				
+					workerIDToBaseIDMap.remove(workerIDList.get(i));  
+				}
+							
+				baseIDToWorkerListMap.remove(baseID);
+			}
+			
+		
+			if (unit.getType().isWorker()) {
+				int workerID = unit.getID();
+				int baseID = workerIDToBaseIDMap.get(workerID);
+				
+				List<Integer> workerIDList = baseIDToWorkerListMap.get(baseID); 
+				for (int i = 0; i<workerIDList.size(); i++) {
+					if (workerIDList.get(i)==workerID) {
+						workerIDList.remove(i); 
+						break;
+					}
+				}
+				baseIDToWorkerListMap.replace(baseID, workerIDList);
+				
+				workerIDToBaseIDMap.remove(workerID); 
+			}
+		}
+		
+	}
+	
+	private void updateBaseMaps(Game game, Unit unit) {
 		
 		if (unit.exists()) {
-			addBaseMaps(game,unit);
+			if (!unit.isLifted()) {
+				addToBaseMaps(game,unit);
+			}else {
+				removeBaseMaps(game,unit);
+			}
 		}else {
-			removeBaseResourceMaps(game,unit);
+			removeBaseMaps(game,unit);
 		}		
 	}
 	
 	private void updateRemove(Game game, Unit unit) {
 		if (unit.getType().isWorker()) {
 			if (!unit.exists()) {
-				minerals.removeWorker(unit);
+				minerals.oldRemoveWorker(unit);
 			}			
 		}
 	}
