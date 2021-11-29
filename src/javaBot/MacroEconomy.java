@@ -21,8 +21,8 @@ public class MacroEconomy {
 	private HashMap<Integer,List<Integer>> baseIDToResourceIDMap = new HashMap<Integer,List<Integer>>();	
 	private HashMap<Integer,Integer> resourceIDToBaseIDMap = new HashMap<Integer,Integer>();
 	
-	private HashMap<Integer,List<Integer>> baseIDToUnitListMap = new HashMap<Integer,List<Integer>>();
-	private HashMap<Integer,Integer> unitIDToBaseIDMap = new HashMap<Integer,Integer>();
+	private HashMap<Integer,List<Integer>> baseIDToWorkerListMap = new HashMap<Integer,List<Integer>>();
+	private HashMap<Integer,Integer> workerIDToBaseIDMap = new HashMap<Integer,Integer>();
 	
 	
 	//private List<Integer> baseCenterList = new LinkedList<Integer>(); 
@@ -45,8 +45,11 @@ public class MacroEconomy {
 		int resourceID = -1; 
 		for (int i = 0; i<resourceList.size(); i++) {
 			resourceID = resourceList.get(i).getID(); 
-			resourceIDList.add(resourceID); 
-			resourceIDToBaseIDMap.put(resourceID,baseID);
+			// make sure resource isn't already assigned
+			if (resourceIDToBaseIDMap.get(resourceID)==null){
+				resourceIDList.add(resourceID); 
+				resourceIDToBaseIDMap.put(resourceID,baseID);
+			}
 		}
 		
 		if (resourceList.size()>0) {
@@ -63,15 +66,19 @@ public class MacroEconomy {
 			List<Integer> workerIDList = new LinkedList<Integer>(); 
 			List<Unit> workerList = MicroEconomy.checkSiteWorkers(game, unitBase); 
 					 
-			
+			int workerID = -1; 
 			for (int i = 0; i<workerList.size(); i++) {
-				workerIDList.add(workerList.get(i).getID());
-				unitIDToBaseIDMap.put(workerList.get(i).getID(),baseID);
+				workerID = workerList.get(i).getID();
+				// make sure worker isn't already assigned
+				if(workerIDToBaseIDMap.get(workerID)==null) {
+					workerIDList.add(workerID);
+					workerIDToBaseIDMap.put(workerID,baseID);
+				}
 			}
 			
 			
 			if (workerIDList.size()>0) {
-				baseIDToUnitListMap.put(baseID, workerIDList);
+				baseIDToWorkerListMap.put(baseID, workerIDList);
 			}
 		}
 	}
@@ -425,10 +432,12 @@ public class MacroEconomy {
 	
 		
 	public void update(Game game, GameStatus gameStatus, Unit unit) {
-		if (unit.getType().isWorker()) {
+		if (unit.getType().isWorker() && (unit.getPlayer()==game.self())) {
 			if (unit.exists()) {
 				assignSite(game, gameStatus, unit); 
-			}		
+			}else {
+				updateRemove(game,unit); 
+			}
 		}
 		updateBaseMaps(game,gameStatus,unit);
 		
@@ -477,7 +486,7 @@ public class MacroEconomy {
 		}		
 	}
 	
-	public void updateRemove(Game game, Unit unit) {
+	private void updateRemove(Game game, Unit unit) {
 		if (unit.getType().isWorker()) {
 			if (!unit.exists()) {
 				minerals.removeWorker(unit);

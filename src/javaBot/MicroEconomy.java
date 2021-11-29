@@ -172,7 +172,11 @@ public class MicroEconomy {
 					(surroundingUnitsList.get(i).getType().isRefinery() && 
 							surroundingUnitsList.get(i).getPlayer()==game.self())) {
 				surroundingResourceList.add(surroundingUnitsList.get(i));
-			}			
+			}
+			
+			if (surroundingUnitsList.get(i).getType().isMineralField()) {
+				surroundingResourceList.add(surroundingUnitsList.get(i));
+			}
 		}
 		return surroundingResourceList; 
 	}

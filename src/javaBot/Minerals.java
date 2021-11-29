@@ -151,6 +151,10 @@ public class Minerals {
 		}
 	}
 	
+	public void update(Game game, Unit unit) {
+		
+	}
+	
 	public void updateListOfMineralPatches(Game game) {
 		 
 		for (Unit mineralPatch : game.getMinerals()) {

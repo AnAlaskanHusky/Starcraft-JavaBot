@@ -115,7 +115,8 @@ public class JavaBot1 extends DefaultBWListener {
 	    			    		
 	    	}
 	    	
-    	}    	
+    	}
+    	macroEconomy.update(game, gameStatus, unit);
 
     }
     
@@ -129,10 +130,11 @@ public class JavaBot1 extends DefaultBWListener {
 	    		strategy.removeBases(unit.getTilePosition());
 	    	}
 	    	strategy.getReconnaissance().removeScouts(unit.getID());
-	    	macroEconomy.updateRemove(game, unit);
+	    	
     	}else {
     		strategy.getReconnaissance().updateEnemyUnits(self, unit);
     	}
+    	macroEconomy.update(game, gameStatus, unit);
     }
     
     @Override
