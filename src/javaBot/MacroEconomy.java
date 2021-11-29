@@ -395,7 +395,9 @@ public class MacroEconomy {
 					resourceList.add(gasList.get(i).getID()); 
 				}
 				
-				baseIDResourceIDMap.put(unitID, resourceList);
+				if (resourceList.size()>0) {
+					baseIDResourceIDMap.put(unitID, resourceList);
+				}
 			}
 		}else {
 			if(unit.getType()==UnitType.Terran_Command_Center) {
