@@ -23,7 +23,7 @@ public class JavaBot1 extends DefaultBWListener {
     private Strategy strategy = new Strategy(); 
     
     private Unit scout = null; 
-     
+    private boolean cycledFirstCommandCenter = false;  
     private int game_speed = 10; //25;
     
     @Override
@@ -100,6 +100,7 @@ public class JavaBot1 extends DefaultBWListener {
     	
 	    	if (unit.getType()==UnitType.Terran_Command_Center) {
 	    		strategy.addBases(unit.getTilePosition());
+	    		cycledFirstCommandCenter = true; 
 	    	}
     	
 	    	if (gameStatus.getWorkerNumbers()>10){
@@ -116,7 +117,10 @@ public class JavaBot1 extends DefaultBWListener {
 	    	}
 	    	
     	}
-    	macroEconomy.update(game, gameStatus, unit);
+    	
+    	if (cycledFirstCommandCenter) {
+    		macroEconomy.update(game, gameStatus, unit);
+    	}
 
     }
     
