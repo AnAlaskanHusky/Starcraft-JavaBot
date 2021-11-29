@@ -162,6 +162,21 @@ public class MicroEconomy {
 		
 	}
 	
+	public static List<Unit> checkSurroundingResource(Game game, Unit unitBase) {
+		int radius = Reference.radius(); // 320
+		List<Unit> surroundingUnitsList = unitBase.getUnitsInRadius(radius);
+		List<Unit> surroundingResourceList = new LinkedList<Unit>(); 
+		
+		for (int i = 0; i < surroundingUnitsList.size(); i++) {
+			if (surroundingUnitsList.get(i).getType()==UnitType.Resource_Vespene_Geyser || 
+					(surroundingUnitsList.get(i).getType().isRefinery() && 
+							surroundingUnitsList.get(i).getPlayer()==game.self())) {
+				surroundingResourceList.add(surroundingUnitsList.get(i));
+			}			
+		}
+		return surroundingResourceList; 
+	}
+	
 	public static boolean isSiteSpaceAvailable(Game game, Unit unitBase) {
 		/*
 		int numOfWorkers = MicroEconomy.checkGasActivity(game, unitBase);

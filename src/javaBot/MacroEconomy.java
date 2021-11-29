@@ -40,22 +40,17 @@ public class MacroEconomy {
 	private void addBaseResourceMaps(Game game, Unit unitBase) {
 		int baseID = unitBase.getID(); 
 		
-		List<Integer> resourceList = new LinkedList<Integer>(); 
-		List<Unit> mineralList = MicroEconomy.checkSurroundingMinerals(game, unitBase); 
-		
-		for (int i = 0; i<mineralList.size(); i++) {
-			resourceList.add(mineralList.get(i).getID());
-			resourceIDToBaseIDMap.put(mineralList.get(i).getID(),baseID);
-		}
-		
-		List<Unit> gasList = MicroEconomy.checkSurroundingGas(game, unitBase);
-		for (int i = 0; i<gasList.size(); i++) {
-			resourceList.add(gasList.get(i).getID()); 
-			resourceIDToBaseIDMap.put(gasList.get(i).getID(),baseID);
+		List<Unit> resourceList = MicroEconomy.checkSurroundingResource(game, unitBase); 
+		List<Integer> resourceIDList = new LinkedList<>(); 
+		int resourceID = -1; 
+		for (int i = 0; i<resourceList.size(); i++) {
+			resourceID = resourceList.get(i).getID(); 
+			resourceIDList.add(resourceID); 
+			resourceIDToBaseIDMap.put(resourceID,baseID);
 		}
 		
 		if (resourceList.size()>0) {
-			baseIDToResourceIDMap.put(baseID, resourceList);
+			baseIDToResourceIDMap.put(baseID, resourceIDList);
 		}
 		
 	}
@@ -438,7 +433,6 @@ public class MacroEconomy {
 		updateBaseMaps(game,gameStatus,unit);
 		
 	}
-
 
 	
 	private void removeBaseResourceMaps(Game game, Unit unit) {
