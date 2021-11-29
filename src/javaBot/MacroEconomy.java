@@ -16,6 +16,9 @@ public class MacroEconomy {
 	private int numberOfMineralGatherers = 0;
 	private int numberOfIdleWorkers = 0;
 	
+	private HashMap<Integer,List<Integer>> baseIDResourceIDMap = new HashMap<Integer,List<Integer>>();	
+
+	
 	//private List<Integer> baseCenterList = new LinkedList<Integer>(); 
 	
 	public static void assignWorkers() {
@@ -131,33 +134,13 @@ public class MacroEconomy {
 	}
 	
 	public void initialize(Game game, GameMaps gameMaps, GameStatus gameStatus) {
-		minerals.initializePatches(game);
-		gameMaps.getNumberOfBases(); 
-		/*
-			List<Unit> selfList = game.self().getUnits();
-			Unit unit = null; 
-			for (int i = 0; i < selfList.size() ; i++) {
-				if (selfList.get(i).getType()==UnitType.Terran_Command_Center) {
-					unit = selfList.get(i); 
-					break; 
-				}					
-			}; 
-			
-			List<Unit> workerList = MicroEconomy.checkSiteWorkers(game, unit);
-			<Unit> mineralList = MicroEconomy.checkSurroundingMinerals(game, unit);
-			MicroEconomy.assignMinerals(minerals, mineralList, workerList);
-		*/
 		
-		/*
-		for (Unit n : game.self().getUnits()) {
-			if (n.getType()==UnitType.Terran_Command_Center) {
-				baseCenterList.add(n.getID());
-			}
-			
-		}
-		*/
-		//baseCenterList = gameStatus.getUnitTypeList(UnitType.Terran_Command_Center);
-
+		
+		
+		minerals.initializeOld(game);
+		minerals.initialize(game);
+		
+		
 	}
 	
 	public boolean isDistanceMiningAllowed() {
@@ -387,12 +370,42 @@ public class MacroEconomy {
 		}
 	}
 	
+		
 	public void update(Game game, GameStatus gameStatus, Unit unit) {
 		if (unit.getType().isWorker()) {
 			if (unit.exists()) {
 				assignSite(game, gameStatus, unit); 
 			}		
 		}
+		updateBaseResourceMap(game,gameStatus,unit); 
+	}
+	
+	private void updateBaseResourceMap(Game game, GameStatus gameStatus, Unit unit) {
+		int unitID = unit.getID(); 
+		if (unit.exists()) {
+			if(unit.getType()==UnitType.Terran_Command_Center) {
+				List<Integer> resourceList = new LinkedList<Integer>(); 
+				List<Unit> mineralList = MicroEconomy.checkSurroundingMinerals(game, unit); 
+				for (int i = 0; i<mineralList.size(); i++) {
+					resourceList.add(mineralList.get(i).getID()); 
+				}
+				
+				List<Unit> gasList = MicroEconomy.checkSurroundingGas(game, unit);
+				for (int i = 0; i<gasList.size(); i++) {
+					resourceList.add(gasList.get(i).getID()); 
+				}
+				
+				baseIDResourceIDMap.put(unitID, resourceList);
+			}
+		}else {
+			if(unit.getType()==UnitType.Terran_Command_Center) {
+				baseIDResourceIDMap.remove(unitID); 
+			}else {
+				// remove mineral from set
+				
+			}
+		}
+		
 	}
 	
 	public void updateRemove(Game game, Unit unit) {

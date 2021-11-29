@@ -94,7 +94,7 @@ public class JavaBot1 extends DefaultBWListener {
     public void onUnitComplete(Unit unit) {
     	if (unit.getPlayer()==self) {
 
-	    	gameStatus.updateListsOfUnits(unit);
+	    	gameStatus.update(unit);
 	    	buildOrder.removeFromQueue(self, unit, gameStatus);
 	    	gameMaps.update(game, unit);
     	
@@ -122,7 +122,7 @@ public class JavaBot1 extends DefaultBWListener {
     @Override
     public void onUnitDestroy(Unit unit) {
     	if (unit.getPlayer()==self) {
-    		gameStatus.updateListsOfUnits(unit);
+    		gameStatus.update(unit);
     		gameMaps.update(game, unit);
     		
 	    	if (unit.getType()==UnitType.Terran_Command_Center) {

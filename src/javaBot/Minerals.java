@@ -4,18 +4,32 @@ package javaBot;
 	
 
 public class Minerals {
-	private int[][] mineralGathererArray = new int[1000][4]; 
-
+	private int[][] mineralGathererArrayOld = new int[1000][4];
+	private int[][] mineralGathererArray = new int[1000][4];
 	
-	public void initializePatches(Game game) {
+	// mineralGatherer Array: 
+	// <mineral ID>, <base ID>, <worker 1 ID>, <worker 2 ID>, <worker 3 ID>
+	private HashMap<Integer,List<Integer>> mineralIDWorkerIDsMap = new HashMap<Integer,List<Integer>>();	
+	//LinkedList<Integer,LinkedList<Integer>> mineralGathererArray = new LinkedList<Integer,LinkedList<Integer>>(); 
+
+	public void initialize(Game game) {		
+		for (Unit mineralPatch : game.getMinerals()) {
+			int mineralID = mineralPatch.getID(); 
+			mineralIDWorkerIDsMap.put(mineralID, new LinkedList<Integer>());			
+		} 
+	}
+	
+	public void initializeOld(Game game) {
 		int counter = 0; 
-		for (int i = 0; i < mineralGathererArray.length; i++) {
+		for (int i = 0; i < mineralGathererArrayOld.length; i++) {
 			for (int j = 0; j < 4; j++) {
+				mineralGathererArrayOld[i][j] = -1;
 				mineralGathererArray[i][j] = -1; 
 			}
 		}
 		
 		for (Unit mineralPatch : game.getMinerals()) {
+			mineralGathererArrayOld[counter][0] = mineralPatch.getID();
 			mineralGathererArray[counter][0] = mineralPatch.getID();
 			counter = counter + 1; 
 		}
@@ -49,10 +63,10 @@ public class Minerals {
 		//int[] distances = new int[1000]; 
 		
 		// determine distances		
-		for(int i = 0; i < mineralGathererArray.length; i++) {									
-			if (mineralGathererArray[i][0]!=-1) {
-				distances.add(game.getUnit(mineralGathererArray[i][0]).getDistance(game.getUnit(workerID)));
-				//unitID.add(game.getUnit(mineralGathererArray[i][0])); 
+		for(int i = 0; i < mineralGathererArrayOld.length; i++) {									
+			if (mineralGathererArrayOld[i][0]!=-1) {
+				distances.add(game.getUnit(mineralGathererArrayOld[i][0]).getDistance(game.getUnit(workerID)));
+				//unitID.add(game.getUnit(mineralGathererArrayOld[i][0])); 
 				arrayPosition.add(i);
 			}
 		}
@@ -69,7 +83,7 @@ public class Minerals {
 			emptySlots = 0; 
 			checkRow = false; 
 			for (int j = 1; j < 4; j++) {
-				if(mineralGathererArray[i][j]==-1) {
+				if(mineralGathererArrayOld[i][j]==-1) {
 					emptySlots = emptySlots + 1; 
 				}
 			}
@@ -98,13 +112,13 @@ public class Minerals {
 		
 		// assign mineral; 
 		for (int j = 1; j < 4 ; j++) {
-			if (mineralGathererArray[bestRow][j]== -1 ) {
-				mineralGathererArray[bestRow][j]= workerID; 
+			if (mineralGathererArrayOld[bestRow][j]== -1 ) {
+				mineralGathererArrayOld[bestRow][j]= workerID; 
 				break; 
 			}
 		}
 		
-		game.getUnit(workerID).gather(game.getUnit(mineralGathererArray[bestRow][0])); 
+		game.getUnit(workerID).gather(game.getUnit(mineralGathererArrayOld[bestRow][0])); 
 
 	}
 	
