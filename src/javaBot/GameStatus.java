@@ -6,7 +6,7 @@ package javaBot;
 public class GameStatus {
 	
 	// Recognized Units
-	private List<UnitType> recognizedUnits = initializeRecognizedUnits();
+	//private List<UnitType> recognizedUnits = initializeRecognizedUnits();
 	
 	// workers
 	private LinkedList<Integer> listOfWorkers = new LinkedList<Integer>();
@@ -90,6 +90,7 @@ public class GameStatus {
 		return listOfWorkers.size();
 	}
 	
+	/*
 	private List<UnitType> initializeRecognizedUnits(){
 		List<UnitType> mappedUnits = new LinkedList<UnitType>();
 
@@ -137,14 +138,11 @@ public class GameStatus {
 		
 		return mappedUnits;
 	}
-	
+	*/
 	private HashMap<UnitType,LinkedList<Integer>> initializeUnitTypeListMap(){
 		HashMap<UnitType,LinkedList<Integer>> hashMap = new HashMap<UnitType,LinkedList<Integer>>();
 		
-		//EnumSet.allOf(UnitType.class)
-		//	.forEach(unitType -> hashMap.put(unitType, new LinkedList<Integer>())); 
 		for (UnitType unitType : UnitType.values()) {
-			//System.out.println(unitType + " has height of " + unitType.height());
 			if (unitType.height()>=3) {
 				if (unitType.isWorker()) {
 					hashMap.put(unitType, listOfWorkers);
@@ -159,51 +157,6 @@ public class GameStatus {
 		}
 
 		
-		//System.out.println("stop");
-		/*
-		//Add Ons
-			// Command Center
-		hashMap.put(UnitType.Terran_Comsat_Station,listOfComSats);
-		hashMap.put(UnitType.Terran_Nuclear_Silo,listOfNuclearSilos);
-			// Factory
-		hashMap.put(UnitType.Terran_Machine_Shop,listOfMachineShops);		
-			// Starport
-		hashMap.put(UnitType.Terran_Control_Tower,listOfControlTowers);		
-			// Science Facility
-		hashMap.put(UnitType.Terran_Covert_Ops,listOfCovertOps);
-		hashMap.put(UnitType.Terran_Physics_Lab,listOfPhysicsLabs);
-		
-		
-		// Buildings
-		hashMap.put(UnitType.Terran_Academy,listOfAcademies);
-		hashMap.put(UnitType.Terran_Armory,listOfArmories);
-		hashMap.put(UnitType.Terran_Barracks,listOfBarracks);
-		hashMap.put(UnitType.Terran_Bunker,listOfBunkers);
-		hashMap.put(UnitType.Terran_Command_Center,listOfCommandCenters);
-		hashMap.put(UnitType.Terran_Engineering_Bay,listOfEngineeringBays);
-		hashMap.put(UnitType.Terran_Factory,listOfFactories);
-		hashMap.put(UnitType.Terran_Missile_Turret,listOfTurrets);
-		hashMap.put(UnitType.Terran_Refinery,listOfGasBuildings );
-		hashMap.put(UnitType.Terran_Science_Facility,listOfScienceFacilities );
-		hashMap.put(UnitType.Terran_Starport,listOfStarports);
-		hashMap.put(UnitType.Terran_Supply_Depot,listOfSupplyDepot);
-		
-		// Units
-		hashMap.put(UnitType.Terran_Battlecruiser,listOfBattlecruisers);
-		hashMap.put(UnitType.Terran_Dropship,listOfDropships);
-		hashMap.put(UnitType.Terran_Firebat,listOfFirebats);
-		hashMap.put(UnitType.Terran_Ghost,listOfGhosts);
-		hashMap.put(UnitType.Terran_Goliath,listOfGoliaths);
-		hashMap.put(UnitType.Terran_Marine,listOfMarines);
-		hashMap.put(UnitType.Terran_Medic,listOfMedics);
-		hashMap.put(UnitType.Terran_Science_Vessel,listOfScienceVessels);
-		hashMap.put(UnitType.Terran_SCV,listOfWorkers);
-		hashMap.put(UnitType.Terran_Siege_Tank_Tank_Mode,listOfTanks);
-		hashMap.put(UnitType.Terran_Valkyrie,listOfValkyries);
-		hashMap.put(UnitType.Terran_Vulture,listOfVultures);		
-		hashMap.put(UnitType.Terran_Wraith,listOfWraiths);
-		*/
-		
 		return hashMap; 
 	}
 	
@@ -217,50 +170,18 @@ public class GameStatus {
 			list = unitTypeListMap.get(buildingSource);			 
 			if (buildingSource.name() != "None") {
 				hashMap.put(unitType, list);
-				System.out.println(unitType + " is built by " + buildingSource);
+				//System.out.println(unitType + " is built by " + buildingSource);
 			}else {
 			
-				System.out.println(unitType + " isn't built " );
+				//System.out.println(unitType + " isn't built " );
 			}
 		}
 		System.out.println("pause");
-		/*
-		// Command Center
-		hashMap.put(UnitType.Terran_SCV,listOfCommandCenters);
-		hashMap.put(UnitType.Terran_Comsat_Station,listOfCommandCenters);
-		hashMap.put(UnitType.Terran_Nuclear_Silo,listOfCommandCenters);
-		
-		// Barracks
-		hashMap.put(UnitType.Terran_Marine,listOfBarracks);
-		hashMap.put(UnitType.Terran_Firebat,listOfBarracks);
-		hashMap.put(UnitType.Terran_Medic,listOfBarracks);
-		hashMap.put(UnitType.Terran_Ghost,listOfBarracks);
-		
-		// Factory
-		hashMap.put(UnitType.Terran_Vulture,listOfFactories);
-		hashMap.put(UnitType.Terran_Siege_Tank_Tank_Mode,listOfFactories);
-		hashMap.put(UnitType.Terran_Goliath,listOfFactories);
-		hashMap.put(UnitType.Terran_Machine_Shop,listOfFactories);		
-		
-		// Starports
-		hashMap.put(UnitType.Terran_Wraith,listOfStarports);
-		hashMap.put(UnitType.Terran_Dropship,listOfStarports);
-		hashMap.put(UnitType.Terran_Science_Vessel,listOfStarports);
-		hashMap.put(UnitType.Terran_Battlecruiser,listOfStarports);
-		hashMap.put(UnitType.Terran_Valkyrie,listOfStarports);
-		hashMap.put(UnitType.Terran_Control_Tower,listOfStarports);		
-		
-		// Science Facilities
-		hashMap.put(UnitType.Terran_Covert_Ops,listOfScienceFacilities);
-		hashMap.put(UnitType.Terran_Physics_Lab,listOfScienceFacilities);
 
-		
-		// Silos
-		hashMap.put(UnitType.Terran_Nuclear_Missile,listOfNuclearSilos);
-		*/
 		return hashMap;  
 	}
 
+	/*
 	private boolean isExpectedUnit(UnitType unitType) {
 		if (recognizedUnits.contains(unitType)==true) {
 			return true;
@@ -269,12 +190,13 @@ public class GameStatus {
 		}
 		
 	}
-	
+	*/
 	
 	public void update(Unit unit) {
-		if (isExpectedUnit(unit.getType())) {
-			updateListsOfUnits(unit);
-		}
+		//if (isExpectedUnit(unit.getType())) {
+			
+		//}
+		updateListsOfUnits(unit);
 	}
 	
 	private void updateListsOfUnits(Unit unit) {
