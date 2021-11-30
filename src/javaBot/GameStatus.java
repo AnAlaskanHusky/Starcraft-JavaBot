@@ -10,22 +10,6 @@ public class GameStatus {
 	
 	// workers
 	private LinkedList<Integer> listOfWorkers = new LinkedList<Integer>();
-
-	/*
-	// list of military units
-	private LinkedList<Integer> listOfBattlecruisers = new LinkedList<Integer>();	
-	private LinkedList<Integer> listOfDropships = new LinkedList<Integer>();
-	private LinkedList<Integer> listOfFirebats = new LinkedList<Integer>();
-	private LinkedList<Integer> listOfGhosts = new LinkedList<Integer>();
-	private LinkedList<Integer> listOfGoliaths = new LinkedList<Integer>();
-	private LinkedList<Integer> listOfMarines = new LinkedList<Integer>();
-	private LinkedList<Integer> listOfMedics = new LinkedList<Integer>();
-	private LinkedList<Integer> listOfScienceVessels = new LinkedList<Integer>();
-	private LinkedList<Integer> listOfTanks = new LinkedList<Integer>();	
-	private LinkedList<Integer> listOfValkyries = new LinkedList<Integer>();
-	private LinkedList<Integer> listOfVultures = new LinkedList<Integer>();
-	private LinkedList<Integer> listOfWraiths = new LinkedList<Integer>();
-	*/
 	
 	private LinkedList<Integer> listOfGasBuildings = new LinkedList<Integer>();
 	
@@ -33,36 +17,10 @@ public class GameStatus {
 	
 	private LinkedList<Integer> listOfBuildings = new LinkedList<Integer>(); 
 	private LinkedList<TilePosition> listOfBuildingLocations = new LinkedList<TilePosition>();
-	
-	/*
-	private LinkedList<Integer> listOfAcademies = new LinkedList<Integer>();
-	private LinkedList<Integer> listOfArmories = new LinkedList<Integer>();
-	private LinkedList<Integer> listOfBarracks = new LinkedList<Integer>();
-	private LinkedList<Integer> listOfBunkers = new LinkedList<Integer>(); 
-	private LinkedList<Integer> listOfCommandCenters = new LinkedList<Integer>();
-	private LinkedList<Integer> listOfEngineeringBays = new LinkedList<Integer>();
-	private LinkedList<Integer> listOfFactories = new LinkedList<Integer>();
-	private LinkedList<Integer> listOfScienceFacilities = new LinkedList<Integer>();
-	private LinkedList<Integer> listOfStarports = new LinkedList<Integer>();
 
-	private LinkedList<Integer> listOfSupplyDepot = new LinkedList<Integer>();	
-	private LinkedList<Integer> listOfTurrets = new LinkedList<Integer>();
-		
-	private LinkedList<Integer> listOfComSats = new LinkedList<Integer>();
-	private LinkedList<Integer> listOfNuclearSilos = new LinkedList<Integer>();
-	
-	private LinkedList<Integer> listOfMachineShops = new LinkedList<Integer>();
-
-	private LinkedList<Integer> listOfControlTowers = new LinkedList<Integer>();
-	
-	private LinkedList<Integer> listOfCovertOps = new LinkedList<Integer>();
-	private LinkedList<Integer> listOfPhysicsLabs = new LinkedList<Integer>();
-	*/
-
-	
 	
 	// HashMaps
-	private HashMap<Integer,List<Integer>> gasBuildingWorkerMap = initializeGasBuildingWorkerMap(); 
+	private HashMap<Integer,List<Integer>> gasBuildingWorkerMap = new HashMap<Integer,List<Integer>>(); 
 	private HashMap<UnitType,LinkedList<Integer>> unitTypeListMap = initializeUnitTypeListMap();
 	private HashMap<UnitType,LinkedList<Integer>> unitBuildingMap = initializeUnitBuildingMap(); 
 
@@ -130,12 +88,6 @@ public class GameStatus {
 	
 	public int getWorkerNumbers() {
 		return listOfWorkers.size();
-	}
-	
-	
-	private HashMap<Integer,List<Integer>> initializeGasBuildingWorkerMap(){
-		HashMap<Integer,List<Integer>> hashMap = new HashMap<Integer,List<Integer>>();
-		return hashMap;
 	}
 	
 	private List<UnitType> initializeRecognizedUnits(){
