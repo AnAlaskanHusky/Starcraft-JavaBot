@@ -152,10 +152,10 @@ public class GameStatus {
 				}else {
 					hashMap.put(unitType, new LinkedList<Integer>());
 				}
+				//System.out.println(unitType);
 			}
-				
+			 
 		}
-
 		
 		return hashMap; 
 	}
@@ -176,7 +176,7 @@ public class GameStatus {
 				//System.out.println(unitType + " isn't built " );
 			}
 		}
-		System.out.println("pause");
+		//System.out.println("pause");
 
 		return hashMap;  
 	}
