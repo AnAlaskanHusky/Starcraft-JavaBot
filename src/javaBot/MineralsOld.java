@@ -3,7 +3,7 @@ package javaBot;
 	import bwapi.*;
 	
 
-public class Minerals {
+public class MineralsOld {
 	private int[][] mineralGathererArrayOld = new int[1000][4];
 	private int[][] mineralGathererArray = new int[1000][4];
 	

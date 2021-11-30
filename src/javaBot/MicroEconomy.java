@@ -16,7 +16,7 @@ public class MicroEconomy {
 	}
 	
 	
-	public static void assignMinerals(Minerals minerals, List<Unit> resourceList, 
+	public static void assignMinerals(MineralsOld minerals, List<Unit> resourceList, 
 			List<Unit> workerList) {
 		
 		Unit worker; 
@@ -28,7 +28,7 @@ public class MicroEconomy {
 		}
 	}
 	
-	public static void assignMinerals(Minerals minerals, List<Unit> resourceList, 
+	public static void assignMinerals(MineralsOld minerals, List<Unit> resourceList, 
 			Unit worker) {
 					
 		Unit resourceUnit;	
@@ -66,7 +66,7 @@ public class MicroEconomy {
 		
 	}
 	
-	public static void assignWorker(Game game, Unit unitBase, Unit worker, Minerals minerals) {
+	public static void assignWorker(Game game, Unit unitBase, Unit worker, MineralsOld minerals) {
 		if (spaceForMineralWorker(game, unitBase)>0) {
 			List<Unit> resourceList = checkSurroundingMinerals(game, unitBase);
 			

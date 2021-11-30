@@ -5,7 +5,7 @@ import java.util.*;
 
 public class MacroEconomy {
 	
-	private Minerals minerals = new Minerals();
+	private MineralsOld minerals = new MineralsOld();
 	private MicroEconomy microEconomy = new MicroEconomy(); 
 	
 	// Worker Situation 
@@ -329,7 +329,7 @@ public class MacroEconomy {
 		
 	}
 	
-	private void maintainWorkerActivity(Game game, GameStatus gameStatus, Minerals minerals) {
+	private void maintainWorkerActivity(Game game, GameStatus gameStatus, MineralsOld minerals) {
 		int workerID = 0;
 		Unit worker = null; 
 		for (int i = 0; i < gameStatus.getWorkerNumbers(); i++) {
