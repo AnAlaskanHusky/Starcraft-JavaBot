@@ -11,7 +11,7 @@ public class GameStatus {
 	// workers
 	private LinkedList<Integer> listOfWorkers = new LinkedList<Integer>();
 
-	
+	/*
 	// list of military units
 	private LinkedList<Integer> listOfBattlecruisers = new LinkedList<Integer>();	
 	private LinkedList<Integer> listOfDropships = new LinkedList<Integer>();
@@ -25,6 +25,7 @@ public class GameStatus {
 	private LinkedList<Integer> listOfValkyries = new LinkedList<Integer>();
 	private LinkedList<Integer> listOfVultures = new LinkedList<Integer>();
 	private LinkedList<Integer> listOfWraiths = new LinkedList<Integer>();
+	*/
 	
 	private LinkedList<Integer> listOfGasBuildings = new LinkedList<Integer>();
 	
@@ -33,6 +34,7 @@ public class GameStatus {
 	private LinkedList<Integer> listOfBuildings = new LinkedList<Integer>(); 
 	private LinkedList<TilePosition> listOfBuildingLocations = new LinkedList<TilePosition>();
 	
+	/*
 	private LinkedList<Integer> listOfAcademies = new LinkedList<Integer>();
 	private LinkedList<Integer> listOfArmories = new LinkedList<Integer>();
 	private LinkedList<Integer> listOfBarracks = new LinkedList<Integer>();
@@ -55,14 +57,15 @@ public class GameStatus {
 	
 	private LinkedList<Integer> listOfCovertOps = new LinkedList<Integer>();
 	private LinkedList<Integer> listOfPhysicsLabs = new LinkedList<Integer>();
-
+	*/
 
 	
 	
 	// HashMaps
 	private HashMap<Integer,List<Integer>> gasBuildingWorkerMap = initializeGasBuildingWorkerMap(); 
-	private HashMap<UnitType,LinkedList<Integer>> unitBuildingMap = initializeUnitBuildingMap(); 
 	private HashMap<UnitType,LinkedList<Integer>> unitTypeListMap = initializeUnitTypeListMap();
+	private HashMap<UnitType,LinkedList<Integer>> unitBuildingMap = initializeUnitBuildingMap(); 
+
 	
 	
 	public void addGasWorker(int gasBuildingID, int unitID) {
@@ -90,6 +93,8 @@ public class GameStatus {
 	
 	
 	public int getNumberOfTrainingFacilities(UnitType unitType){
+		//UnitType buildingSource = unitType.whatBuilds().getKey(); 
+		//List<Integer> unitList = unitTypeListMap.get(buildingSource);
 		List<Integer> unitList = unitBuildingMap.get(unitType);
 		return unitList.size();
 	}
@@ -100,12 +105,17 @@ public class GameStatus {
 	}	
 		
 	public List<Integer> getUnitTrainingBuildings(UnitType unitType){
-		List<Integer> list = unitBuildingMap.get(unitType); 
+		//UnitType buildingSource = unitType.whatBuilds().getKey(); 
+		//List<Integer> unitList = unitTypeListMap.get(buildingSource);
 		
-		return list;
+		List<Integer> unitList = unitBuildingMap.get(unitType); 
+		return unitList;
 	}
 	
 	public int getTrainingFacilities(UnitType unitType, int index){
+		//UnitType buildingSource = unitType.whatBuilds().getKey(); 
+		//List<Integer> unitList = unitTypeListMap.get(buildingSource);
+
 		List<Integer> unitList = unitBuildingMap.get(unitType);
 		return unitList.get(index);
 	}
@@ -179,6 +189,26 @@ public class GameStatus {
 	private HashMap<UnitType,LinkedList<Integer>> initializeUnitTypeListMap(){
 		HashMap<UnitType,LinkedList<Integer>> hashMap = new HashMap<UnitType,LinkedList<Integer>>();
 		
+		//EnumSet.allOf(UnitType.class)
+		//	.forEach(unitType -> hashMap.put(unitType, new LinkedList<Integer>())); 
+		for (UnitType unitType : UnitType.values()) {
+			//System.out.println(unitType + " has height of " + unitType.height());
+			if (unitType.height()>=3) {
+				if (unitType.isWorker()) {
+					hashMap.put(unitType, listOfWorkers);
+				}else if (unitType.isRefinery()) {
+					
+					hashMap.put(unitType, listOfGasBuildings); 
+				}else {
+					hashMap.put(unitType, new LinkedList<Integer>());
+				}
+			}
+				
+		}
+
+		
+		//System.out.println("stop");
+		/*
 		//Add Ons
 			// Command Center
 		hashMap.put(UnitType.Terran_Comsat_Station,listOfComSats);
@@ -220,6 +250,7 @@ public class GameStatus {
 		hashMap.put(UnitType.Terran_Valkyrie,listOfValkyries);
 		hashMap.put(UnitType.Terran_Vulture,listOfVultures);		
 		hashMap.put(UnitType.Terran_Wraith,listOfWraiths);
+		*/
 		
 		return hashMap; 
 	}
@@ -227,7 +258,21 @@ public class GameStatus {
 	private HashMap<UnitType,LinkedList<Integer>> initializeUnitBuildingMap() {
 		
 		HashMap<UnitType,LinkedList<Integer>> hashMap = new HashMap<UnitType,LinkedList<Integer>>();
-
+		LinkedList<Integer> list;
+		UnitType buildingSource;
+		for (UnitType unitType : UnitType.values()) {
+			buildingSource = unitType.whatBuilds().getKey(); 
+			list = unitTypeListMap.get(buildingSource);			 
+			if (buildingSource.name() != "None") {
+				hashMap.put(unitType, list);
+				System.out.println(unitType + " is built by " + buildingSource);
+			}else {
+			
+				System.out.println(unitType + " isn't built " );
+			}
+		}
+		System.out.println("pause");
+		/*
 		// Command Center
 		hashMap.put(UnitType.Terran_SCV,listOfCommandCenters);
 		hashMap.put(UnitType.Terran_Comsat_Station,listOfCommandCenters);
@@ -260,7 +305,7 @@ public class GameStatus {
 		
 		// Silos
 		hashMap.put(UnitType.Terran_Nuclear_Missile,listOfNuclearSilos);
-
+		*/
 		return hashMap;  
 	}
 
