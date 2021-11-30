@@ -26,7 +26,7 @@ public class JavaBot1 extends DefaultBWListener {
     private boolean cycledFirstCommandCenter = false;  
     private int game_speed = 10; //25;
     
-        
+    private Site site = new Site();     
     @Override
     public void onStart() {
         //BWTA.readMap(game);
