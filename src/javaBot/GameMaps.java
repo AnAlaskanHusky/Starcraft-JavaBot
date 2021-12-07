@@ -443,6 +443,99 @@ public class GameMaps {
 		
 	}
 
+	public void removeLine(TilePosition tilePosition1, TilePosition tilePosition2) {
+		int x1 = tilePosition1.getX();
+		int y1 = tilePosition1.getY(); 
+		
+		int x2 = tilePosition2.getX();
+		int y2 = tilePosition2.getY();
+		
+		if (tilePosition1.getX()>tilePosition2.getX()) {		
+			x2 = tilePosition1.getX();
+			y2 = tilePosition1.getY(); 
+			
+			x1 = tilePosition2.getX();
+			y1 = tilePosition2.getY();
+		}
+		
+			
+		float y_float;		 
+		int row;
+		int col;
+		if (x1!=x2) {
+			for (int x = x1; x < x2 ; x++) {
+				 y_float = (float) ((y2-y1)/(x2-x1))*(x-x1) + y1;
+				 row = (int) y_float;  
+				 col = x; 
+				 buildableLocations[row][col] = true; 
+			}
+		}else {
+			int x = x1; 
+			if (y1>y2) {
+				for (int y = y2; y < y1; y++) {					
+					row = y;
+					col = x;
+					buildableLocations[row][col] = true; 
+				}
+				
+			}else {
+				for (int y = y1; y < y2; y++) {
+					row = y;
+					col = x;
+					buildableLocations[row][col] = true; 					
+				}
+			}
+			
+		}	
+		//
+	}
+	
+	public void reserveLine(TilePosition tilePosition1, TilePosition tilePosition2) {
+		int x1 = tilePosition1.getX();
+		int y1 = tilePosition1.getY(); 
+		
+		int x2 = tilePosition2.getX();
+		int y2 = tilePosition2.getY();
+		
+		if (tilePosition1.getX()>tilePosition2.getX()) {		
+			x2 = tilePosition1.getX();
+			y2 = tilePosition1.getY(); 
+			
+			x1 = tilePosition2.getX();
+			y1 = tilePosition2.getY();
+		}
+		
+			
+		float y_float;		 
+		int row;
+		int col;
+		if (x1!=x2) {
+			for (int x = x1; x < x2 ; x++) {
+				 y_float = (float) ((y2-y1)/(x2-x1))*(x-x1) + y1;
+				 row = (int) y_float;  
+				 col = x; 
+				 buildableLocations[row][col] = false; 
+			}
+		}else {
+			int x = x1; 
+			if (y1>y2) {
+				for (int y = y2; y < y1; y++) {					
+					row = y;
+					col = x;
+					buildableLocations[row][col] = false; 
+				}
+				
+			}else {
+				for (int y = y1; y < y2; y++) {
+					row = y;
+					col = x;
+					buildableLocations[row][col] = false; 					
+				}
+			}
+			
+		}
+	}
+	
 	public void reserveSpace(UnitType unitType, TilePosition tilePosition) {
 		if (!unitType.isAddon()) {	
 			int x = tilePosition.getX();
