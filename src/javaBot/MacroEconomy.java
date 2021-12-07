@@ -199,6 +199,7 @@ public class MacroEconomy {
 		
 		minerals.initializeOld(game);
 		minerals.initialize(game);
+		/*
 		List<bwem.Base> baseList = gameMaps.getBWMap().getBases();
 		TilePosition location;
 		Site site;
@@ -219,6 +220,7 @@ public class MacroEconomy {
 			siteIDToSiteMap.put(counter, site);
 			 
 		}
+		*/
 	}
 	
 	public boolean isDistanceMiningAllowed() {

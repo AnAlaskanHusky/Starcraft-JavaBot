@@ -6,13 +6,15 @@ import java.util.*;
 public class GameMaps {
     private bwem.BWEM newBWEM; 
     private bwem.BWMap newBWMap;
-      
+    
     private LinkedList<Integer> baseDistances = new LinkedList<Integer>();
     private LinkedList<Integer> baseDistancesSorted = new LinkedList<Integer>();
     private List<TilePosition> baseSorted = new LinkedList<TilePosition>();
     private LinkedList<Integer> startLocationDistances = new LinkedList<Integer>();
     private LinkedList<Integer> startLocationDistancesSorted = new LinkedList<Integer>();
     private List<TilePosition> startLocationSorted = new LinkedList<TilePosition>();
+
+    private LinkedList<Site> siteList = new LinkedList<Site>();
     
 	// buildable Location Map uses Matrix Convention 
 	private boolean[][] buildableLocations; 
@@ -132,9 +134,14 @@ public class GameMaps {
 		}				
 	}
 	
-	public int getNumberOfBases() {
+	public int getNumberOfSites() {
 		return baseSorted.size(); 
 	}
+	
+	public Site getSite(int siteNumber) {
+		return siteList.get(siteNumber);
+	}
+	
 	
 	public LinkedList<Integer> getListOfBaseDistances(){
 		return baseDistances; 
@@ -184,6 +191,28 @@ public class GameMaps {
 		newBWMap = newBWEM.getMap();
 		calculateBaseDistance(game);
 		sortBaseDistance(game); 
+		
+		
+		List<bwem.Base> baseList = newBWMap.getBases();
+		TilePosition location;
+		Site site;
+		int counter = 0;
+		for (bwem.Base base : baseList) {
+			counter = counter + 1; 
+			location =  base.getLocation();
+			site = new Site();
+			site.setLocation(location);
+			site.setSiteNumber(counter);
+			if (location.getX()==game.self().getStartLocation().getX()) {
+				if (location.getY()==game.self().getStartLocation().getY()) {
+					site.setOwner(game.self().getID());
+				}
+			}
+			
+			siteList.add(site);
+			 
+		}
+		
 	}
 	
 	
