@@ -21,9 +21,9 @@ public class MacroEconomy {
 	private HashMap<Integer,List<Integer>> baseIDToResourceListMap = new HashMap<Integer,List<Integer>>();	
 	private HashMap<Integer,Integer> resourceIDToBaseIDMap = new HashMap<Integer,Integer>();
 	
-	private HashMap<Integer,List<Integer>> baseIDToWorkerListMap = new HashMap<Integer,List<Integer>>();
-	private HashMap<Integer,Integer> workerIDToBaseIDMap = new HashMap<Integer,Integer>();
-	
+	private HashMap<Integer,List<Integer>> siteIDToWorkerListMap = new HashMap<Integer,List<Integer>>();
+	private HashMap<Integer,Integer> workerIDToSiteIDMap = new HashMap<Integer,Integer>();
+	private Map<Integer,Site> siteIDToSiteMap = new HashMap<Integer,Site>();
 	
 	//private List<Integer> baseCenterList = new LinkedList<Integer>(); 
 	
@@ -70,15 +70,15 @@ public class MacroEconomy {
 			for (int i = 0; i<workerList.size(); i++) {
 				workerID = workerList.get(i).getID();
 				// make sure worker isn't already assigned
-				if(workerIDToBaseIDMap.get(workerID)==null) {
+				if(workerIDToSiteIDMap.get(workerID)==null) {
 					workerIDList.add(workerID);
-					workerIDToBaseIDMap.put(workerID,baseID);
+					workerIDToSiteIDMap.put(workerID,baseID);
 				}
 			}
 			
 			
 			if (workerIDList.size()>0) {
-				baseIDToWorkerListMap.put(baseID, workerIDList);
+				siteIDToWorkerListMap.put(baseID, workerIDList);
 			}
 		}
 	}
@@ -199,8 +199,26 @@ public class MacroEconomy {
 		
 		minerals.initializeOld(game);
 		minerals.initialize(game);
-		
-		
+		List<bwem.Base> baseList = gameMaps.getBWMap().getBases();
+		TilePosition location;
+		Site site;
+		int counter = 0;
+		for (bwem.Base base : baseList) {
+			counter = counter + 1; 
+			location =  base.getLocation();
+			site = new Site();
+			site.setLocation(location);
+			site.setSiteNumber(counter);
+			if (location.getX()==game.self().getStartLocation().getX()) {
+				if (location.getY()==game.self().getStartLocation().getY()) {
+					site.setOwner(game.self().getID());
+				}
+			}
+			
+			
+			siteIDToSiteMap.put(counter, site);
+			 
+		}
 	}
 	
 	public boolean isDistanceMiningAllowed() {
@@ -221,6 +239,9 @@ public class MacroEconomy {
 		maintainSupply(game, buildOrder);
 		//trackActivity(game, gameStatus); 
 		//baseCenterList = gameStatus.getUnitTypeList(UnitType.Terran_Command_Center);
+		
+		// Loop through each site... 
+		//updateResources(game); 
 	}
 	
 	private void maintainGas(Game game, GameStatus gameStatus, BuildOrder buildOrder) {
@@ -491,29 +512,29 @@ public class MacroEconomy {
 			if (unit.getType()==UnitType.Terran_Command_Center) {
 				int baseID = unit.getID();
 				 
-				List<Integer> workerIDList = baseIDToWorkerListMap.get(baseID); 
+				List<Integer> workerIDList = siteIDToWorkerListMap.get(baseID); 
 				for (int i = 0; i<workerIDList.size(); i++) {				
-					workerIDToBaseIDMap.remove(workerIDList.get(i));  
+					workerIDToSiteIDMap.remove(workerIDList.get(i));  
 				}
 							
-				baseIDToWorkerListMap.remove(baseID);
+				siteIDToWorkerListMap.remove(baseID);
 			}
 			
 		
 			if (unit.getType().isWorker()) {
 				int workerID = unit.getID();
-				int baseID = workerIDToBaseIDMap.get(workerID);
+				int baseID = workerIDToSiteIDMap.get(workerID);
 				
-				List<Integer> workerIDList = baseIDToWorkerListMap.get(baseID); 
+				List<Integer> workerIDList = siteIDToWorkerListMap.get(baseID); 
 				for (int i = 0; i<workerIDList.size(); i++) {
 					if (workerIDList.get(i)==workerID) {
 						workerIDList.remove(i); 
 						break;
 					}
 				}
-				baseIDToWorkerListMap.replace(baseID, workerIDList);
+				siteIDToWorkerListMap.replace(baseID, workerIDList);
 				
-				workerIDToBaseIDMap.remove(workerID); 
+				workerIDToSiteIDMap.remove(workerID); 
 			}
 		}
 		

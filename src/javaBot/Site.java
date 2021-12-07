@@ -12,11 +12,22 @@ public class Site {
 	private Region region = null; 
 	private int siteNumber = -1; 
 	
-	private boolean needWorkers = false; 
 	// resources and workers
 	private List<Integer> gasGeysers = new LinkedList<Integer>();
-
-	private List<Integer> workers =  new LinkedList<Integer>();
+	private int refineries = 0; 
+	private int gasReserves = 0; 
+	private List<Integer> mineralPatches = new LinkedList<Integer>();
+	private int mineralReserves = 0;
+	
+	private List<Integer> workersList =  new LinkedList<Integer>();
+	private List<Integer> idleWorkersList =  new LinkedList<Integer>();
+	private int numberOfGasWorkers = 0;
+	private int numberOfMineralWorkers = 0;
+	
+	private int desiredNumberOfWorkers = 0; 
+	private int desiredNumberOfGasWorkers = 0;
+	private int desiredNumberOfMineralWorkers = 0;
+	
 	
 	// infrastructure
 	private List<Integer> buildingList = new LinkedList<Integer>();
@@ -35,10 +46,91 @@ public class Site {
 	// gas -> worker, worker -> gas
 	private HashMap<Integer,List<Integer>> gasIDToWorkerListsMap = new HashMap<Integer,List<Integer>>();	
 	private HashMap<Integer,Integer> workerIDToGasIDMap = new HashMap<Integer,Integer>();
+	
+	private void addBuilding(int buildingID, UnitType buildingType) {
+		buildingList.add(buildingID);
+		if (buildingType.canAttack()) {
+			defenseStructureMap.get(buildingType).add(buildingID); 
+		}else if (buildingType.canProduce()) {
+			productionFacilityMap.get(buildingType).add(buildingID); 
+		}else if (buildingType.isRefinery()) {
+			refineries = refineries + 1; 
+			// do refineries change building ID?
+			
+		}
+	}
+	
+	public void addWorkerToSite(int workerID) {
+		workersList.add(workerID);
+	}
+	
+	private void assignWorker(Unit resourceUnit, Unit worker){
+		int resourceID = resourceUnit.getID(); 
+		int workerID = worker.getID();
+		
+		worker.gather(resourceUnit);
+		if(resourceUnit.getType().isMineralField()) {
+			if (!workerIDToMineralIDMap.containsKey(workerID)) {
+				
+					workerIDToMineralIDMap.put(workerID, resourceID);
+				
+			}else {
+				workerIDToMineralIDMap.replace(workerID, resourceID);
+			}
+				
+			List<Integer> workerIDList = mineralIDToWorkerListsMap.get(resourceID);
+			workerIDList.add(workerID);
+			mineralIDToWorkerListsMap.replace(resourceID, workerIDList);
+		}else if (resourceUnit.getType().isRefinery()) {
+			if (!workerIDToGasIDMap.containsKey(workerID)) {
+				
+				workerIDToGasIDMap.put(workerID, resourceID);
+			
+			}else {
+				workerIDToGasIDMap.replace(workerID, resourceID);
+			}
+				
+			List<Integer> workerIDList = gasIDToWorkerListsMap.get(resourceID);
+			workerIDList.add(workerID);
+			gasIDToWorkerListsMap.replace(resourceID, workerIDList);
+		}
+	}
+	
+	public int getDesiredNumberOfGasWorkers() {
+		return desiredNumberOfGasWorkers;
+	}
 
+	public int getDesiredNumberOfMineralWorkers() {
+		return desiredNumberOfMineralWorkers;
+	}
+	
+	public int getDesiredNumberOfWorkers() {
+		return desiredNumberOfWorkers;
+	}
+	
+	public List<Integer> idleWorkersList(){
+		return idleWorkersList; 
+	}
+	
 	
 	public TilePosition getLocation() {
 		return location; 
+	}
+	
+	public int getNumberOfRefineries() {
+		return refineries; 
+	}
+	
+	public int getNumberOfWorkers() {
+		return workersList.size();
+	}
+	
+	public int getOwner() {
+		return ownerPlayerID; 
+	}
+	
+	public int getSiteNumber() {
+		return siteNumber; 
 	}
 	
 	private HashMap<UnitType,List<Integer>> initializeDefenseStructureMap(){
@@ -82,8 +174,7 @@ public class Site {
 		
 		return hashMap; 
 	}
-	
-	
+
 	
 	public boolean insideSite(TilePosition tilePosition) {
 		int x = tilePosition.getX();
@@ -102,96 +193,270 @@ public class Site {
 		return false; 
 	}
 	
-	
-	public void assignWorker(Unit resourceUnit, Unit worker){
-		int resourceID = resourceUnit.getID(); 
-		int workerID = worker.getID();
+	public void maintainActivity(Game game) {
 		
-		worker.gather(resourceUnit);
-		if(resourceUnit.getType().isMineralField()) {
-			if (!workerIDToMineralIDMap.containsKey(workerID)) {
-				
-					workerIDToMineralIDMap.put(workerID, resourceID);
-				
-			}else {
-				workerIDToMineralIDMap.replace(workerID, resourceID);
-			}
-				
-			List<Integer> workerIDList = mineralIDToWorkerListsMap.get(resourceID);
-			workerIDList.add(workerID);
-			mineralIDToWorkerListsMap.replace(resourceID, workerIDList);
-		}else if (resourceUnit.getType().isRefinery()) {
-			if (!workerIDToGasIDMap.containsKey(workerID)) {
-				
-				workerIDToGasIDMap.put(workerID, resourceID);
-			
-			}else {
-				workerIDToGasIDMap.replace(workerID, resourceID);
-			}
-				
-			List<Integer> workerIDList = gasIDToWorkerListsMap.get(resourceID);
-			workerIDList.add(workerID);
-			gasIDToWorkerListsMap.replace(resourceID, workerIDList);
+		int workerID;
+		for (int i = 0; i < workersList.size(); i++) {
+			workerID = workersList.get(i); 
+			if (game.getUnit(workerID).isIdle()) {
+				if (refineries>0) {
+					if (desiredNumberOfGasWorkers > numberOfGasWorkers) {
+						//gasIDToWorkerListsMap
+						int assignedWorkers = Integer.MAX_VALUE;
+						int resourceID = -1; 
+						
+						for (Map.Entry<Integer,List<Integer>> set :	gasIDToWorkerListsMap.entrySet()) {							
+							if (set.getValue().size() < assignedWorkers) {
+								resourceID = set.getKey();
+								assignedWorkers = set.getValue().size();
+							}
+						}						
+						// assign worker
+						if (resourceID>-1) {
+							
+							Unit resourceUnit = game.getUnit(resourceID); 
+							Unit workerUnit = game.getUnit(workerID); 
+							assignWorker(resourceUnit,workerUnit); 
+							removeIdleWorker(workerID); 
+							numberOfGasWorkers = numberOfGasWorkers + 1; 
+							continue; 
+						}
+					}
+					
+				}else if(mineralPatches.size() > 0){
+					if (desiredNumberOfMineralWorkers > numberOfMineralWorkers) {
+						//mineralIDToWorkerListsMap
+						int assignedWorkers = Integer.MAX_VALUE;
+						int resourceID = -1; 
+						for (Map.Entry<Integer,List<Integer>> set :	mineralIDToWorkerListsMap.entrySet()) {
+							
+							if (set.getValue().size() < assignedWorkers) {
+								resourceID = set.getKey();
+								assignedWorkers = set.getValue().size();  
+							}
+						} 
+						// assign worker
+						if (resourceID>-1) {
+							
+							Unit resourceUnit = game.getUnit(resourceID); 
+							Unit workerUnit = game.getUnit(workerID); 
+							assignWorker(resourceUnit,workerUnit);
+							numberOfMineralWorkers = numberOfMineralWorkers + 1; 
+							removeIdleWorker(workerID); 
+							continue; 
+						}
+						
+					}
+				}else {
+					idleWorkersList.add(workerID); 
+				}
+			} 
 		}
 	}
 	
-	public void removeWorker(Unit unit) {
-
-		if (unit.getType().isMineralField()) {
-			int resourceID = unit.getID(); 
-			List<Integer> workerList = mineralIDToWorkerListsMap.get(resourceID);
-			for (int i = 0; i<workerList.size(); i++){
-				// instead of replace ("null" the set to be cheaper)
-				workerIDToMineralIDMap.replace(workerList.get(i),null); 
+	public boolean needWorkers() {
+		
+		if (desiredNumberOfWorkers > workersList.size()) {
+			return true; 
+		}else {
+			return false; 
+		}
+	}
+	
+	private void removeBuilding(int buildingID, UnitType buildingType) {
+		
+		for (int i = 0; i < buildingList.size(); i++) {
+			if (buildingList.get(i)==buildingID) {
+				buildingList.remove(i); 
+				break; 
 			}
-			// is it a good idea to remove the old mineral list? 
-			// too computationally intensive? 
-			mineralIDToWorkerListsMap.remove(resourceID);			
 		}
 		
 		
-		if(unit.getType().isWorker()) {
-			int workerID = unit.getID(); 
-			int resourceID;
-			if(workerIDToMineralIDMap.get(workerID)!=null) {
-				resourceID = workerIDToMineralIDMap.get(workerID); 
-				List<Integer> workerList = mineralIDToWorkerListsMap.get(resourceID);
+		if (buildingType.canAttack()) {
+			List<Integer> buildingList2 = defenseStructureMap.get(buildingType);
+			for (int i = 0; i < buildingList2.size(); i++) {
+				if (buildingList2.get(i)==buildingID) {
+					buildingList2.remove(i); 
+					defenseStructureMap.replace(buildingType, buildingList2);
+					break; 
+				}
+			}
+			
+		}else if (buildingType.canProduce()) {
+			List<Integer> buildingList2 = productionFacilityMap.get(buildingType);
+			for (int i = 0; i < buildingList2.size(); i++) {
+				if (buildingList2.get(i)==buildingID) {
+					buildingList2.remove(i);
+					productionFacilityMap.replace(buildingType, buildingList2);
+					break; 
+				}
+			}			
+			
+		}else if (buildingType.isRefinery()) {			 
+			removeRefinery(buildingID); 
+		}
+	}
+
+	private void removeMineral(int resourceID) {
+		List<Integer> workerList = mineralIDToWorkerListsMap.get(resourceID);
+		for (int i = 0; i<workerList.size(); i++){
+			// instead of replace ("null" the set to be cheaper)
+			workerIDToMineralIDMap.replace(workerList.get(i),null); 
+		}
+		// is it a good idea to remove the old mineral list? 
+		// too computationally intensive? 
+		mineralIDToWorkerListsMap.remove(resourceID);	
+	}
+	
+	private void removeRefinery(int resourceID) {
+		 
+		List<Integer> workerList = gasIDToWorkerListsMap.get(resourceID);
+		for (int i = 0; i<workerList.size(); i++){
+			// instead of replace ("null" the set to be cheaper)
+			workerIDToGasIDMap.replace(workerList.get(i),null); 
+		}
+		// gasID's worker list is nulled. .  
+		// too computationally intensive? 
+		gasIDToWorkerListsMap.replace(resourceID, null);
+		refineries = refineries - 1;
+	}
+	
+	private void removeWorker(int workerID) {
+		int resourceID;
+		if(workerIDToMineralIDMap.get(workerID)!=null) {
+			resourceID = workerIDToMineralIDMap.get(workerID); 
+			List<Integer> workerList = mineralIDToWorkerListsMap.get(resourceID);
+			for (int i = 0; i<workerList.size(); i++){
+				workerList.remove(workerID); 
+			}
+			
+			mineralIDToWorkerListsMap.replace(resourceID, workerList);
+		}else if (workerIDToGasIDMap.get(workerID)!=null){
+				resourceID = workerIDToGasIDMap.get(workerID);
+				List<Integer> workerList = gasIDToWorkerListsMap.get(resourceID);
 				for (int i = 0; i<workerList.size(); i++){
 					workerList.remove(workerID); 
 				}
-				
-				mineralIDToWorkerListsMap.replace(resourceID, workerList);
-			}else if (workerIDToGasIDMap.get(workerID)!=null){
-					resourceID = workerIDToGasIDMap.get(workerID);
-					List<Integer> workerList = gasIDToWorkerListsMap.get(resourceID);
-					for (int i = 0; i<workerList.size(); i++){
-						workerList.remove(workerID); 
-					}
-					gasIDToWorkerListsMap.replace(resourceID, workerList);				
-			}
-			
-		}
-		
-		// untested
-		if (unit.getType().isRefinery()) {
-			int resourceID = unit.getID(); 
-			List<Integer> workerList = gasIDToWorkerListsMap.get(resourceID);
-			for (int i = 0; i<workerList.size(); i++){
-				// instead of replace ("null" the set to be cheaper)
-				workerIDToGasIDMap.replace(workerList.get(i),null); 
-			}
-			// gasID's worker list is nulled. .  
-			// too computationally intensive? 
-			gasIDToWorkerListsMap.replace(resourceID, null);	
+				gasIDToWorkerListsMap.replace(resourceID, workerList);				
 		}
 	}
 	
+	private void removeIdleWorker(int workerID) {
+		
+	}
+	
+	private void removeWorkerOrResource(Unit unit) {
+		UnitType unitType = unit.getType();
+		if (unitType.isMineralField()) {
+			int resourceID = unit.getID(); 
+			removeMineral(resourceID); 		
+		}
+		
+		
+		else if(unitType.isWorker()) {
+			int workerID = unit.getID(); 
+			removeWorker(workerID); 
+		}
+		
+		// untested
+		else if (unitType.isRefinery()) {
+			int resourceID = unit.getID();
+			removeRefinery(resourceID); 
+		}
+		
+	}
+
+	public void setDesiredNumberOfGasWorkers(int desiredNumber) {
+		desiredNumberOfGasWorkers = desiredNumber;
+	}
+
+	public void setDesiredNumberOfMineralWorkers(int desiredNumber) {
+		desiredNumberOfMineralWorkers = desiredNumber;
+	}
+	
+	public void setDesiredNumberOfWorkers(int desiredNumber) {
+		desiredNumberOfWorkers = desiredNumber;
+	}
+	
+	public void setLocation(TilePosition startLocation) {
+		location = startLocation;
+	}
+
+	
+	public void setOwner(int ownerID) {
+		ownerPlayerID = ownerID; 
+	}
+	
+	public void setRegion() {
+		 
+	}
+	
+	public void setSiteNumber(int siteID) {
+		siteNumber = siteID; 
+	}
+	
+	public void unassignWorkerFromSite(Unit unit) {
+		
+		if (unit.getType().isWorker()){
+			int workerID = unit.getID();
+			for (int i = 0; i < workersList.size(); i++) {
+				if (workersList.get(i)==workerID) {
+					workersList.remove(i);
+					break; 
+				}
+			}
+			removeWorkerOrResource(unit);
+		}
+	}
+	
+	
 	public void update(Unit unit) {
+		int unitID = unit.getID(); 
+		UnitType unitType = unit.getType(); 
+		
 		if (unit.exists()) {
-			
-		}else {
+			if (unitType.isBuilding()) {
+				addBuilding(unitID, unitType); 				
+			}else if (unitType.isWorker()) {
+				addWorkerToSite(unitID); 	
+			}else if (unitType.isMineralField()) {
+				mineralPatches.add(unitID); 
+				mineralIDToWorkerListsMap.put(unitID, new LinkedList<Integer>()); 
+			}else if (unitType==UnitType.Resource_Vespene_Geyser ){
+				gasGeysers.add(unitID); 
+				gasIDToWorkerListsMap.put(unitID,  new LinkedList<Integer>());
+			}
+		}else {	
+			if (unitType.isBuilding()) {
+				removeBuilding(unitID, unitType); 				
+			}else if (unitType.isWorker()) {
+				removeWorkerOrResource(unit);	
+			}else if (unitType.isMineralField()) {
+				removeWorkerOrResource(unit);
+			}
 			
 		}
+	}
+	
+	public void updateResourceCount(Game game) {
+		
+		
+		Unit resource; 
+		int gasCount = 0; 
+		for (int i = 0; i < gasGeysers.size(); i++) {
+			resource = game.getUnit(gasGeysers.get(i));
+			gasCount = gasCount + resource.getResources();
+		}
+		gasReserves = gasCount; 
+		
+		int mineralCount = 0; 
+		for (int i = 0; i < mineralPatches.size(); i++) {
+			resource = game.getUnit(mineralPatches.get(i));
+			mineralCount = mineralCount + resource.getResources();
+		}
+		mineralReserves = mineralCount; 
+		
 	}
 	
 }
