@@ -30,14 +30,24 @@ public class Site {
 	
 	
 	// infrastructure
-	private List<Integer> buildingList = new LinkedList<Integer>();
+	private List<Integer> listOfOwnBuildings = new LinkedList<Integer>();
+	private List<Integer> listOfAllyBuildings = new LinkedList<Integer>();
+	private List<Integer> listOfEnemyBuildings = new LinkedList<Integer>();
+
 	private List<Integer> commandBuilding = new LinkedList<Integer>(); 
 	private List<Integer> supplyBuildings = new LinkedList<Integer>();
 	
 	
 	// hashmaps
-	private HashMap<UnitType,List<Integer>> productionFacilityMap = initializeProductionFacilityMap(); 
-	private HashMap<UnitType,List<Integer>> defenseStructureMap = initializeDefenseStructureMap();
+	private HashMap<UnitType,List<Integer>> ownProductionFacilityMap = initializeProductionFacilityMap(); 
+	private HashMap<UnitType,List<Integer>> ownDefenseStructureMap = initializeDefenseStructureMap();
+
+	private HashMap<UnitType,List<Integer>> allyProductionFacilityMap = initializeProductionFacilityMap(); 
+	private HashMap<UnitType,List<Integer>> allyDefenseStructureMap = initializeDefenseStructureMap();
+
+	private HashMap<UnitType,List<Integer>> enemyProductionFacilityMap = initializeProductionFacilityMap(); 
+	private HashMap<UnitType,List<Integer>> enemyDefenseStructureMap = initializeDefenseStructureMap();
+
 	
 	// mineral -> worker, worker -> mineral
 	private HashMap<Integer,List<Integer>> mineralIDToWorkerListsMap = new HashMap<Integer,List<Integer>>();	
@@ -47,16 +57,35 @@ public class Site {
 	private HashMap<Integer,List<Integer>> gasIDToWorkerListsMap = new HashMap<Integer,List<Integer>>();	
 	private HashMap<Integer,Integer> workerIDToGasIDMap = new HashMap<Integer,Integer>();
 	
-	private void addBuilding(int buildingID, UnitType buildingType) {
-		buildingList.add(buildingID);
+	
+	private void addAllyBuilding(int buildingID, UnitType buildingType) {
+		listOfAllyBuildings.add(buildingID);
 		if (buildingType.canAttack()) {
-			defenseStructureMap.get(buildingType).add(buildingID); 
+			allyDefenseStructureMap.get(buildingType).add(buildingID); 
 		}else if (buildingType.canProduce()) {
-			productionFacilityMap.get(buildingType).add(buildingID); 
+			allyProductionFacilityMap.get(buildingType).add(buildingID); 
+		}
+	}
+	
+	private void addBuilding(int buildingID, UnitType buildingType) {
+		listOfOwnBuildings.add(buildingID);
+		if (buildingType.canAttack()) {
+			ownDefenseStructureMap.get(buildingType).add(buildingID); 
+		}else if (buildingType.canProduce()) {
+			ownProductionFacilityMap.get(buildingType).add(buildingID); 
 		}else if (buildingType.isRefinery()) {
 			refineries = refineries + 1; 
 			// do refineries change building ID?
 			
+		}
+	}
+	
+	private void addEnemyBuilding(int buildingID, UnitType buildingType) {
+		listOfEnemyBuildings.add(buildingID);
+		if (buildingType.canAttack()) {
+			enemyDefenseStructureMap.get(buildingType).add(buildingID); 
+		}else if (buildingType.canProduce()) {
+			enemyProductionFacilityMap.get(buildingType).add(buildingID); 
 		}
 	}
 	
@@ -263,32 +292,100 @@ public class Site {
 		}
 	}
 	
-	private void removeBuilding(int buildingID, UnitType buildingType) {
+	
+	private void removeAllyBuilding(int buildingID, UnitType buildingType) {
 		
-		for (int i = 0; i < buildingList.size(); i++) {
-			if (buildingList.get(i)==buildingID) {
-				buildingList.remove(i); 
+		for (int i = 0; i < listOfAllyBuildings.size(); i++) {
+			if (listOfAllyBuildings.get(i)==buildingID) {
+				listOfAllyBuildings.remove(i); 
 				break; 
 			}
 		}
 		
 		
 		if (buildingType.canAttack()) {
-			List<Integer> buildingList2 = defenseStructureMap.get(buildingType);
+			List<Integer> buildingList2 = allyDefenseStructureMap.get(buildingType);
 			for (int i = 0; i < buildingList2.size(); i++) {
 				if (buildingList2.get(i)==buildingID) {
 					buildingList2.remove(i); 
-					defenseStructureMap.replace(buildingType, buildingList2);
+					allyDefenseStructureMap.replace(buildingType, buildingList2);
 					break; 
 				}
 			}
 			
 		}else if (buildingType.canProduce()) {
-			List<Integer> buildingList2 = productionFacilityMap.get(buildingType);
+			List<Integer> buildingList2 = allyProductionFacilityMap.get(buildingType);
 			for (int i = 0; i < buildingList2.size(); i++) {
 				if (buildingList2.get(i)==buildingID) {
 					buildingList2.remove(i);
-					productionFacilityMap.replace(buildingType, buildingList2);
+					allyProductionFacilityMap.replace(buildingType, buildingList2);
+					break; 
+				}
+			}			
+			
+		}
+		
+	}
+
+	private void removeEnemyBuilding(int buildingID, UnitType buildingType) {
+		
+		for (int i = 0; i < listOfEnemyBuildings.size(); i++) {
+			if (listOfEnemyBuildings.get(i)==buildingID) {
+				listOfEnemyBuildings.remove(i); 
+				break; 
+			}
+		}
+		
+		
+		if (buildingType.canAttack()) {
+			List<Integer> buildingList2 = enemyDefenseStructureMap.get(buildingType);
+			for (int i = 0; i < buildingList2.size(); i++) {
+				if (buildingList2.get(i)==buildingID) {
+					buildingList2.remove(i); 
+					enemyDefenseStructureMap.replace(buildingType, buildingList2);
+					break; 
+				}
+			}
+			
+		}else if (buildingType.canProduce()) {
+			List<Integer> buildingList2 = enemyProductionFacilityMap.get(buildingType);
+			for (int i = 0; i < buildingList2.size(); i++) {
+				if (buildingList2.get(i)==buildingID) {
+					buildingList2.remove(i);
+					enemyProductionFacilityMap.replace(buildingType, buildingList2);
+					break; 
+				}
+			}
+		}
+					
+	}
+
+	private void removeOwnBuilding(int buildingID, UnitType buildingType) {
+		
+		for (int i = 0; i < listOfOwnBuildings.size(); i++) {
+			if (listOfOwnBuildings.get(i)==buildingID) {
+				listOfOwnBuildings.remove(i); 
+				break; 
+			}
+		}
+		
+		
+		if (buildingType.canAttack()) {
+			List<Integer> buildingList2 = ownDefenseStructureMap.get(buildingType);
+			for (int i = 0; i < buildingList2.size(); i++) {
+				if (buildingList2.get(i)==buildingID) {
+					buildingList2.remove(i); 
+					ownDefenseStructureMap.replace(buildingType, buildingList2);
+					break; 
+				}
+			}
+			
+		}else if (buildingType.canProduce()) {
+			List<Integer> buildingList2 = ownProductionFacilityMap.get(buildingType);
+			for (int i = 0; i < buildingList2.size(); i++) {
+				if (buildingList2.get(i)==buildingID) {
+					buildingList2.remove(i);
+					ownProductionFacilityMap.replace(buildingType, buildingList2);
 					break; 
 				}
 			}			
@@ -296,7 +393,10 @@ public class Site {
 		}else if (buildingType.isRefinery()) {			 
 			removeRefinery(buildingID); 
 		}
+		
 	}
+
+	
 
 	private void removeMineral(int resourceID) {
 		List<Integer> workerList = mineralIDToWorkerListsMap.get(resourceID);
@@ -411,32 +511,50 @@ public class Site {
 	}
 	
 	
-	public void update(Unit unit) {
+	public void update(Game game, Unit unit) {
 		int unitID = unit.getID(); 
 		UnitType unitType = unit.getType(); 
 		
-		if (unit.exists()) {
-			if (unitType.isBuilding()) {
-				addBuilding(unitID, unitType); 				
-			}else if (unitType.isWorker()) {
-				addWorkerToSite(unitID); 	
-			}else if (unitType.isMineralField()) {
-				mineralPatches.add(unitID); 
-				mineralIDToWorkerListsMap.put(unitID, new LinkedList<Integer>()); 
-			}else if (unitType==UnitType.Resource_Vespene_Geyser ){
-				gasGeysers.add(unitID); 
-				gasIDToWorkerListsMap.put(unitID,  new LinkedList<Integer>());
+		if (unit.getPlayer()==game.self()) {
+			if (unit.exists()) {
+				if (unitType.isBuilding()) {
+					addBuilding(unitID, unitType); 				
+				}else if (unitType.isWorker()) {
+					addWorkerToSite(unitID); 	
+				}else if (unitType.isMineralField()) {
+					mineralPatches.add(unitID); 
+					mineralIDToWorkerListsMap.put(unitID, new LinkedList<Integer>()); 
+				}else if (unitType==UnitType.Resource_Vespene_Geyser ){
+					gasGeysers.add(unitID); 
+					gasIDToWorkerListsMap.put(unitID,  new LinkedList<Integer>());
+				}
+			}else {	
+				if (unitType.isBuilding()) {
+					removeOwnBuilding(unitID, unitType); 				
+				}else if (unitType.isWorker()) {
+					removeWorkerOrResource(unit);
+					
+				}else if (unitType.isMineralField()) {
+					removeWorkerOrResource(unit);
+				}
+				
 			}
-		}else {	
+		}else if(unit.getPlayer().isEnemy(game.self())) {
 			if (unitType.isBuilding()) {
-				removeBuilding(unitID, unitType); 				
-			}else if (unitType.isWorker()) {
-				removeWorkerOrResource(unit);	
-			}else if (unitType.isMineralField()) {
-				removeWorkerOrResource(unit);
+				if (unit.exists()) {
+					addEnemyBuilding(unitID, unitType);
+				}else {
+					removeEnemyBuilding(unitID, unitType);
+				}
 			}
-			
+		}else if (unit.getPlayer().isAlly(game.self())) {
+			if (unit.exists()) {
+				addAllyBuilding(unitID, unitType);
+			}else {
+				removeAllyBuilding(unitID, unitType);
+			}
 		}
+		
 	}
 	
 	public void updateResourceCount(Game game) {
