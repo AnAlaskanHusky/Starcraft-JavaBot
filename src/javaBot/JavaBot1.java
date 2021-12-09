@@ -27,7 +27,6 @@ public class JavaBot1 extends DefaultBWListener {
     private boolean cycledFirstCommandCenter = false;  
     private int game_speed = 10; //25;
     
-    private Site site = new Site();     
     @Override
     public void onStart() {
         //BWTA.readMap(game);
@@ -70,6 +69,7 @@ public class JavaBot1 extends DefaultBWListener {
         game.drawTextScreen(20, 30, "APM: " + game.getAPM());
 //s        macroEconomy.maintainEconomy(game, self, gameStatus, buildOrder, strategy);
 //s        macroEconomy.executeBuildOrder(game, self, gameStatus, buildOrder, gameMaps, strategy);
+        macroEconomyNew.maintain(game, gameStatus, gameMaps, buildOrder, strategy); 
         gameMaps.visualize(game, gameStatus);
         
         if (strategy.getScoutStatus() && 
@@ -93,11 +93,13 @@ public class JavaBot1 extends DefaultBWListener {
     
     @Override
     public void onUnitComplete(Unit unit) {
+    	gameMaps.update(game, unit);
+    	macroEconomyNew.update(game, gameMaps, gameStatus, unit);
+    	
     	if (unit.getPlayer()==self) {
 
 	    	gameStatus.update(unit);
 	    	buildOrder.removeFromQueue(self, unit, gameStatus);
-	    	gameMaps.update(game, unit);
     	
 	    	if (unit.getType()==UnitType.Terran_Command_Center) {
 	    		strategy.addBases(unit.getTilePosition());
@@ -127,9 +129,12 @@ public class JavaBot1 extends DefaultBWListener {
     
     @Override
     public void onUnitDestroy(Unit unit) {
+    	gameMaps.update(game, unit);
+    	macroEconomyNew.update(game, gameMaps, gameStatus, unit);
+
     	if (unit.getPlayer()==self) {
     		gameStatus.update(unit);
-    		gameMaps.update(game, unit);
+    		
     		
 	    	if (unit.getType()==UnitType.Terran_Command_Center) {
 	    		strategy.removeBases(unit.getTilePosition());

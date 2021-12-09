@@ -146,6 +146,14 @@ public class Site {
 		return location; 
 	}
 	
+	public int getNumberOfGasGeysers() {
+		return gasGeysers.size();
+	}
+
+	public int getNumberOfMineralPatches() {
+		return mineralPatches.size(); 
+	}
+	
 	public int getNumberOfRefineries() {
 		return refineries; 
 	}
@@ -222,7 +230,8 @@ public class Site {
 		return false; 
 	}
 	
-	public void maintainActivity(Game game) {
+	public void maintainActivity(Game game, BuildOrder buildOrder) {
+		maintainWorkerCount(buildOrder);
 		
 		int workerID;
 		for (int i = 0; i < workersList.size(); i++) {
@@ -280,6 +289,13 @@ public class Site {
 					idleWorkersList.add(workerID); 
 				}
 			} 
+		}
+	}
+	
+	private void maintainWorkerCount(BuildOrder buildOrder) {
+		if (desiredNumberOfWorkers > workersList.size()){
+			buildOrder.addToUnitQueue(UnitType.Terran_SCV, 0);
+			
 		}
 	}
 	
@@ -521,13 +537,13 @@ public class Site {
 					addBuilding(unitID, unitType); 				
 				}else if (unitType.isWorker()) {
 					addWorkerToSite(unitID); 	
-				}else if (unitType.isMineralField()) {
-					mineralPatches.add(unitID); 
-					mineralIDToWorkerListsMap.put(unitID, new LinkedList<Integer>()); 
-				}else if (unitType==UnitType.Resource_Vespene_Geyser ){
-					gasGeysers.add(unitID); 
-					gasIDToWorkerListsMap.put(unitID,  new LinkedList<Integer>());
-				}
+				}//else if (unitType.isMineralField()) {
+				//	mineralPatches.add(unitID); 
+				//	mineralIDToWorkerListsMap.put(unitID, new LinkedList<Integer>()); 
+				//}else if (unitType==UnitType.Resource_Vespene_Geyser ){
+				//	gasGeysers.add(unitID); 
+				//	gasIDToWorkerListsMap.put(unitID,  new LinkedList<Integer>());
+				//}
 			}else {	
 				if (unitType.isBuilding()) {
 					removeOwnBuilding(unitID, unitType); 				
@@ -545,6 +561,16 @@ public class Site {
 					addEnemyBuilding(unitID, unitType);
 				}else {
 					removeEnemyBuilding(unitID, unitType);
+				}
+			}
+		}else if (unit.getPlayer().isNeutral()) {
+			if (unitType.isMineralField()) {
+				mineralPatches.add(unitID); 
+				mineralIDToWorkerListsMap.put(unitID, new LinkedList<Integer>()); 
+			}else if (unitType==UnitType.Resource_Vespene_Geyser ){
+				gasGeysers.add(unitID);
+				if (!gasIDToWorkerListsMap.containsKey(unitID)) {
+					gasIDToWorkerListsMap.put(unitID,  new LinkedList<Integer>());
 				}
 			}
 		}else if (unit.getPlayer().isAlly(game.self())) {

@@ -22,37 +22,12 @@ public class MacroEconomyNew {
 	private HashMap<Integer,List<Integer>> siteIDToWorkerListMap = new HashMap<Integer,List<Integer>>();
 	private HashMap<Integer,Integer> workerIDToSiteIDMap = new HashMap<Integer,Integer>();
 	
-	private HashMap<Integer,Integer> unitIDToSiteMap = new HashMap<Integer,Integer>(); 
 	private HashMap<Integer,Integer> ownUnitIDToSiteMap = new HashMap<Integer,Integer>(); 
 	
 	
-	private void assignSite(Game game, GameMaps gameMaps, Unit unit) {
-		// very crude heuristic 
-		int siteID = closestSite(gameMaps, unit);
-		unitIDToSiteMap.put(unit.getID(),siteID);
-		if (unit.getPlayer()==game.self()){
-			ownUnitIDToSiteMap.put(unit.getID(),siteID); 
-		}
-	}
-	
 
 	
-	private int closestSite(GameMaps gameMaps, Unit unit) {
-		List<Base> baseList = gameMaps.getBWMap().getBases();
-		int minDistance = Integer.MAX_VALUE; 
-		int distance;
-		Base nearestBase = null; 
-		for (Base base : baseList) {
-			
-			distance = Reference.getTileDistance(base.getLocation(), unit.getTilePosition());
-			if (distance < minDistance) {
-				nearestBase = base; 
-				minDistance = distance; 
-			}
-			
-		}
-		return gameMaps.getSiteID(nearestBase.getLocation()); 		
-	}
+
 	
 	public void executeBuildOrder(Game game, GameStatus gameStatus, 
 			BuildOrder buildOrder, GameMaps gameMaps, Strategy strategy) {
@@ -110,23 +85,7 @@ public class MacroEconomyNew {
 		return numberOfMineralGatherers ;
 	}
 
-	public boolean isDistanceMiningAllowed() {
-		return allowDistanceMining;
-	}
-
-	public void maintain(Game game, GameStatus gameStatus, GameMaps gameMaps,
-			BuildOrder buildOrder, Strategy strategy) {
-		for (int i = 0; i < gameMaps.getNumberOfSites(); i++) {
-			// check own site. 
-			if (game.self().getID()==gameMaps.getSite(i).getOwner()) {
-				
-			};
-		}
-		
-		executeBuildOrder(game, gameStatus, buildOrder, gameMaps, strategy);
-	}
-	
-	private boolean meetsSiteTrackingCriteria(Unit unit) {
+	public static boolean hasMacroEconomicValue(Unit unit) {
 		UnitType unitType = unit.getType(); 
 		if (unitType.isBuilding()) {
 			return true; 
@@ -141,18 +100,77 @@ public class MacroEconomyNew {
 		}
 	}
 	
+	public boolean isDistanceMiningAllowed() {
+		return allowDistanceMining;
+	}
+
+	public void maintain(Game game, GameStatus gameStatus, GameMaps gameMaps,
+			BuildOrder buildOrder, Strategy strategy) {
+		Site site; 
+		for (int i = 0; i < gameMaps.getNumberOfSites(); i++) {
+			// check own site.
+			site = gameMaps.getSite(i);
+			if (game.self().getID()==site.getOwner()) {
+				int numOfGasWorker = 3*site.getNumberOfGasGeysers();
+				int numOfMineralWorkers = 3*site.getNumberOfMineralPatches(); 
+				site.setDesiredNumberOfGasWorkers(numOfGasWorker);
+				site.setDesiredNumberOfMineralWorkers(numOfMineralWorkers);
+				site.setDesiredNumberOfWorkers(numOfGasWorker + numOfMineralWorkers);
+				site.maintainActivity(game, buildOrder);				
+			};
+		}
+		
+		executeBuildOrder(game, gameStatus, buildOrder, gameMaps, strategy);
+		
+		maintainSupply(game,buildOrder); 
+	}
+	
+
+	private void maintainSupply(Game game, BuildOrder buildOrder) {
+		int currentSupply = Reference.checkAvailableSupply(game.self());
+		int supplyDifferential = 0; 
+		int addedSupply = 0;
+		int neededSupply = 0; 
+		UnitType unitType; 
+		for (int i = 0; i <buildOrder.getBuildingQueueLength(); i++) {
+			
+			unitType = buildOrder.getBuildingQueue(i);
+			if (unitType != null) {	
+				if (unitType.supplyProvided()>0){
+					//currentSupply = currentSupply + unitType.supplyProvided();
+					addedSupply = addedSupply + unitType.supplyProvided(); 
+				}else{
+					//currentSupply = currentSupply - unitType.supplyRequired(); 
+					neededSupply = neededSupply + 	unitType.supplyRequired();
+				}
+			}
+				
+		}
+		supplyDifferential = currentSupply + addedSupply - neededSupply; 
+		
+		if (supplyDifferential < 8 && game.self().supplyTotal() > 40) {
+			if (game.self().supplyTotal() + addedSupply <400) {
+				buildOrder.addToBuildingQueue(UnitType.Terran_Supply_Depot, 0);
+			}	
+		}
+		
+	}
+	
+	
 	public void update(Game game, GameMaps gameMaps, GameStatus gameStatus, Unit unit) {
-		if (unit.exists()) {
-			if (meetsSiteTrackingCriteria(unit)) {				
-				assignSite(game, gameMaps, unit);
-				int siteID = unitIDToSiteMap.get(unit.getID()); 
-				Site site = gameMaps.getSite(siteID);
-				site.update(game, unit);				
-			}			
-		}else {
-			int siteID = unitIDToSiteMap.get(unit.getID()); 
-			Site site = gameMaps.getSite(siteID);
-			site.update(game, unit);
+		if (hasMacroEconomicValue(unit) && unit.getPlayer()==game.self()) {
+			if (unit.exists()) {
+				
+				int siteID = gameMaps.getUnitSiteID(unit); 
+				ownUnitIDToSiteMap.put(unit.getID(),siteID);
+				//System.out.println("Site Assigned: " + siteID);
+				//System.out.println("UnitType: " + unit.getType());
+				//if (unit.getType().isWorker()) {	
+				//	gameMaps.getSite(siteID).addWorkerToSite(unit.getID());
+				//}
+			}else {
+				ownUnitIDToSiteMap.replace(unit.getID(),null);
+			}
 		}
 	}
 }

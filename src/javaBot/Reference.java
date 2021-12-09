@@ -148,16 +148,21 @@ public class Reference {
 
 	}
 	
-	public static int getDistance(int x1, int y1, int x2, int y2) {
-		int distance = (x1-x2)^2 + (y1-y2)^2;
+	public static double getDistance(int x1_int, int y1_int, int x2_int, int y2_int) {
+		double x1 = Double.valueOf(x1_int);
+		double x2 = Double.valueOf(x2_int);
+		double y1 = Double.valueOf(y1_int);
+		double y2 = Double.valueOf(y2_int);
+		
+		double distance = Math.pow(x1-x2,2) + Math.pow(y1-y2,2);
 		double distanceSqrt = distance;
 		distanceSqrt = Math.sqrt(distanceSqrt); 
-		distance = (int) distanceSqrt; 
+		distance = distanceSqrt; 
 		return distance; 
 	}
 	
-	public static int getTileDistance(TilePosition t1, TilePosition t2) {
-		int distance = getDistance(t1.getX(),t1.getY(),t2.getX(),t2.getY()); 
+	public static double getTileDistance(TilePosition t1, TilePosition t2) {
+		double distance = getDistance(t1.getX(),t1.getY(),t2.getX(),t2.getY()); 
 		return distance; 
 	}
 	

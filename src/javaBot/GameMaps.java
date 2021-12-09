@@ -1,17 +1,19 @@
 package javaBot;
 
 import bwapi.*;
+import bwem.Base;
+
 import java.util.*;
 
 public class GameMaps {
     private bwem.BWEM newBWEM; 
     private bwem.BWMap newBWMap;
     
-    private LinkedList<Integer> baseDistances = new LinkedList<Integer>();
-    private LinkedList<Integer> baseDistancesSorted = new LinkedList<Integer>();
+    private LinkedList<Double> baseDistances = new LinkedList<Double>();
+    private LinkedList<Double> baseDistancesSorted = new LinkedList<Double>();
     private List<TilePosition> baseSorted = new LinkedList<TilePosition>();
-    private LinkedList<Integer> startLocationDistances = new LinkedList<Integer>();
-    private LinkedList<Integer> startLocationDistancesSorted = new LinkedList<Integer>();
+    private LinkedList<Double> startLocationDistances = new LinkedList<Double>();
+    private LinkedList<Double> startLocationDistancesSorted = new LinkedList<Double>();
     private List<TilePosition> startLocationSorted = new LinkedList<TilePosition>();
 
     private LinkedList<Site> siteList = new LinkedList<Site>();
@@ -24,6 +26,9 @@ public class GameMaps {
 	private final Map<UnitType,boolean[][]> buildingSize = initializeBuildingSize();		
 	private final Map<UnitType,boolean[][]> cancelledBuildingSize = initializeCancelledBuildingSize();		
 	private Map<TilePosition,Integer> baseTileToSiteID = new HashMap<TilePosition,Integer>(); 
+	
+	private HashMap<Integer,Integer> unitIDToSiteMap = new HashMap<Integer,Integer>(); 
+
 	
 	private void addBuilding(Unit unit) {
 		UnitType unitType = unit.getType();
@@ -39,15 +44,22 @@ public class GameMaps {
 		
 	}	
 	
+	private void assignSite(Game game, Unit unit) {
+		// very crude heuristic 
+		int siteID = closestSite(unit);
+		unitIDToSiteMap.put(unit.getID(),siteID);
+		
+	}
+	
 	private void calculateBaseDistance(Game game) {
-		int distance = 0; 
+		double distance = 0; 
 		for(int i = 0; i<newBWMap.getBases().size();i++) {			 
 			distance = Reference.getTileDistance(newBWMap.getBases().get(i).getLocation(),game.self().getStartLocation()); 
 			baseDistances.add(distance);
 		}
 		
 		for(int i = 0; i<game.getStartLocations().size();i++) {			 
-			distance = (int) game.getStartLocations().get(i).getDistance(game.self().getStartLocation()); 
+			distance = game.getStartLocations().get(i).getDistance(game.self().getStartLocation()); 
 			startLocationDistances.add(distance);
 		}
 		 
@@ -78,7 +90,31 @@ public class GameMaps {
 		//}
 	}
 	
+	private int closestSite(Unit unit) {
+		List<Base> baseList = getBWMap().getBases();
+		double minDistance = Double.MAX_VALUE;
+		double distance;
+		Base nearestBase = null; 
+		for (Base base : baseList) {
+			distance = Reference.getTileDistance(base.getLocation(), unit.getTilePosition());
+			
+			//if (unit.getType()==UnitType.Terran_SCV || unit.getType()==UnitType.Terran_Command_Center) {
+			//	System.out.println("Distance for " + unit.getType() + ": " + distance);
+			//}
+		
+			if (distance < minDistance) {
+				nearestBase = base; 
+				minDistance = distance; 
+			}
+			
+		}
 
+		//if (unit.getType()==UnitType.Terran_SCV || unit.getType()==UnitType.Terran_Command_Center) {
+		//	System.out.println(unit.getType() + " assigned base " + getSiteID(nearestBase.getLocation()));
+		//	System.out.println(unit.getType() + " shortest distance " + minDistance);
+		//}
+		return getSiteID(nearestBase.getLocation()); 		
+	}
 	
 	private boolean[][] fillArray(boolean[][] booleanArray, boolean truefalse){
 		for (int i = 0; i < booleanArray.length; i++) {
@@ -138,12 +174,10 @@ public class GameMaps {
 		return baseSorted.size(); 
 	}
 	
-	public Site getSite(int siteNumber) {
-		return siteList.get(siteNumber);
-	}
+
 	
 	
-	public LinkedList<Integer> getListOfBaseDistances(){
+	public LinkedList<Double> getListOfBaseDistances(){
 		return baseDistances; 
 	}
 	
@@ -151,7 +185,7 @@ public class GameMaps {
 		return baseSorted; 
 	}
 	
-	public LinkedList<Integer> getListOfStartLocationDistances(){
+	public LinkedList<Double> getListOfStartLocationDistances(){
 		return startLocationDistances; 
 	}
 	
@@ -159,8 +193,16 @@ public class GameMaps {
 		return startLocationSorted; 
 	}
 	
+	public Site getSite(int siteNumber) {
+		return siteList.get(siteNumber);
+	}
+	
 	public int getSiteID(TilePosition tilePosition) {
 		return baseTileToSiteID.get(tilePosition); 
+	}
+	
+	public int getUnitSiteID(Unit unit) {
+		return unitIDToSiteMap.get(unit.getID()); 
 	}
 	
 	public void initialize(Game game) {
@@ -204,9 +246,9 @@ public class GameMaps {
 		int counter = 0;
 		for (bwem.Base base : baseList) {
 			
-			counter = counter + 1; 
+			
 			location =  base.getLocation();
-			baseTileToSiteID.put(location,counter); 
+			baseTileToSiteID.put(location,counter);
 			site = new Site();
 			site.setLocation(location);
 			site.setSiteNumber(counter);
@@ -217,7 +259,7 @@ public class GameMaps {
 			}
 			
 			siteList.add(site);
-			 
+			counter = counter + 1;  
 		}
 		
 	}
@@ -581,7 +623,7 @@ public class GameMaps {
 	
 	private void sortBaseDistance(Game game) {
 		
-		int minVal = -1;
+		double minVal = -1;
 		int minValLoc = -1; 
 		//LinkedList<Integer> sortHold = (LinkedList<Integer>) baseDistances.clone(); 
 		LinkedList<Boolean> sortStatus = new LinkedList<Boolean>();  
@@ -590,7 +632,7 @@ public class GameMaps {
 		}
 		
 		while (baseDistances.size()>baseDistancesSorted.size()) {
-			minVal = Integer.MAX_VALUE;
+			minVal = Double.MAX_VALUE;
 			for (int i = 0; i<baseDistances.size();i++) {
 				if (!sortStatus.get(i)) {
 					if (baseDistances.get(i)<minVal) {						
@@ -614,7 +656,7 @@ public class GameMaps {
 		}
 		
 		while (startLocationDistances.size()>startLocationDistancesSorted.size()) {
-			minVal = Integer.MAX_VALUE;
+			minVal = Double.MAX_VALUE;
 			for (int i = 0; i<startLocationDistances.size();i++) {
 				if(!sortStatus.get(i)) {
 					if(startLocationDistances.get(i)<minVal) {
@@ -663,8 +705,24 @@ public class GameMaps {
 			}
 		}else {			
 			removeBuilding(unit);
-		}		
+		}
+		
+		
+		if (unit.exists()) {
+			if (MacroEconomyNew.hasMacroEconomicValue(unit)) {				
+				assignSite(game, unit);
+				int siteID = unitIDToSiteMap.get(unit.getID()); 
+				Site site = getSite(siteID);
+				site.update(game, unit);
+				
+			}			
+		}else {
+			int siteID = unitIDToSiteMap.get(unit.getID()); 
+			Site site = getSite(siteID);
+			site.update(game, unit);
+		}
 	}
+	
 	
 	public void visualize(Game game, GameStatus gameStatus) {
 		List<Integer> buildingList = gameStatus.getListOfBuildings();
