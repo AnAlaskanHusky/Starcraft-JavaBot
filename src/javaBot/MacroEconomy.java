@@ -199,28 +199,7 @@ public class MacroEconomy {
 		
 		minerals.initializeOld(game);
 		minerals.initialize(game);
-		/*
-		List<bwem.Base> baseList = gameMaps.getBWMap().getBases();
-		TilePosition location;
-		Site site;
-		int counter = 0;
-		for (bwem.Base base : baseList) {
-			counter = counter + 1; 
-			location =  base.getLocation();
-			site = new Site();
-			site.setLocation(location);
-			site.setSiteNumber(counter);
-			if (location.getX()==game.self().getStartLocation().getX()) {
-				if (location.getY()==game.self().getStartLocation().getY()) {
-					site.setOwner(game.self().getID());
-				}
-			}
-			
-			
-			siteIDToSiteMap.put(counter, site);
-			 
-		}
-		*/
+
 	}
 	
 	public boolean isDistanceMiningAllowed() {

@@ -17,7 +17,8 @@ public class JavaBot1 extends DefaultBWListener {
     private BuildOrder buildOrder = new BuildOrder(); 
     private GameStatus gameStatus = new GameStatus(); 
     private GameMaps gameMaps = new GameMaps(); 
-    private MacroEconomy macroEconomy = new MacroEconomy(); 
+//s    private MacroEconomy macroEconomy = new MacroEconomy(); 
+    private MacroEconomyNew macroEconomyNew = new MacroEconomyNew(); 
     
     //private Reconnaissance reconnaissance  = new Reconnaissance (); 
     private Strategy strategy = new Strategy(); 
@@ -46,7 +47,7 @@ public class JavaBot1 extends DefaultBWListener {
     	gameMaps.initialize(game);
     	
     	//minerals.initializePatches(game);
-    	macroEconomy.initialize(game, gameMaps, gameStatus); 
+//s    	macroEconomy.initialize(game, gameMaps, gameStatus); 
     	//gameStatus.initializeHashMap();
     	
     	// reserve first Command Center Space
@@ -67,9 +68,8 @@ public class JavaBot1 extends DefaultBWListener {
         game.drawTextScreen(20,10, "Clock: " + game.elapsedTime());
     	game.drawTextScreen(20, 20, self.getName() + " has " + self.minerals() + " minerals");
         game.drawTextScreen(20, 30, "APM: " + game.getAPM());
-        macroEconomy.maintainEconomy(game, self, gameStatus, buildOrder, 
-        		strategy);
-        macroEconomy.executeBuildOrder(game, self, gameStatus, buildOrder, gameMaps, strategy);
+//s        macroEconomy.maintainEconomy(game, self, gameStatus, buildOrder, strategy);
+//s        macroEconomy.executeBuildOrder(game, self, gameStatus, buildOrder, gameMaps, strategy);
         gameMaps.visualize(game, gameStatus);
         
         if (strategy.getScoutStatus() && 
@@ -120,7 +120,7 @@ public class JavaBot1 extends DefaultBWListener {
     	}
     	
     	if (cycledFirstCommandCenter) {
-    		macroEconomy.update(game, gameStatus, unit);
+//    		macroEconomy.update(game, gameStatus, unit);
     	}
 
     }
@@ -139,7 +139,7 @@ public class JavaBot1 extends DefaultBWListener {
     	}else {
     		strategy.getReconnaissance().updateEnemyUnits(self, unit);
     	}
-    	macroEconomy.update(game, gameStatus, unit);
+//    	macroEconomy.update(game, gameStatus, unit);
     }
     
     @Override

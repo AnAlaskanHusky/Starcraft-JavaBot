@@ -23,7 +23,7 @@ public class GameMaps {
 	
 	private final Map<UnitType,boolean[][]> buildingSize = initializeBuildingSize();		
 	private final Map<UnitType,boolean[][]> cancelledBuildingSize = initializeCancelledBuildingSize();		
-
+	private Map<TilePosition,Integer> baseTileToSiteID = new HashMap<TilePosition,Integer>(); 
 	
 	private void addBuilding(Unit unit) {
 		UnitType unitType = unit.getType();
@@ -159,6 +159,10 @@ public class GameMaps {
 		return startLocationSorted; 
 	}
 	
+	public int getSiteID(TilePosition tilePosition) {
+		return baseTileToSiteID.get(tilePosition); 
+	}
+	
 	public void initialize(Game game) {
 		buildableLocations = new boolean[game.mapHeight()][game.mapWidth()];
 		groundInfluence = new int[game.mapHeight()][game.mapWidth()];
@@ -194,12 +198,15 @@ public class GameMaps {
 		
 		
 		List<bwem.Base> baseList = newBWMap.getBases();
+		
 		TilePosition location;
 		Site site;
 		int counter = 0;
 		for (bwem.Base base : baseList) {
+			
 			counter = counter + 1; 
 			location =  base.getLocation();
+			baseTileToSiteID.put(location,counter); 
 			site = new Site();
 			site.setLocation(location);
 			site.setSiteNumber(counter);
