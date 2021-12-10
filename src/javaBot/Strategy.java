@@ -12,7 +12,9 @@ public class Strategy {
 	private List<TilePosition> listOfBases = new LinkedList<>(); 
 	private List<TilePosition> listOfEnemyBases = new LinkedList<>();
 	
+	private int playerID = -1; 
 	private int numOfEnemies = 0; 
+	//private MacroEconomyNew macroEconomyNew
 	
 	private boolean buildWorkers = true; 
 	private boolean scout = false;
@@ -121,6 +123,7 @@ public class Strategy {
 	
 	public void initialize(Game game) {
 		List<Player> playerList = game.getPlayers();
+		playerID = game.self().getID(); 
 		int numPlayers = playerList.size();
 		enemyList = game.enemies();
 		List<TilePosition> startLocations = game.getStartLocations();
@@ -132,7 +135,18 @@ public class Strategy {
 		
 	}
 	
-
+	public void monitor(Game game, GameMaps gameMaps, GameStatus gameStatus) {
+		
+		Site site; 
+		for (int i = 0; i < gameMaps.getNumberOfSites(); i++) {
+			site = gameMaps.getSite(i);
+			if (site.getOwner()==playerID) {
+				
+			}
+		}
+		
+	}
+	
 	public void removeBases(TilePosition tilePosition) {
 		listOfBases.remove(tilePosition);
 	}
@@ -172,6 +186,33 @@ public class Strategy {
 	
 	public void setScoutStatus(boolean newStatus) {		
 		scout = newStatus; 
+	}
+	
+	public void update(Game game, GameStatus gameStatus, GameMaps gameMaps, Unit unit) {
+		
+		//updateSiteOwners(gameMaps, unit); 
+		Site site; 
+		for (int i = 0; i < gameMaps.getNumberOfSites(); i++) {
+			site = gameMaps.getSite(i);
+			if (site.getOwner()==playerID) {
+				
+			}
+		}
+	}
+	
+	private void updateSiteOwners(GameMaps gameMaps, Unit unit) {
+		// defunct
+		// 
+		if (Reference.isCommandBuilding(unit.getType())){
+			int siteID = gameMaps.getUnitSiteID(unit);
+			if (unit.exists()){			
+				int ownerID = unit.getPlayer().getID();
+				gameMaps.setSiteOwner(siteID, ownerID);
+			}else {			
+				//int ownerID = unit.getPlayer().getID();
+				//gameMaps.setSiteOwner(siteID, ownerID);
+			}
+		}
 	}
 	
 }

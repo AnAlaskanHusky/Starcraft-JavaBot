@@ -57,6 +57,7 @@ public class Site {
 	private HashMap<Integer,List<Integer>> gasIDToWorkerListsMap = new HashMap<Integer,List<Integer>>();	
 	private HashMap<Integer,Integer> workerIDToGasIDMap = new HashMap<Integer,Integer>();
 	
+	private HashMap<Integer,List<Integer>> playerBuildingMap = new HashMap<Integer,List<Integer>>();
 	
 	private void addAllyBuilding(int buildingID, UnitType buildingType) {
 		listOfAllyBuildings.add(buildingID);
@@ -581,6 +582,9 @@ public class Site {
 			}
 		}
 		
+		if (unit.getType().isBuilding()) {
+			updateSiteOwner(game);
+		}
 	}
 	
 	public void updateResourceCount(Game game) {
@@ -601,6 +605,51 @@ public class Site {
 		}
 		mineralReserves = mineralCount; 
 		
+	}
+	
+	private void updateSiteOwner(Game game) {
+		int mostBuildings = 0;
+		int numOfPlayers = game.getPlayers().size(); 
+		int playerID = -1; 
+		
+		int numOfBuildings; 
+		int siteOwner = -1; 
+		for (int i = 0; i < numOfPlayers; i++) {
+			playerID = game.getPlayers().get(i).getID(); 
+			if (playerID == game.self().getID()) {
+				numOfBuildings = listOfOwnBuildings.size();
+			}else if(game.getPlayer(playerID).isEnemy(game.self())){
+				int counter = 0;
+				int buildingID = -1; 
+				for (int j = 0; j < listOfEnemyBuildings.size(); j++){
+					buildingID = listOfEnemyBuildings.get(j); 					
+					if (game.getUnit(buildingID).getPlayer().getID()==playerID) {
+						counter = counter + 1; 
+					}
+				}
+				numOfBuildings = counter; 
+			}else if(game.getPlayer(playerID).isAlly(game.self())) {
+				int counter = 0; 
+				int buildingID = -1; 
+				for (int j = 0; j < listOfAllyBuildings.size(); j++){
+					buildingID = listOfAllyBuildings.get(j);
+					if (game.getUnit(buildingID).getPlayer().getID()==playerID) {
+						counter = counter + 1; 
+					}
+				}
+				numOfBuildings = counter; 
+			}else {
+				numOfBuildings = 0; 
+			}
+			
+			if (numOfBuildings>mostBuildings) {
+				mostBuildings = numOfBuildings;
+				siteOwner = playerID; 
+			}
+		}
+		
+		 
+		ownerPlayerID = siteOwner;
 	}
 	
 }

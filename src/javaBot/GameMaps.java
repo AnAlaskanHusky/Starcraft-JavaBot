@@ -606,6 +606,11 @@ public class GameMaps {
 		}
 	}
 
+	public void setSiteOwner(int siteID, int ownerID) {
+		Site site = siteList.get(siteID);
+		site.setOwner(ownerID);
+	}
+	
 	private boolean[][] setTrueFalseArray(boolean[][] trueFalseArray, boolean truefalse ) {
 		int height = trueFalseArray.length;
 		int width = trueFalseArray[0].length;
@@ -697,11 +702,14 @@ public class GameMaps {
 	
 	public void update(Game game, Unit unit) {
 		//Unit unit = game.getUnit(unitID);
+		 
 		if (unit.exists() && unit.getType().isBuilding()) {			
-			if (!unit.isLifted()) {
-				addBuilding(unit);
-			}else {
-				removeBuilding(unit);
+			if (unit.getType()!=UnitType.Resource_Vespene_Geyser) {
+				if (!unit.isLifted()) {
+					addBuilding(unit);
+				}else {
+					removeBuilding(unit);
+				}
 			}
 		}else {			
 			removeBuilding(unit);

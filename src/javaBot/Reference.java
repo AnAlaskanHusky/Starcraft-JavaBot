@@ -175,6 +175,22 @@ public class Reference {
 		
 	}
 	
+	public static boolean isCommandBuilding(UnitType unitType) {
+		if (unitType==UnitType.Terran_Command_Center) {
+			return true; 
+		}else if(unitType==UnitType.Protoss_Nexus){
+			return true; 
+		}else if(unitType==UnitType.Zerg_Hatchery){
+			return true; 
+		}else if(unitType==UnitType.Zerg_Lair) {
+			return true;
+		}else if(unitType==UnitType.Zerg_Hive){
+			return true;
+		}else {
+			return false; 
+		}		
+	}
+	
 	public static int radius() {
 		// radius in pixels 
 		return 320; 
