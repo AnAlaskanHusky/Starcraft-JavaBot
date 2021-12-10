@@ -57,7 +57,7 @@ public class Site {
 	private HashMap<Integer,List<Integer>> gasIDToWorkerListsMap = new HashMap<Integer,List<Integer>>();	
 	private HashMap<Integer,Integer> workerIDToGasIDMap = new HashMap<Integer,Integer>();
 	
-	private HashMap<Integer,List<Integer>> playerBuildingMap = new HashMap<Integer,List<Integer>>();
+	private Map<Integer,List<Integer>> playerBuildingMap = new HashMap<Integer,List<Integer>>();
 	
 	private void addAllyBuilding(int buildingID, UnitType buildingType) {
 		listOfAllyBuildings.add(buildingID);
@@ -170,6 +170,19 @@ public class Site {
 	public int getSiteNumber() {
 		return siteNumber; 
 	}
+	
+	public void initialize(Game game) {
+		List<Player> playerList = game.getPlayers();
+		
+		int playerID = -1; 
+		for (int i = 0; i < playerList.size(); i++) {
+			List<Integer> list = new LinkedList<Integer>();
+			playerID = playerList.get(i).getID(); 
+			playerBuildingMap.put(playerID,list); 
+		}
+		
+	}
+	
 	
 	private HashMap<UnitType,List<Integer>> initializeDefenseStructureMap(){
 		HashMap<UnitType,List<Integer>> hashMap = new HashMap<UnitType,List<Integer>>();
@@ -583,8 +596,28 @@ public class Site {
 		}
 		
 		if (unit.getType().isBuilding()) {
+			updatePlayerBuildingMap(game, unit);
 			updateSiteOwner(game);
 		}
+	}
+	
+	private void updatePlayerBuildingMap(Game game, Unit unit) {
+		List<Integer> list; 
+		int playerID = unit.getPlayer().getID(); 
+		list = playerBuildingMap.get(playerID);
+		
+		if (unit.exists()) {
+			list.add(unit.getID()); 
+		}else {
+			for (int i = 0; i < list.size(); i++) {
+				if (list.get(i)==unit.getID()) {
+					list.remove(i); 
+					break; 
+				}
+			}
+			
+		}
+		playerBuildingMap.replace(playerID, list);
 	}
 	
 	public void updateResourceCount(Game game) {
@@ -613,7 +646,8 @@ public class Site {
 		int playerID = -1; 
 		
 		int numOfBuildings; 
-		int siteOwner = -1; 
+		int siteOwner = game.neutral().getID(); 
+		/*
 		for (int i = 0; i < numOfPlayers; i++) {
 			playerID = game.getPlayers().get(i).getID(); 
 			if (playerID == game.self().getID()) {
@@ -647,8 +681,18 @@ public class Site {
 				siteOwner = playerID; 
 			}
 		}
+		*/
+ 
+		for (int i : playerBuildingMap.keySet()) {
+			numOfBuildings = playerBuildingMap.get(i).size();
+			if (i!=game.neutral().getID()) {
+				if (numOfBuildings > mostBuildings) {
+					mostBuildings = numOfBuildings; 
+					siteOwner = i; 
+				}
+			}			
+		}
 		
-		 
 		ownerPlayerID = siteOwner;
 	}
 	

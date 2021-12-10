@@ -250,6 +250,7 @@ public class GameMaps {
 			location =  base.getLocation();
 			baseTileToSiteID.put(location,counter);
 			site = new Site();
+			site.initialize(game);
 			site.setLocation(location);
 			site.setSiteNumber(counter);
 			if (location.getX()==game.self().getStartLocation().getX()) {
