@@ -28,12 +28,13 @@ public class FindBuildingTile {
 	   TilePosition ret = null;
 	   int maxDist = 3;
 	   int stopDist = 40;
-	  
+	   
+	   
 	   // Refinery, Assimilator, Extractor
 	   if (buildingType.isRefinery()) {
 		 return getRefineryTile(game,gameMaps,buildOrder);  
 		 
-	 }
+	   }
 	   
 	   // Command Center
 	   if (buildingType == UnitType.Terran_Command_Center) {
@@ -46,9 +47,9 @@ public class FindBuildingTile {
 			      return expansionLocation;  
 			   }
 		   }	   
-	   }
+	   	}
 	   
-	   
+	    
 	   while ((maxDist < stopDist) && (ret == null)) {
 	     for (int i=aroundTile.getX()-maxDist; i<=aroundTile.getX()+maxDist; i++) {
 	       

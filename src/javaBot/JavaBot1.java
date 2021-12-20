@@ -41,9 +41,9 @@ public class JavaBot1 extends DefaultBWListener {
     	strategy.initialize(game);
     	strategy.addBases(self.getStartLocation());
 
-    	
-    	buildOrder.initializeBuildOrder(strategy.getInitialBuildOrder());
     	gameMaps.initialize(game);
+    	buildOrder.initializeBuildOrder(strategy.getInitialBuildOrder(),gameMaps.getStartingSite());
+    	
     	
     	//minerals.initializePatches(game);
 //s    	macroEconomy.initialize(game, gameMaps, gameStatus); 

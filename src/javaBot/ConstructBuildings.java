@@ -74,7 +74,9 @@ public class ConstructBuildings {
 		Unit worker = game.getUnit(workerID);
 		
 		// find build Tile
-		TilePosition buildTile = FindBuildingTile.getBuildTile(game, worker, unitType, self.getStartLocation(), gameMaps,
+		TilePosition aroundPosition = 
+				gameMaps.getSite(buildOrder.getBuildingSiteNumber(orderPosition)).getLocation(); 
+		TilePosition buildTile = FindBuildingTile.getBuildTile(game, worker, unitType, aroundPosition, gameMaps,
 				strategy, buildOrder);
 		
 		// save build Tile and Worker ID
@@ -132,8 +134,10 @@ public class ConstructBuildings {
 				TilePosition oldTile = buildOrder.getAssignedTile(orderPosition);
 				gameMaps.cancelReservation(unitType,oldTile);
 				TilePosition newTile = null; 
-				if (!worker.getType().isBuilding()) {				
-					newTile = FindBuildingTile.getBuildTile(game, worker, unitType, self.getStartLocation(), 
+				if (!worker.getType().isBuilding()) {
+					TilePosition aroundPosition = 
+							gameMaps.getSite(buildOrder.getBuildingSiteNumber(orderPosition)).getLocation(); 
+					newTile = FindBuildingTile.getBuildTile(game, worker, unitType, aroundPosition, 
 							gameMaps, strategy, buildOrder);
 					//buildOrder.assignTile(orderPosition, newTile);
 					//worker.build(unitType,newTile);
