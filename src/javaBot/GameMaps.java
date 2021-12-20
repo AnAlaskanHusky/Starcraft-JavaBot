@@ -9,9 +9,10 @@ public class GameMaps {
     private bwem.BWEM newBWEM; 
     private bwem.BWMap newBWMap;
     
-    private LinkedList<Double> baseDistances = new LinkedList<Double>();
-    private LinkedList<Double> baseDistancesSorted = new LinkedList<Double>();
-    private List<TilePosition> baseSorted = new LinkedList<TilePosition>();
+    private LinkedList<Double> siteDistances = new LinkedList<Double>();
+    private LinkedList<Double> siteDistancesSorted = new LinkedList<Double>();
+    private List<Integer> siteSorted = new LinkedList<Integer>();
+    private List<TilePosition> siteSortedLocation = new LinkedList<TilePosition>();
     private LinkedList<Double> startLocationDistances = new LinkedList<Double>();
     private LinkedList<Double> startLocationDistancesSorted = new LinkedList<Double>();
     private List<TilePosition> startLocationSorted = new LinkedList<TilePosition>();
@@ -51,11 +52,13 @@ public class GameMaps {
 		
 	}
 	
-	private void calculateBaseDistance(Game game) {
+	private void calculateSiteDistance(Game game) {
 		double distance = 0; 
-		for(int i = 0; i<newBWMap.getBases().size();i++) {			 
-			distance = Reference.getTileDistance(newBWMap.getBases().get(i).getLocation(),game.self().getStartLocation()); 
-			baseDistances.add(distance);
+		for(int i = 0; i< siteList.size();i++) {
+			Site ownStartingSite = siteList.get(startingSite);
+			
+			distance = Reference.getTileDistance(siteList.get(i).getLocation(),ownStartingSite.getLocation()); 
+			siteDistances.add(distance);
 		}
 		
 		for(int i = 0; i<game.getStartLocations().size();i++) {			 
@@ -170,19 +173,21 @@ public class GameMaps {
 		}				
 	}
 	
-	public int getNumberOfSites() {
-		return baseSorted.size(); 
-	}
+	
 	
 
 	
 	
 	public LinkedList<Double> getListOfBaseDistances(){
-		return baseDistances; 
+		return siteDistances; 
+	}
+
+	public int getSortedSite(int indexLocation){
+		return siteSorted.get(indexLocation); 
 	}
 	
-	public List<TilePosition> getListOfBaseSorted(){
-		return baseSorted; 
+	public List<Integer> getSortedSites(){
+		return siteSorted; 
 	}
 	
 	public LinkedList<Double> getListOfStartLocationDistances(){
@@ -191,6 +196,10 @@ public class GameMaps {
 	
 	public List<TilePosition> getListOfStartLocationSorted(){
 		return startLocationSorted; 
+	}
+	
+	public int getNumberOfSites() {
+		return siteList.size(); 
 	}
 	
 	public Site getSite(int siteNumber) {
@@ -222,25 +231,18 @@ public class GameMaps {
 			for (int j = 0; j < game.mapWidth(); j++ ) {
 				x = j;
 				groundInfluence[i][j] = 0;
-				airInfluence[i][j] = 0; 
-				
+				airInfluence[i][j] = 0; 				
 				// assume all areas are buildable. 
 				// if they aren't, then other build checks will lock it out.
 				buildableLocations[i][j] = true;
-				//if (!game.isExplored(x,y)) {	
-				//	buildableLocations[i][j] = true;
-				//	
-				//}else {
-				//	buildableLocations[i][j] = game.isBuildable(x, y); 
-				//}
+
 				 
 			}
 		}
 		newBWEM = new bwem.BWEM(game);
 		newBWEM.initialize(); 
 		newBWMap = newBWEM.getMap();
-		calculateBaseDistance(game);
-		sortBaseDistance(game); 
+
 		
 		
 		List<bwem.Base> baseList = newBWMap.getBases();
@@ -268,6 +270,8 @@ public class GameMaps {
 			counter = counter + 1;  
 		}
 		
+		calculateSiteDistance(game);
+		sortSiteDistance(game); 
 	}
 	
 	
@@ -324,7 +328,10 @@ public class GameMaps {
 	
 	
 	public boolean isClear(TilePosition tilePosition, UnitType buildingType) {		
-		return isClear(tilePosition.getX(),tilePosition.getY(),buildingType);
+		if (tilePosition !=null) {
+			return isClear(tilePosition.getX(),tilePosition.getY(),buildingType);
+		}
+		return false; 
 	}
 	
 	public boolean isClear(int xTilePosition, int yTilePosition, UnitType buildingType) {
@@ -632,33 +639,32 @@ public class GameMaps {
 	}
 
 	
-	private void sortBaseDistance(Game game) {
+	private void sortSiteDistance(Game game) {
 		
 		double minVal = -1;
 		int minValLoc = -1; 
 		//LinkedList<Integer> sortHold = (LinkedList<Integer>) baseDistances.clone(); 
 		LinkedList<Boolean> sortStatus = new LinkedList<Boolean>();  
-		for (int i = 0; i<baseDistances.size();i++) {
+		for (int i = 0; i  < siteDistances.size();i++) {
 			sortStatus.add(false); 
 		}
 		
-		while (baseDistances.size()>baseDistancesSorted.size()) {
+		while (siteDistances.size()>siteDistancesSorted.size()) {
 			minVal = Double.MAX_VALUE;
-			for (int i = 0; i<baseDistances.size();i++) {
+			for (int i = 0; i<siteDistances.size();i++) {
 				if (!sortStatus.get(i)) {
-					if (baseDistances.get(i)<minVal) {						
-						minVal = baseDistances.get(i); 
+					if (siteDistances.get(i)<minVal) {						
+						minVal = siteDistances.get(i); 
 						minValLoc = i; 							 
 					}
 				}
 			}
-			baseDistancesSorted.add(minVal);
-			baseSorted.add(newBWMap.getBases().get(minValLoc).getLocation());
+			siteDistancesSorted.add(minVal);
+			siteSorted.add(minValLoc);
+			
 			sortStatus.set(minValLoc, true);
 		}
 		
-		
-		//List<Boolean> sortHold = LinkedList<Boolean>(); 
 		minVal = -1;
 		minValLoc = -1;
 		sortStatus.clear();   

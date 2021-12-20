@@ -172,7 +172,7 @@ public class MacroEconomy {
 			unitInQueue = buildOrder.getUnitQueue(i);
 			if (unitInQueue != null) {
 				if (2*buildOrder.getUnitSupply(i) <= self.supplyUsed()) {
-					ConstructUnits.constructUnit(game, self, gameStatus, buildOrder, unitInQueue, orderPosition, gameMaps, strategy);
+					ConstructUnits.constructUnit(game, gameStatus, buildOrder, unitInQueue, orderPosition, gameMaps, strategy);
 				}
 			}
 		}

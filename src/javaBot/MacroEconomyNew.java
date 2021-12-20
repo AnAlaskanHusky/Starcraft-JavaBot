@@ -29,7 +29,7 @@ public class MacroEconomyNew {
 	
 
 	
-	public void executeBuildOrder(Game game, GameStatus gameStatus, 
+	public void executeBuildingOrder(Game game, GameStatus gameStatus, 
 			BuildOrder buildOrder, GameMaps gameMaps, Strategy strategy) {
 		Player self = game.self(); 
 		
@@ -61,7 +61,7 @@ public class MacroEconomyNew {
 			unitInQueue = buildOrder.getUnitQueue(i);
 			if (unitInQueue != null) {
 				if (2*buildOrder.getUnitSupply(i) <= self.supplyUsed()) {
-					ConstructUnits.constructUnit(game, self, gameStatus, buildOrder, unitInQueue, orderPosition, gameMaps, strategy);
+					ConstructUnits.constructUnit(game, gameStatus, buildOrder, unitInQueue, orderPosition, gameMaps, strategy);
 				}
 			}
 		}
@@ -120,13 +120,13 @@ public class MacroEconomyNew {
 			};
 		}
 		
-		executeBuildOrder(game, gameStatus, buildOrder, gameMaps, strategy);
+		executeBuildingOrder(game, gameStatus, buildOrder, gameMaps, strategy);
 		
-		maintainSupply(game,buildOrder); 
+		maintainSupply(game,buildOrder,gameMaps); 
 	}
 	
 
-	private void maintainSupply(Game game, BuildOrder buildOrder) {
+	private void maintainSupply(Game game, BuildOrder buildOrder, GameMaps gameMaps) {
 		int currentSupply = Reference.checkAvailableSupply(game.self());
 		int supplyDifferential = 0; 
 		int addedSupply = 0;
@@ -150,7 +150,7 @@ public class MacroEconomyNew {
 		
 		if (supplyDifferential < 8 && game.self().supplyTotal() > 40) {
 			if (game.self().supplyTotal() + addedSupply <400) {
-				buildOrder.addToBuildingQueue(UnitType.Terran_Supply_Depot, 0);
+				buildOrder.addToQueue(UnitType.Terran_Supply_Depot, 0, gameMaps.getStartingSite());
 			}	
 		}
 		

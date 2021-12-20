@@ -284,11 +284,7 @@ public class Site {
 			workerID = workersList.get(i); 
 			if (game.getUnit(workerID).isIdle()) {
 				if (refineries>0) {
-					System.out.println("Have refineries");
-					System.out.println("Desired Gas Workers: " + desiredNumberOfGasWorkers); 
-					System.out.println("Number of Gas Workers: " + numberOfGasWorkers); 
 					if (desiredNumberOfGasWorkers > numberOfGasWorkers) {
-						System.out.println("Need Gas Workers");
 						//gasIDToWorkerListsMap
 						int assignedWorkers = Integer.MAX_VALUE;
 						int resourceID = -1; 
@@ -347,7 +343,7 @@ public class Site {
 	
 	private void maintainWorkerCount(BuildOrder buildOrder) {
 		if (desiredNumberOfWorkers > workersList.size()){
-			buildOrder.addToUnitQueue(UnitType.Terran_SCV, 0);
+			buildOrder.addToQueue(UnitType.Terran_SCV, 0, siteNumber);
 			
 		}
 	}

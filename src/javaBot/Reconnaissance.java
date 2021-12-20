@@ -59,6 +59,7 @@ public class Reconnaissance {
 				
 		Position scoutPosition; 
 		List<TilePosition> sortedStart = gameMaps.getListOfStartLocationSorted(); 
+		
 		int startingPosition = 0; 
 		for (int i = 0; i<game.getStartLocations().size(); i++) {
 			if (game.getStartLocations().get(i).getX() == game.self().getStartLocation().getX()) {
@@ -69,20 +70,26 @@ public class Reconnaissance {
 			}
 		}
 		
-		int counter = 0; 
+		// check Natural Expansion First
+		
+		Position naturalPosition = 
+				new Position(gameMaps.getSite(gameMaps.getSortedSite(1)).getLocation()); 
+		scout.move(naturalPosition);
+		
+		//int counter = 0; 
 		for (int i = startingPosition; i<game.getStartLocations().size(); i++) {
 			scoutPosition = new Position(game.getStartLocations().get(i));
 			if (i!=startingPosition) {
-				if (counter==0) {
+				//if (counter==0) {
 					//if (!scout.isConstructing()) {
-						scout.move(scoutPosition);
+					//	scout.move(scoutPosition);
 					//}else {
 					//	scout.move(scoutPosition, true);
 					//}
 						
-				}
+				//}
 				scout.move(scoutPosition , true);
-				counter = counter + 1;
+				//counter = counter + 1;
 			}
 		}
 		

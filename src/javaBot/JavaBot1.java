@@ -56,6 +56,8 @@ public class JavaBot1 extends DefaultBWListener {
     	//	gameMaps.update(game, self.getUnits().get(i));    		
     	//}
     	
+    	System.out.println("Self ID: " + game.self().getID()); 
+    	System.out.println("Neutral ID: " + game.neutral().getID()); 
     	
     		
     	

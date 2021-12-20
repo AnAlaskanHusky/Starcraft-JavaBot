@@ -23,7 +23,15 @@ public class BuildOrder {
 	
 	private UpgradeType[] upgradeQueue = new UpgradeType[researchSize];
 	private int[] upgradeSupply = new int[researchSize];
-
+	
+	
+	public void addToQueue(UnitType unitType, int supplyCount, int siteNumber) {
+		if (unitType.isBuilding()){
+			addToBuildingQueue(unitType,supplyCount,siteNumber); 
+		}else{
+			addToUnitQueue(unitType,supplyCount,siteNumber); 
+		}
+	}
 	
 	public void addToBuildingQueue(UnitType unitType, int supplyCount) {
 		for (int i = 0; i < buildingQueue.length; i++) {
@@ -35,11 +43,30 @@ public class BuildOrder {
 		}
 	}
 	
-	public void addToSiteQueue(int indexLocation, int siteNumber) {
-		siteLocation[indexLocation] = siteNumber; 
+	private void addToBuildingQueue(UnitType unitType, int supplyCount, int siteNumber) {
+		for (int i = 0; i < buildingQueue.length; i++) {
+			if (buildingQueue[i]==null) {
+				buildingQueue[i] = unitType; 
+				buildingSupply[i] = supplyCount; 
+				siteLocation[i] = siteNumber; 
+				break;
+			}
+		}
 	}
 	
 	public void addToUnitQueue(UnitType unitType, int supplyCount) {
+		for (int i = 0; i < unitQueue.length; i++) {
+			
+			if (unitQueue[i] == null ) {
+				
+				unitQueue[i] = unitType; 
+				unitSupply[i] = supplyCount; 
+				break;
+			}
+		}
+	}
+	
+	private void addToUnitQueue(UnitType unitType, int supplyCount, int siteNumber) {
 		for (int i = 0; i < unitQueue.length; i++) {
 			
 			if (unitQueue[i] == null ) {
@@ -64,7 +91,9 @@ public class BuildOrder {
 		}
 	}
 
-	
+	public void assignSite(int indexLocation, int siteNumber) {
+		siteLocation[indexLocation] = siteNumber; 
+	}
 	
 	public void assignTile(int indexLocation, TilePosition tilePosition) {
 		assignedTile[indexLocation] = tilePosition; 
