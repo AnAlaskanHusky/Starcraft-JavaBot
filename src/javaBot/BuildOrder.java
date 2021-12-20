@@ -16,6 +16,7 @@ public class BuildOrder {
 	private int[] buildingSupply = new int[arraySize];
 	private int[] workerAssigned = new int[arraySize];
 	private TilePosition[] assignedTile = new TilePosition[arraySize];
+	private int[] siteLocation = new int[arraySize];
 	
 	private UnitType[] unitQueue = new UnitType[arraySize];
 	private int[] unitSupply = new int[arraySize];
@@ -32,6 +33,10 @@ public class BuildOrder {
 				break;
 			}
 		}
+	}
+	
+	public void addToSiteQueue(int indexLocation, int siteNumber) {
+		siteLocation[indexLocation] = siteNumber; 
 	}
 	
 	public void addToUnitQueue(UnitType unitType, int supplyCount) {
@@ -87,6 +92,10 @@ public class BuildOrder {
 	
 	public TilePosition getAssignedTile(int indexLocation) {
 		return assignedTile[indexLocation];
+	}
+	
+	public int getSiteQueue(int indexLocation) {
+		return siteLocation[indexLocation];
 	}
 	
 	public UnitType getUnitQueue(int indexLocation) {
@@ -157,7 +166,8 @@ public class BuildOrder {
 				buildingQueue[i] = null;
 				buildingSupply[i] = 0;
 				workerAssigned[i] = -1;
-				assignedTile[i] = null; 
+				assignedTile[i] = null;
+				siteLocation[i] = -1; 
 				break;
 			}
 		}
@@ -180,7 +190,8 @@ public class BuildOrder {
 						buildingQueue[i] = null;
 						buildingSupply[i] = 0;
 						workerAssigned[i] = -1;
-						assignedTile[i] = null; 
+						assignedTile[i] = null;
+						siteLocation[i] = -1; 
 						break;
 					}
 				}
@@ -190,7 +201,8 @@ public class BuildOrder {
 				if (unitQueue[i]==unitType) {
 					if (self.supplyUsed()>=unitSupply[i]) {
 						unitQueue[i] = null;
-						unitSupply[i] = 0; 
+						unitSupply[i] = 0;
+						siteLocation[i] = -1; 
 						break;
 					}
 				}

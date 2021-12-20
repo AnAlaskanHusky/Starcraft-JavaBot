@@ -115,16 +115,6 @@ public class ConstructBuildings {
 	   if (buildingType.isRefinery()) {
 		 return getRefineryTile(game,gameMaps,buildOrder);  
 		 
-		 
-		 /*  
-	     for (Unit n : game.neutral().getUnits()) {
-	       if ((n.getType() == UnitType.Resource_Vespene_Geyser) && 
-	           ( Math.abs(n.getTilePosition().getX() - aroundTile.getX()) < stopDist ) &&
-	           ( Math.abs(n.getTilePosition().getY() - aroundTile.getY()) < stopDist ) ) {
-	               return n.getTilePosition();
-	       }
-	     }
-	     */
 	 }
 	   
 	   // Command Center
@@ -295,6 +285,37 @@ public class ConstructBuildings {
 	 
 	 
 	 private static TilePosition getRefineryTile(Game game, GameMaps gameMaps, BuildOrder buildOrder) {
+		 int startingSiteID  = gameMaps.getStartingSite();
+		 Site site = gameMaps.getSite(startingSiteID);
+		  
+		  
+		 if (site.getNumberOfGasGeysers() - site.getNumberOfRefineries()> 0){
+			 if(site.getOwner()==game.self().getID()) {
+				 if (site.getNumberOfGasGeysers() - site.getNumberOfRefineries()> 0){
+					 TilePosition tilePosition = site.getFreeGeyserPosition(game); 
+					 if (gameMaps.isClear(tilePosition, UnitType.Terran_Refinery)) {
+			    	   		return tilePosition;
+			    	   }
+				 }
+			 }
+		 }else {
+			 for (int i = 0; i < gameMaps.getNumberOfSites(); i++) {
+				  
+				 if (i !=startingSiteID) {
+					 site = gameMaps.getSite(i);
+					 if(site.getOwner()==game.self().getID()) {
+						 if (site.getNumberOfGasGeysers() - site.getNumberOfRefineries()> 0){
+							 TilePosition tilePosition = site.getFreeGeyserPosition(game); 
+							 if (gameMaps.isClear(tilePosition, UnitType.Terran_Refinery)) {
+					    	   		return tilePosition;
+					    	   }
+						 }
+					 }
+				 }
+				 
+			 }
+		 }
+		 /*
 		 for (Unit selfUnits : game.self().getUnits()) {
 			 if (selfUnits.getType()==UnitType.Terran_Command_Center) {
 				 for (Unit n : game.getUnitsInRadius(selfUnits.getPosition(), 320)) {
@@ -309,6 +330,7 @@ public class ConstructBuildings {
 				 
 			 }
 		 }
+		 */
 		 buildOrder.removeFromQueue(UnitType.Terran_Refinery);
 		 
 		 return null; 

@@ -111,12 +111,12 @@ public class MacroEconomyNew {
 			// check own site.
 			site = gameMaps.getSite(i);
 			if (game.self().getID()==site.getOwner()) {
-				int numOfGasWorker = 3*site.getNumberOfGasGeysers();
+				int numOfGasWorker = 3*site.getNumberOfRefineries();
 				int numOfMineralWorkers = 3*site.getNumberOfMineralPatches(); 
 				site.setDesiredNumberOfGasWorkers(numOfGasWorker);
 				site.setDesiredNumberOfMineralWorkers(numOfMineralWorkers);
 				site.setDesiredNumberOfWorkers(numOfGasWorker + numOfMineralWorkers);
-				site.maintainActivity(game, buildOrder);				
+				site.maintainActivity(game, buildOrder);
 			};
 		}
 		

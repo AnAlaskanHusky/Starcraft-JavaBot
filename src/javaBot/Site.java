@@ -77,7 +77,9 @@ public class Site {
 		}else if (buildingType.isRefinery()) {
 			refineries = refineries + 1; 
 			// do refineries change building ID?
-			
+			if (!gasIDToWorkerListsMap.containsKey(buildingID)) {
+				gasIDToWorkerListsMap.put(buildingID,  new LinkedList<Integer>());
+			}
 		}
 	}
 	
@@ -138,6 +140,24 @@ public class Site {
 		return desiredNumberOfWorkers;
 	}
 	
+	public TilePosition getFreeGeyserPosition(Game game) {
+		
+		Unit geyserUnit; 
+		if (gasGeysers.size() - gasIDToWorkerListsMap.size() > 0) {
+			for (int i = 0; i < gasGeysers.size(); i++) {
+				geyserUnit = game.getUnit(gasGeysers.get(i)); 
+				if (geyserUnit.exists()) {
+					if (geyserUnit.getType()==UnitType.Resource_Vespene_Geyser){
+						return geyserUnit.getTilePosition(); 
+					}
+				}
+			}
+		}
+		return null;
+		
+		
+	}
+	
 	public List<Integer> idleWorkersList(){
 		return idleWorkersList; 
 	}
@@ -151,8 +171,20 @@ public class Site {
 		return gasGeysers.size();
 	}
 
+	public int getNumberOfGasWorkers() {
+		return workerIDToGasIDMap.size();  
+	}
+	
+	public int getNumberOfIdleWorkers() {
+		return idleWorkersList.size(); 
+	}
+	
 	public int getNumberOfMineralPatches() {
 		return mineralPatches.size(); 
+	}
+	
+	public int getNumberOfMineralWorkers() {
+		return workerIDToMineralIDMap.size(); 
 	}
 	
 	public int getNumberOfRefineries() {
@@ -252,7 +284,11 @@ public class Site {
 			workerID = workersList.get(i); 
 			if (game.getUnit(workerID).isIdle()) {
 				if (refineries>0) {
+					System.out.println("Have refineries");
+					System.out.println("Desired Gas Workers: " + desiredNumberOfGasWorkers); 
+					System.out.println("Number of Gas Workers: " + numberOfGasWorkers); 
 					if (desiredNumberOfGasWorkers > numberOfGasWorkers) {
+						System.out.println("Need Gas Workers");
 						//gasIDToWorkerListsMap
 						int assignedWorkers = Integer.MAX_VALUE;
 						int resourceID = -1; 
@@ -302,7 +338,10 @@ public class Site {
 				}else {
 					idleWorkersList.add(workerID); 
 				}
-			} 
+			}//else {
+			//	idleWorkersList = CodePattern.removeIntFromList(idleWorkersList, workerID);
+				//idleWorkersList.add(workerID); 
+			//}
 		}
 	}
 	
@@ -421,7 +460,7 @@ public class Site {
 			}			
 			
 		}else if (buildingType.isRefinery()) {			 
-			removeRefinery(buildingID); 
+			removeRefinery(buildingID);		
 		}
 		
 	}
@@ -583,9 +622,9 @@ public class Site {
 				mineralIDToWorkerListsMap.put(unitID, new LinkedList<Integer>()); 
 			}else if (unitType==UnitType.Resource_Vespene_Geyser ){
 				gasGeysers.add(unitID);
-				if (!gasIDToWorkerListsMap.containsKey(unitID)) {
-					gasIDToWorkerListsMap.put(unitID,  new LinkedList<Integer>());
-				}
+				//if (!gasIDToWorkerListsMap.containsKey(unitID)) {
+				//	gasIDToWorkerListsMap.put(unitID,  new LinkedList<Integer>());
+				//}
 			}
 		}else if (unit.getPlayer().isAlly(game.self())) {
 			if (unit.exists()) {

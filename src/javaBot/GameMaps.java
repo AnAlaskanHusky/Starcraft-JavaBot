@@ -17,7 +17,7 @@ public class GameMaps {
     private List<TilePosition> startLocationSorted = new LinkedList<TilePosition>();
 
     private LinkedList<Site> siteList = new LinkedList<Site>();
-    
+    private int startingSite = -1; 
 	// buildable Location Map uses Matrix Convention 
 	private boolean[][] buildableLocations; 
 	private int[][] groundInfluence;
@@ -201,6 +201,10 @@ public class GameMaps {
 		return baseTileToSiteID.get(tilePosition); 
 	}
 	
+	public int getStartingSite() {
+		return startingSite; 
+	}
+	
 	public int getUnitSiteID(Unit unit) {
 		return unitIDToSiteMap.get(unit.getID()); 
 	}
@@ -256,6 +260,7 @@ public class GameMaps {
 			if (location.getX()==game.self().getStartLocation().getX()) {
 				if (location.getY()==game.self().getStartLocation().getY()) {
 					site.setOwner(game.self().getID());
+					startingSite = counter; 
 				}
 			}
 			
