@@ -198,21 +198,26 @@ public class Strategy {
 				
 			}
 		}
-	}
-	
-	private void updateSiteOwners(GameMaps gameMaps, Unit unit) {
-		// defunct
-		// 
-		if (Reference.isCommandBuilding(unit.getType())){
-			int siteID = gameMaps.getUnitSiteID(unit);
-			if (unit.exists()){			
-				int ownerID = unit.getPlayer().getID();
-				gameMaps.setSiteOwner(siteID, ownerID);
-			}else {			
-				//int ownerID = unit.getPlayer().getID();
-				//gameMaps.setSiteOwner(siteID, ownerID);
-			}
+		
+		if (game.self().supplyUsed()>2*40) {
+			updateGameStage();  
 		}
 	}
+	
+	private void updateGameStage() {
+		switch(gameStage) {
+		case "early":
+			gameStage = "middle";
+			System.out.println("Game Stage Changed to : " + gameStage);
+			break; 
+		case "middle":
+			gameStage = "late";
+			System.out.println("Game Stage Changed to : " + gameStage);
+			break; 
+		default:
+			break; 	
+		}
+	}
+
 	
 }

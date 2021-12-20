@@ -111,12 +111,29 @@ public class MacroEconomyNew {
 			// check own site.
 			site = gameMaps.getSite(i);
 			if (game.self().getID()==site.getOwner()) {
-				int numOfGasWorker = 3*site.getNumberOfRefineries();
-				int numOfMineralWorkers = 3*site.getNumberOfMineralPatches(); 
-				site.setDesiredNumberOfGasWorkers(numOfGasWorker);
-				site.setDesiredNumberOfMineralWorkers(numOfMineralWorkers);
-				site.setDesiredNumberOfWorkers(numOfGasWorker + numOfMineralWorkers);
+				int desiredNumberOfGasWorkers = 3*site.getNumberOfRefineries();
+				int desiredNumberOfMineralWorkers = 3*site.getNumberOfMineralPatches(); 
+				
+				if (desiredNumberOfGasWorkers!=site.getNumberOfGasWorkers()) {
+					site.setDesiredNumberOfGasWorkers(desiredNumberOfGasWorkers);
+				}
+				
+				if (desiredNumberOfMineralWorkers!=site.getNumberOfMineralWorkers()) {
+					site.setDesiredNumberOfMineralWorkers(desiredNumberOfMineralWorkers);
+				}
+				
+				if (site.getNumberOfWorkers() != desiredNumberOfGasWorkers + desiredNumberOfMineralWorkers) {
+					site.setDesiredNumberOfWorkers(desiredNumberOfGasWorkers + desiredNumberOfMineralWorkers);
+				}
+				
 				site.maintainActivity(game, buildOrder);
+				
+				if (strategy.getGameStage()!="early") {
+					if (site.getNumberOfGasGeysers() - site.getNumberOfRefineries() > 0) {
+						buildOrder.addToQueue(UnitType.Terran_Refinery, 0 
+								, site.getSiteNumber());
+					}
+				}
 			};
 		}
 		

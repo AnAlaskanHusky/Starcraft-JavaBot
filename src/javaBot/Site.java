@@ -68,7 +68,8 @@ public class Site {
 		}
 	}
 	
-	private void addBuilding(int buildingID, UnitType buildingType) {
+	private void addBuilding(Unit building, UnitType buildingType) {
+		int buildingID = building.getID(); 
 		listOfOwnBuildings.add(buildingID);
 		if (buildingType.canAttack()) {
 			ownDefenseStructureMap.get(buildingType).add(buildingID); 
@@ -77,9 +78,35 @@ public class Site {
 		}else if (buildingType.isRefinery()) {
 			refineries = refineries + 1; 
 			// do refineries change building ID?
-			if (!gasIDToWorkerListsMap.containsKey(buildingID)) {
-				gasIDToWorkerListsMap.put(buildingID,  new LinkedList<Integer>());
+			List<Unit> unitList = building.getUnitsInRadius(100);
+			Unit unit; 
+			int distance = Integer.MAX_VALUE; 
+			int minDistance = Integer.MAX_VALUE;
+			Unit builder = null; 
+			for (int i = 0; i < unitList.size(); i++) {
+				unit = unitList.get(i); 
+				if (unit.getType().isWorker()) {
+					distance = unit.getDistance(building);
+					if (distance < minDistance) {
+						minDistance = distance; 
+						builder = unit; 
+					}
+				} 
 			}
+			
+			if (!gasIDToWorkerListsMap.containsKey(buildingID)) {
+				List<Integer> list = new LinkedList<Integer>();
+				list.add(builder.getID()); 
+				gasIDToWorkerListsMap.put(buildingID,  list);
+			}
+			
+			if (workerIDToGasIDMap.containsKey(builder.getID())) {
+				workerIDToGasIDMap.replace(builder.getID(), buildingID); 
+			}else {
+				workerIDToGasIDMap.put(builder.getID(),buildingID);
+			}
+			
+			
 		}
 	}
 	
@@ -92,9 +119,7 @@ public class Site {
 		}
 	}
 	
-	public void addWorkerToSite(int workerID) {
-		workersList.add(workerID);
-	}
+
 	
 	private void assignWorker(Unit resourceUnit, Unit worker){
 		int resourceID = resourceUnit.getID(); 
@@ -126,6 +151,10 @@ public class Site {
 			workerIDList.add(workerID);
 			gasIDToWorkerListsMap.replace(resourceID, workerIDList);
 		}
+	}
+	
+	public void assignWorkerToSite(int workerID) {
+		workersList.add(workerID);
 	}
 	
 	public int getDesiredNumberOfGasWorkers() {
@@ -279,6 +308,10 @@ public class Site {
 	public void maintainActivity(Game game, BuildOrder buildOrder) {
 		maintainWorkerCount(buildOrder);
 		
+		System.out.println("Number of Idle Workers: " + idleWorkersList.size());
+		System.out.println("Needed Gas Workers: " + (desiredNumberOfGasWorkers - numberOfGasWorkers));
+		System.out.println("Mineral Workers: " + numberOfMineralWorkers);
+		System.out.println("Needed Mineral Workers: " + (desiredNumberOfMineralWorkers - numberOfMineralWorkers));
 		int workerID;
 		for (int i = 0; i < workersList.size(); i++) {
 			workerID = workersList.get(i); 
@@ -338,7 +371,24 @@ public class Site {
 			//	idleWorkersList = CodePattern.removeIntFromList(idleWorkersList, workerID);
 				//idleWorkersList.add(workerID); 
 			//}
+			
+			if (game.getUnit(workerID).isIdle()) {
+				if (!idleWorkersList.contains(workerID)) {
+					idleWorkersList.add(workerID);
+				}
+				 
+			}
+			
+			if (game.getUnit(workerID).isGatheringGas()) {
+				Unit gasWorker = game.getUnit(workerID);
+				
+				game.drawCircleMap(gasWorker.getPosition(), 10, Color.Red);
+				
+			}
+			
 		}
+		
+		
 	}
 	
 	private void maintainWorkerCount(BuildOrder buildOrder) {
@@ -483,7 +533,7 @@ public class Site {
 		}
 		// gasID's worker list is nulled. .  
 		// too computationally intensive? 
-		gasIDToWorkerListsMap.replace(resourceID, null);
+		gasIDToWorkerListsMap.remove(resourceID);
 		refineries = refineries - 1;
 	}
 	
@@ -583,9 +633,9 @@ public class Site {
 		if (unit.getPlayer()==game.self()) {
 			if (unit.exists()) {
 				if (unitType.isBuilding()) {
-					addBuilding(unitID, unitType); 				
+					addBuilding(unit, unitType); 				
 				}else if (unitType.isWorker()) {
-					addWorkerToSite(unitID); 	
+					assignWorkerToSite(unitID); 	
 				}//else if (unitType.isMineralField()) {
 				//	mineralPatches.add(unitID); 
 				//	mineralIDToWorkerListsMap.put(unitID, new LinkedList<Integer>()); 
@@ -682,41 +732,7 @@ public class Site {
 		
 		int numOfBuildings; 
 		int siteOwner = game.neutral().getID(); 
-		/*
-		for (int i = 0; i < numOfPlayers; i++) {
-			playerID = game.getPlayers().get(i).getID(); 
-			if (playerID == game.self().getID()) {
-				numOfBuildings = listOfOwnBuildings.size();
-			}else if(game.getPlayer(playerID).isEnemy(game.self())){
-				int counter = 0;
-				int buildingID = -1; 
-				for (int j = 0; j < listOfEnemyBuildings.size(); j++){
-					buildingID = listOfEnemyBuildings.get(j); 					
-					if (game.getUnit(buildingID).getPlayer().getID()==playerID) {
-						counter = counter + 1; 
-					}
-				}
-				numOfBuildings = counter; 
-			}else if(game.getPlayer(playerID).isAlly(game.self())) {
-				int counter = 0; 
-				int buildingID = -1; 
-				for (int j = 0; j < listOfAllyBuildings.size(); j++){
-					buildingID = listOfAllyBuildings.get(j);
-					if (game.getUnit(buildingID).getPlayer().getID()==playerID) {
-						counter = counter + 1; 
-					}
-				}
-				numOfBuildings = counter; 
-			}else {
-				numOfBuildings = 0; 
-			}
-			
-			if (numOfBuildings>mostBuildings) {
-				mostBuildings = numOfBuildings;
-				siteOwner = playerID; 
-			}
-		}
-		*/
+
  
 		for (int i : playerBuildingMap.keySet()) {
 			numOfBuildings = playerBuildingMap.get(i).size();

@@ -9,11 +9,9 @@
 25 Terran_Factory
 25 Terran_Factory
 27 Terran_Starport
-27 Terran_Refinery
 28 Terran_Machine_Shop
 28 Terran_Machine_Shop
 28 Terran_Control_Tower
 28 Terran_Command_Center
-32 Terran_Refinery
 32 Terran_Command_Center
 34 Terran_Command_Center
