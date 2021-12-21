@@ -69,8 +69,8 @@ public class JavaBot1 extends DefaultBWListener {
         game.drawTextScreen(20,10, "Clock: " + game.elapsedTime());
     	game.drawTextScreen(20, 20, self.getName() + " has " + self.minerals() + " minerals");
         game.drawTextScreen(20, 30, "APM: " + game.getAPM());
-//s        macroEconomy.maintainEconomy(game, self, gameStatus, buildOrder, strategy);
-//s        macroEconomy.executeBuildOrder(game, self, gameStatus, buildOrder, gameMaps, strategy);
+//        macroEconomy.maintainEconomy(game, self, gameStatus, buildOrder, strategy);
+//        macroEconomy.executeBuildOrder(game, self, gameStatus, buildOrder, gameMaps, strategy);
         macroEconomyNew.maintain(game, gameStatus, gameMaps, buildOrder, strategy); 
         gameMaps.visualize(game, gameStatus);
         
