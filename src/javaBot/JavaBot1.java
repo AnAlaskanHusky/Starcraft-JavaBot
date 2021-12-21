@@ -43,7 +43,7 @@ public class JavaBot1 extends DefaultBWListener {
 
     	gameMaps.initialize(game);
     	buildOrder.initializeBuildOrder(strategy.getInitialBuildOrder(),gameMaps.getStartingSite());
-    	
+    	macroEconomyNew.initialize(gameMaps);
     	
     	//minerals.initializePatches(game);
 //s    	macroEconomy.initialize(game, gameMaps, gameStatus); 
@@ -85,7 +85,21 @@ public class JavaBot1 extends DefaultBWListener {
         	game.drawCircleMap(scout.getX(), scout.getY(), 10, Color.Cyan);
         }
         
-        
+        // delete later
+        Unit worker; 
+        int workerID; 
+        for (int i = 0; i < game.self().getUnits().size(); i++) {
+        	worker = game.self().getUnits().get(i);
+        	if (worker.getType().isWorker()) {
+        		workerID = worker.getID(); 
+	        	if (game.getUnit(workerID).isGatheringGas()) {
+					Unit gasWorker = game.getUnit(workerID);
+					
+					game.drawCircleMap(gasWorker.getPosition(), 10, Color.Red);
+					
+				}
+        	}
+        }
     }
 
     void run() {

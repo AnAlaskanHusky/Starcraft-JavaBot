@@ -11,6 +11,7 @@ public class Site {
 	private TilePosition location = null; 
 	private Region region = null; 
 	private int siteNumber = -1; 
+	private boolean walkable = true; 
 	
 	// resources and workers
 	private List<Integer> gasGeysers = new LinkedList<Integer>();
@@ -224,7 +225,7 @@ public class Site {
 		return workersList.size();
 	}
 	
-	public int getOwner() {
+	public int getOwnerID() {
 		return ownerPlayerID; 
 	}
 	
@@ -305,13 +306,17 @@ public class Site {
 		return false; 
 	}
 	
+	public boolean isWalkable() {
+		return walkable; 
+	}
+	
 	public void maintainActivity(Game game, BuildOrder buildOrder) {
-		maintainWorkerCount(buildOrder);
+		//maintainWorkerCount(buildOrder);
 		
-		System.out.println("Number of Idle Workers: " + idleWorkersList.size());
-		System.out.println("Needed Gas Workers: " + (desiredNumberOfGasWorkers - numberOfGasWorkers));
-		System.out.println("Mineral Workers: " + numberOfMineralWorkers);
-		System.out.println("Needed Mineral Workers: " + (desiredNumberOfMineralWorkers - numberOfMineralWorkers));
+		//System.out.println("Number of Idle Workers: " + idleWorkersList.size());
+		//System.out.println("Needed Gas Workers: " + (desiredNumberOfGasWorkers - numberOfGasWorkers));
+		//System.out.println("Mineral Workers: " + numberOfMineralWorkers);
+		//System.out.println("Needed Mineral Workers: " + (desiredNumberOfMineralWorkers - numberOfMineralWorkers));
 		int workerID;
 		for (int i = 0; i < workersList.size(); i++) {
 			workerID = workersList.get(i); 
@@ -319,7 +324,7 @@ public class Site {
 				if (refineries>0) {
 					if (desiredNumberOfGasWorkers > numberOfGasWorkers) {
 						//gasIDToWorkerListsMap
-						int assignedWorkers = Integer.MAX_VALUE;
+						int assignedWorkers = 3; //Integer.MAX_VALUE;
 						int resourceID = -1; 
 						
 						for (Map.Entry<Integer,List<Integer>> set :	gasIDToWorkerListsMap.entrySet()) {							
@@ -365,6 +370,7 @@ public class Site {
 						
 					}
 				}else {
+					System.out.println("Site " + siteNumber + ": Added Idle Worker");
 					idleWorkersList.add(workerID); 
 				}
 			}//else {
@@ -379,24 +385,21 @@ public class Site {
 				 
 			}
 			
-			if (game.getUnit(workerID).isGatheringGas()) {
-				Unit gasWorker = game.getUnit(workerID);
-				
-				game.drawCircleMap(gasWorker.getPosition(), 10, Color.Red);
-				
-			}
+			
 			
 		}
 		
 		
 	}
 	
+	/*
 	private void maintainWorkerCount(BuildOrder buildOrder) {
 		if (desiredNumberOfWorkers > workersList.size()){
 			buildOrder.addToQueue(UnitType.Terran_SCV, 0, siteNumber);
 			
 		}
 	}
+	 */
 	
 	public boolean needWorkers() {
 		
@@ -542,17 +545,19 @@ public class Site {
 		if(workerIDToMineralIDMap.get(workerID)!=null) {
 			resourceID = workerIDToMineralIDMap.get(workerID); 
 			List<Integer> workerList = mineralIDToWorkerListsMap.get(resourceID);
-			for (int i = 0; i<workerList.size(); i++){
-				workerList.remove(workerID); 
-			}
+			CodePattern.removeIntFromList(workerList, workerID);
+			//for (int i = 0; i<workerList.size(); i++){
+			//	workerList.remove(workerID); 
+			//}
 			
 			mineralIDToWorkerListsMap.replace(resourceID, workerList);
 		}else if (workerIDToGasIDMap.get(workerID)!=null){
 				resourceID = workerIDToGasIDMap.get(workerID);
 				List<Integer> workerList = gasIDToWorkerListsMap.get(resourceID);
-				for (int i = 0; i<workerList.size(); i++){
-					workerList.remove(workerID); 
-				}
+				CodePattern.removeIntFromList(workerList, workerID);
+				//for (int i = 0; i<workerList.size(); i++){
+				//	workerList.remove(workerID); 
+				//}
 				gasIDToWorkerListsMap.replace(resourceID, workerList);				
 		}
 	}
@@ -611,6 +616,10 @@ public class Site {
 		siteNumber = siteID; 
 	}
 	
+	public void setWalkable(boolean truefalse) {
+		walkable = truefalse; 
+	}
+	
 	public void unassignWorkerFromSite(Unit unit) {
 		
 		if (unit.getType().isWorker()){
@@ -622,6 +631,7 @@ public class Site {
 				}
 			}
 			removeWorkerOrResource(unit);
+			idleWorkersList = CodePattern.removeIntFromList(idleWorkersList, unit.getID());
 		}
 	}
 	
@@ -636,13 +646,7 @@ public class Site {
 					addBuilding(unit, unitType); 				
 				}else if (unitType.isWorker()) {
 					assignWorkerToSite(unitID); 	
-				}//else if (unitType.isMineralField()) {
-				//	mineralPatches.add(unitID); 
-				//	mineralIDToWorkerListsMap.put(unitID, new LinkedList<Integer>()); 
-				//}else if (unitType==UnitType.Resource_Vespene_Geyser ){
-				//	gasGeysers.add(unitID); 
-				//	gasIDToWorkerListsMap.put(unitID,  new LinkedList<Integer>());
-				//}
+				}
 			}else {	
 				if (unitType.isBuilding()) {
 					removeOwnBuilding(unitID, unitType); 				

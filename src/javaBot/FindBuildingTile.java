@@ -119,7 +119,7 @@ public class FindBuildingTile {
 			for (int i = 0; i < gameMaps.getNumberOfSites(); i++ ) {
 				siteNumber = gameMaps.getSortedSite(i);
 				Site site = gameMaps.getSite(siteNumber);
-				playerID = site.getOwner();
+				playerID = site.getOwnerID();
 				siteLocation = site.getLocation();
 
 				// expansion criteria
@@ -244,7 +244,7 @@ public class FindBuildingTile {
 		  
 		  
 		 if (site.getNumberOfGasGeysers() - site.getNumberOfRefineries()> 0){
-			 if(site.getOwner()==game.self().getID()) {
+			 if(site.getOwnerID()==game.self().getID()) {
 				 if (site.getNumberOfGasGeysers() - site.getNumberOfRefineries()> 0){
 					 TilePosition tilePosition = site.getFreeGeyserPosition(game); 
 					 if (gameMaps.isClear(tilePosition, UnitType.Terran_Refinery)) {
@@ -257,7 +257,7 @@ public class FindBuildingTile {
 				  
 				 if (i !=startingSiteID) {
 					 site = gameMaps.getSite(i);
-					 if(site.getOwner()==game.self().getID()) {
+					 if(site.getOwnerID()==game.self().getID()) {
 						 if (site.getNumberOfGasGeysers() - site.getNumberOfRefineries()> 0){
 							 TilePosition tilePosition = site.getFreeGeyserPosition(game); 
 							 if (gameMaps.isClear(tilePosition, UnitType.Terran_Refinery)) {

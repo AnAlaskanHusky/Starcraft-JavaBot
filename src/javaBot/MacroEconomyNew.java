@@ -14,20 +14,21 @@ public class MacroEconomyNew {
 	
 	private boolean allowDistanceMining = false; 	
 	private int desiredMaxNumberOfWorkers = 100;
-	private int desiredNumberOfWorkers = 0; 	
+	private int desiredGlobalNumberOfWorkers = 0; 	
 	private int numberOfGasGatherers = 0; 
 	private int numberOfMineralGatherers = 0;
 	private int numberOfIdleWorkers = 0;
-
+	
 	private HashMap<Integer,List<Integer>> siteIDToWorkerListMap = new HashMap<Integer,List<Integer>>();
 	private HashMap<Integer,Integer> workerIDToSiteIDMap = new HashMap<Integer,Integer>();
 	
 	private HashMap<Integer,Integer> ownUnitIDToSiteMap = new HashMap<Integer,Integer>(); 
 	
-	
-
-	
-
+	private HashMap<Integer,Integer> siteIDToDesiredNumberOfWorkers = new HashMap<Integer,Integer>();
+	private HashMap<Integer,Integer> siteIDToNumberOfIdleWorkers = new HashMap<Integer,Integer>();
+	private HashMap<Integer,Integer> siteIDToNumberOfMineralWorkers = new HashMap<Integer,Integer>();
+	private HashMap<Integer,Integer> siteIDToNumberOfGasWorkers = new HashMap<Integer,Integer>();
+	private HashMap<Integer,Integer> siteIDToNumberOfMiscWorkers = new HashMap<Integer,Integer>();
 	
 	public void executeBuildingOrder(Game game, GameStatus gameStatus, 
 			BuildOrder buildOrder, GameMaps gameMaps, Strategy strategy) {
@@ -70,7 +71,7 @@ public class MacroEconomyNew {
 
 	
 	public int getDesiredNumberOfWorkers() {
-		return desiredNumberOfWorkers; 
+		return desiredGlobalNumberOfWorkers; 
 	}
 
 	public int getWorkerNumbersMax() {
@@ -100,17 +101,44 @@ public class MacroEconomyNew {
 		}
 	}
 	
+	public void initialize(GameMaps gameMaps) {
+		
+		int siteNumber;
+		Site site; 
+		for (int i = 0; i < gameMaps.getNumberOfSites(); i++) {
+			site = gameMaps.getSite(i);
+			siteNumber = site.getSiteNumber();
+			siteIDToDesiredNumberOfWorkers.put(siteNumber,0);
+			siteIDToNumberOfIdleWorkers.put(siteNumber,0);
+			siteIDToNumberOfMineralWorkers.put(siteNumber,0); 
+			siteIDToNumberOfGasWorkers.put(siteNumber,0); 
+			siteIDToNumberOfMiscWorkers.put(siteNumber,0); 
+		}
+		
+	}
+	
 	public boolean isDistanceMiningAllowed() {
 		return allowDistanceMining;
 	}
 
 	public void maintain(Game game, GameStatus gameStatus, GameMaps gameMaps,
 			BuildOrder buildOrder, Strategy strategy) {
-		Site site; 
+		Site site;
+		int siteNumber; 
+		numberOfIdleWorkers = 0; 
+		desiredGlobalNumberOfWorkers = 0; 
 		for (int i = 0; i < gameMaps.getNumberOfSites(); i++) {
 			// check own site.
 			site = gameMaps.getSite(i);
-			if (game.self().getID()==site.getOwner()) {
+			if (game.self().getID()==site.getOwnerID()) {
+				siteNumber = site.getSiteNumber();
+				numberOfIdleWorkers = numberOfIdleWorkers + site.getNumberOfIdleWorkers();
+				siteIDToDesiredNumberOfWorkers.replace(siteNumber, site.getDesiredNumberOfWorkers());
+				siteIDToNumberOfIdleWorkers.replace(siteNumber,site.getNumberOfIdleWorkers()); 
+				siteIDToNumberOfMineralWorkers.replace(siteNumber,site.getNumberOfMineralWorkers());
+				siteIDToNumberOfGasWorkers.replace(siteNumber,site.getNumberOfGasWorkers());
+				//siteIDToNumberOfMiscWorkers.replace(siteNumber,); 
+				
 				int desiredNumberOfGasWorkers = 3*site.getNumberOfRefineries();
 				int desiredNumberOfMineralWorkers = 3*site.getNumberOfMineralPatches(); 
 				
@@ -125,20 +153,27 @@ public class MacroEconomyNew {
 				if (site.getNumberOfWorkers() != desiredNumberOfGasWorkers + desiredNumberOfMineralWorkers) {
 					site.setDesiredNumberOfWorkers(desiredNumberOfGasWorkers + desiredNumberOfMineralWorkers);
 				}
+
+				desiredGlobalNumberOfWorkers = desiredGlobalNumberOfWorkers + site.getDesiredNumberOfWorkers(); 
+				if(desiredGlobalNumberOfWorkers > desiredMaxNumberOfWorkers) {
+					desiredGlobalNumberOfWorkers = desiredMaxNumberOfWorkers;
+				}
 				
 				site.maintainActivity(game, buildOrder);
 				
 				if (strategy.getGameStage()!="early") {
 					if (site.getNumberOfGasGeysers() - site.getNumberOfRefineries() > 0) {
+						// total number of refineries? 
 						buildOrder.addToQueue(UnitType.Terran_Refinery, 0 
 								, site.getSiteNumber());
+						
 					}
 				}
 			};
 		}
 		
 		executeBuildingOrder(game, gameStatus, buildOrder, gameMaps, strategy);
-		
+		maintainWorkerCount(game, buildOrder, gameMaps, gameStatus);
 		maintainSupply(game,buildOrder,gameMaps); 
 	}
 	
@@ -174,6 +209,105 @@ public class MacroEconomyNew {
 	}
 	
 	
+	private void maintainWorkerCount(Game game, BuildOrder buildOrder, GameMaps gameMaps,
+			GameStatus gameStatus) {
+		Site site1;
+		Site site2;
+		boolean resolved = false; 
+		
+		
+		// count workers being built
+		int workersInTraining = buildOrder.numberOfUnitQueued(UnitType.Terran_SCV); 		
+		int numOfAdditionalWorkersNeeded = 0; 
+		int numOfWorkersToReassign = 0;
+		int workerID; 
+		int newTrainingRequests = 0; 
+		
+		for (int i = 0; i < gameMaps.getNumberOfSites() - 1; i++) {
+			site1 = gameMaps.getSite(i);
+			if (site1.getOwnerID()==game.self().getID()) {
+				numOfAdditionalWorkersNeeded = site1.getDesiredNumberOfWorkers() - site1.getNumberOfWorkers();  
+				// pull workers from other places				
+				if (numOfAdditionalWorkersNeeded > 0) {
+					for (int j = i + 1; j < gameMaps.getNumberOfSites(); j++) {
+						site2 = gameMaps.getSite(j);
+						if (site2.getOwnerID()==game.self().getID()) {
+							if(site2.getNumberOfIdleWorkers()>0) {
+								for (int k = 0; k < site2.idleWorkersList().size(); k++) {
+									if (numOfAdditionalWorkersNeeded>0) {
+										workerID = site2.idleWorkersList().get(k);
+										site2.unassignWorkerFromSite(game.getUnit(workerID));
+										site1.assignWorkerToSite(workerID);
+										//game.getUnit(workerID).move(new Position(site1.getLocation())); 
+										numOfAdditionalWorkersNeeded = numOfAdditionalWorkersNeeded - 1;
+									}else {
+										break; 
+									}
+								}
+							}
+						}
+					}
+					
+					
+								
+					continue; 
+				}				
+				
+				// push workers to places 
+				numOfWorkersToReassign = site1.getNumberOfIdleWorkers();  
+				
+				for (int j = i + 1; j < gameMaps.getNumberOfSites(); j++) {
+					if (numOfWorkersToReassign > 0) {
+						site2 = gameMaps.getSite(j);
+						if (site2.getOwnerID()==game.self().getID()) {
+							numOfAdditionalWorkersNeeded = site2.getDesiredNumberOfWorkers() - site2.getNumberOfWorkers();
+							for (int k = 0; k < site1.idleWorkersList().size(); k++) {
+								
+								if (numOfAdditionalWorkersNeeded>0 && numOfWorkersToReassign>0) {
+									workerID = site1.idleWorkersList().get(k);
+									site1.unassignWorkerFromSite(game.getUnit(workerID));
+									numOfWorkersToReassign = numOfWorkersToReassign - 1; 
+									site2.assignWorkerToSite(workerID);
+									//game.getUnit(workerID).move(new Position(site2.getLocation()));
+									numOfAdditionalWorkersNeeded = numOfAdditionalWorkersNeeded - 1;
+								}else {
+									break; 
+								}
+								
+							}
+						}
+					}else {
+						break; 
+					}
+				}
+				
+			}
+		}
+		
+		System.out.println("Desired: " + desiredGlobalNumberOfWorkers); 
+		System.out.println("Idle: " + numberOfIdleWorkers); 
+		System.out.println("Number of Workers" + gameStatus.getWorkerNumbers());
+		System.out.println("Number in Training" + workersInTraining);
+		System.out.println("New Training Requests: " + newTrainingRequests);
+		int numOfGlobalAdditionalWorkersNeeded = desiredGlobalNumberOfWorkers - 
+				(gameStatus.getWorkerNumbers() + workersInTraining + newTrainingRequests); 
+		if (numOfGlobalAdditionalWorkersNeeded > 0) {
+			for (int j = 0; j < numOfGlobalAdditionalWorkersNeeded; j++) {
+				buildOrder.addToUnitQueue(UnitType.Terran_SCV, 0);
+				//newTrainingRequests = newTrainingRequests + 1; 
+			}
+		}		
+		
+		
+		
+	}
+	
+	
+	
+	public void setWorkerNumbersMax(int val) {
+		desiredMaxNumberOfWorkers = val;
+	}
+	
 	public void update(Game game, GameMaps gameMaps, GameStatus gameStatus, Unit unit) {
 		if (hasMacroEconomicValue(unit) && unit.getPlayer()==game.self()) {
 			if (unit.exists()) {
@@ -190,4 +324,6 @@ public class MacroEconomyNew {
 			}
 		}
 	}
+	
+
 }

@@ -102,7 +102,14 @@ public class BuildOrder {
 	public void assignWorker(int indexLocation, int workerID) {
 		workerAssigned[indexLocation] = workerID; 
 	}
-		
+	
+	private void bubble() {
+		// moves the entries in the arrays forward, reducing need to search entire array
+		for (int i = 0 ; i < arraySize; i++) {
+			
+		}
+	}
+	
 	public int getAssignedWorker(int indexLocation) {
 		return workerAssigned[indexLocation];
 	}
@@ -194,6 +201,25 @@ public class BuildOrder {
 		return false; 
 	}
 
+	
+	public int numberOfUnitQueued(UnitType unitType) {
+		int unitQueued = 0; 
+		if (unitType.isBuilding()) {
+			for (int i = 0; i < getBuildingQueueLength(); i++) {
+				if(getBuildingQueue(i)==unitType) {
+					unitQueued = unitQueued + 1; 
+				}			
+			}
+		}else {
+			for (int i = 0; i < getUnitQueueLength(); i++) {
+				if(getUnitQueue(i)==unitType) {
+					unitQueued = unitQueued + 1; 
+				}			
+			}
+		}
+		
+		return unitQueued;
+	}
 	
 	public void removeFromQueue(UnitType unitType) {
 		if (unitType.isBuilding()) {

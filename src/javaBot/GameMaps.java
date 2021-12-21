@@ -93,7 +93,7 @@ public class GameMaps {
 		//}
 	}
 	
-	private int closestSite(Unit unit) {
+	public int closestSite(Unit unit) {
 		List<Base> baseList = getBWMap().getBases();
 		double minDistance = Double.MAX_VALUE;
 		double distance;
@@ -730,16 +730,19 @@ public class GameMaps {
 		
 		if (unit.exists()) {
 			if (MacroEconomyNew.hasMacroEconomicValue(unit)) {				
-				assignSite(game, unit);
-				int siteID = unitIDToSiteMap.get(unit.getID()); 
-				Site site = getSite(siteID);
-				site.update(game, unit);
+				
+					assignSite(game, unit);
+					int siteID = unitIDToSiteMap.get(unit.getID()); 
+					Site site = getSite(siteID);
+					site.update(game, unit);
 				
 			}			
 		}else {
-			int siteID = unitIDToSiteMap.get(unit.getID()); 
-			Site site = getSite(siteID);
-			site.update(game, unit);
+			if (MacroEconomyNew.hasMacroEconomicValue(unit)) {
+				int siteID = unitIDToSiteMap.get(unit.getID()); 
+				Site site = getSite(siteID);
+				site.update(game, unit);
+			}
 		}
 	}
 	

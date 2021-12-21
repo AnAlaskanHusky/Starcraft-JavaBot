@@ -140,7 +140,7 @@ public class Strategy {
 		Site site; 
 		for (int i = 0; i < gameMaps.getNumberOfSites(); i++) {
 			site = gameMaps.getSite(i);
-			if (site.getOwner()==playerID) {
+			if (site.getOwnerID()==playerID) {
 				
 			}
 		}
@@ -194,14 +194,20 @@ public class Strategy {
 		Site site; 
 		for (int i = 0; i < gameMaps.getNumberOfSites(); i++) {
 			site = gameMaps.getSite(i);
-			if (site.getOwner()==playerID) {
+			if (site.getOwnerID()==playerID) {
 				
 			}
 		}
 		
-		if (game.self().supplyUsed()>2*40) {
-			updateGameStage();  
+		//if (game.self().supplyUsed()>2*40) {
+		//	updateGameStage();  
+		//}
+		if (gameStage == "early") {
+			if(unit.getType()==UnitType.Terran_Factory) {
+				updateGameStage();
+			}
 		}
+		
 	}
 	
 	private void updateGameStage() {
