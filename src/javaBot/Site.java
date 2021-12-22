@@ -452,12 +452,14 @@ public class Site {
 
 	private void removeEnemyBuilding(int buildingID, UnitType buildingType) {
 		
-		for (int i = 0; i < listOfEnemyBuildings.size(); i++) {
-			if (listOfEnemyBuildings.get(i)==buildingID) {
-				listOfEnemyBuildings.remove(i); 
-				break; 
-			}
-		}
+		listOfEnemyBuildings = 
+				CodePattern.removeIntFromList(listOfEnemyBuildings, buildingID);
+		//for (int i = 0; i < listOfEnemyBuildings.size(); i++) {
+		//	if (listOfEnemyBuildings.get(i)==buildingID) {
+		//		listOfEnemyBuildings.remove(i); 
+		//		break; 
+		//	}
+		//}
 		
 		
 		if (buildingType.canAttack()) {
@@ -485,12 +487,14 @@ public class Site {
 
 	private void removeOwnBuilding(int buildingID, UnitType buildingType) {
 		
-		for (int i = 0; i < listOfOwnBuildings.size(); i++) {
-			if (listOfOwnBuildings.get(i)==buildingID) {
-				listOfOwnBuildings.remove(i); 
-				break; 
-			}
-		}
+		listOfOwnBuildings = 
+				CodePattern.removeIntFromList(listOfOwnBuildings,buildingID);
+		//for (int i = 0; i < listOfOwnBuildings.size(); i++) {
+		//	if (listOfOwnBuildings.get(i)==buildingID) {
+		//		listOfOwnBuildings.remove(i); 
+		//		break; 
+		//	}
+		//}
 		
 		
 		if (buildingType.canAttack()) {
@@ -522,6 +526,8 @@ public class Site {
 	
 
 	private void removeMineral(int resourceID) {
+		CodePattern.removeListFromHashMaps(mineralIDToWorkerListsMap, workerIDToMineralIDMap, resourceID);
+		/*
 		List<Integer> workerList = mineralIDToWorkerListsMap.get(resourceID);
 		for (int i = 0; i<workerList.size(); i++){
 			// instead of replace ("null" the set to be cheaper)
@@ -529,7 +535,8 @@ public class Site {
 		}
 		// is it a good idea to remove the old mineral list? 
 		// too computationally intensive? 
-		mineralIDToWorkerListsMap.remove(resourceID);	
+		mineralIDToWorkerListsMap.remove(resourceID);
+		*/	
 	}
 	
 	private void removeRefinery(int resourceID) {
@@ -703,12 +710,13 @@ public class Site {
 		if (unit.exists()) {
 			list.add(unit.getID()); 
 		}else {
-			for (int i = 0; i < list.size(); i++) {
-				if (list.get(i)==unit.getID()) {
-					list.remove(i); 
-					break; 
-				}
-			}
+			list = CodePattern.removeIntFromList(list, unit.getID()); 
+			//for (int i = 0; i < list.size(); i++) {
+			//	if (list.get(i)==unit.getID()) {
+			//		list.remove(i); 
+			//		break; 
+			//	}
+			//}
 			
 		}
 		playerBuildingMap.replace(playerID, list);
@@ -757,7 +765,15 @@ public class Site {
 	}
 	
 	
-	public void updateWorkerStatus(int unitID) {
-		
+	public void updateWorkerOnResourceStatus(int unitID) {
+		if(workerIDToGasIDMap.containsKey(unitID)) {
+			if (workerIDToGasIDMap.get(unitID)!=null) {
+				CodePattern.removeIntFromHashMaps(workerIDToGasIDMap, gasIDToWorkerListsMap, unitID);
+			}
+		}else if(workerIDToMineralIDMap.containsKey(unitID)) {
+			if (workerIDToMineralIDMap.get(unitID)!=null) {
+				CodePattern.removeIntFromHashMaps(workerIDToMineralIDMap, mineralIDToWorkerListsMap, unitID);
+			}
+		}
 	}
 }

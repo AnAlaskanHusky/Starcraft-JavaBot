@@ -34,7 +34,7 @@ public class CodePattern {
 		int map2Key; 
 		for (int i = 0; i < list.size(); i++) {
 			map2Key = list.get(i); 
-			hashMap2.remove(map2Key);
+			hashMap2.replace(map2Key,null);
 		}		
 		 
 		hashMap1.replace(hashMap1Value, null); 
