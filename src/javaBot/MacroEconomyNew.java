@@ -34,6 +34,8 @@ public class MacroEconomyNew {
 			BuildOrder buildOrder, GameMaps gameMaps, Strategy strategy) {
 		Player self = game.self(); 
 		
+		int availableMinerals = game.self().minerals();
+		int availableGas = game.self().gas();
 		UnitType unitInQueue = null;
 		int orderPosition = -1; 
 		for (int i = 0; i < buildOrder.getBuildingQueueLength(); i++) {
@@ -42,7 +44,9 @@ public class MacroEconomyNew {
 			if (unitInQueue != null) {
 				if (2*buildOrder.getBuildingSupply(i) <= self.supplyUsed()) {
 					if(buildOrder.getAssignedWorker(i)==-1) {
-						ConstructBuildings.buildBuilding(game, self, gameStatus, buildOrder, orderPosition, gameMaps, strategy);						
+						ConstructBuildings.buildBuilding(game, self, gameStatus, buildOrder, orderPosition, gameMaps, strategy);
+						availableMinerals = availableMinerals - unitInQueue.mineralPrice(); 
+						availableGas = availableGas - unitInQueue.gasPrice(); 
 					}else {
 						if (!game.getUnit(buildOrder.getAssignedWorker(i)).isConstructing()) {
 							if (buildOrder.getAssignedTile(orderPosition)==null) {
@@ -61,8 +65,12 @@ public class MacroEconomyNew {
 			orderPosition = i; 
 			unitInQueue = buildOrder.getUnitQueue(i);
 			if (unitInQueue != null) {
-				if (2*buildOrder.getUnitSupply(i) <= self.supplyUsed()) {
-					ConstructUnits.constructUnit(game, gameStatus, buildOrder, unitInQueue, orderPosition, gameMaps, strategy);
+				if(availableMinerals >= unitInQueue.mineralPrice() && availableGas >= unitInQueue.gasPrice()) {
+					if (2*buildOrder.getUnitSupply(i) <= self.supplyUsed()) {
+						ConstructUnits.constructUnit(game, gameStatus, buildOrder, unitInQueue, orderPosition, gameMaps, strategy);
+						availableMinerals = availableMinerals - unitInQueue.mineralPrice(); 
+						availableGas = availableGas - unitInQueue.gasPrice();
+					}
 				}
 			}
 		}

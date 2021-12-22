@@ -413,12 +413,14 @@ public class Site {
 	
 	private void removeAllyBuilding(int buildingID, UnitType buildingType) {
 		
-		for (int i = 0; i < listOfAllyBuildings.size(); i++) {
-			if (listOfAllyBuildings.get(i)==buildingID) {
-				listOfAllyBuildings.remove(i); 
-				break; 
-			}
-		}
+		
+		listOfAllyBuildings = CodePattern.removeIntFromList(listOfAllyBuildings, buildingID);
+		//for (int i = 0; i < listOfAllyBuildings.size(); i++) {
+		//	if (listOfAllyBuildings.get(i)==buildingID) {
+		//		listOfAllyBuildings.remove(i); 
+		//		break; 
+		//	}
+		//}
 		
 		
 		if (buildingType.canAttack()) {
