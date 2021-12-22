@@ -155,7 +155,10 @@ public class Site {
 	}
 	
 	public void assignWorkerToSite(int workerID) {
-		workersList.add(workerID);
+		if (!workersList.contains(workerID)) {
+			workersList.add(workerID);
+		}
+		
 	}
 	
 	public int getDesiredNumberOfGasWorkers() {
@@ -753,4 +756,8 @@ public class Site {
 		ownerPlayerID = siteOwner;
 	}
 	
+	
+	public void updateWorkerStatus(int unitID) {
+		
+	}
 }
