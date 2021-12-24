@@ -141,20 +141,24 @@ public class MacroEconomyNew {
 			if (game.self().getID()==site.getOwnerID()) {
 				siteNumber = site.getSiteNumber();
 				numberOfIdleWorkers = numberOfIdleWorkers + site.getNumberOfIdleWorkers();
-				siteIDToDesiredNumberOfWorkers.replace(siteNumber, site.getDesiredNumberOfWorkers());
-				siteIDToNumberOfIdleWorkers.replace(siteNumber,site.getNumberOfIdleWorkers()); 
+				siteIDToNumberOfIdleWorkers.replace(siteNumber,site.getNumberOfIdleWorkers());
+				
+				 
 				siteIDToNumberOfMineralWorkers.replace(siteNumber,site.getNumberOfMineralWorkers());
 				siteIDToNumberOfGasWorkers.replace(siteNumber,site.getNumberOfGasWorkers());
+				
+				// move to "update"
+				siteIDToDesiredNumberOfWorkers.replace(siteNumber, site.getDesiredNumberOfWorkers());
 				//siteIDToNumberOfMiscWorkers.replace(siteNumber,); 
 				
 				int desiredNumberOfGasWorkers = 3*site.getNumberOfRefineries();
 				int desiredNumberOfMineralWorkers = 3*site.getNumberOfMineralPatches(); 
 				
-				if (desiredNumberOfGasWorkers!=site.getNumberOfGasWorkers()) {
+				if (desiredNumberOfGasWorkers!=site.getDesiredNumberOfGasWorkers()) {
 					site.setDesiredNumberOfGasWorkers(desiredNumberOfGasWorkers);
 				}
 				
-				if (desiredNumberOfMineralWorkers!=site.getNumberOfMineralWorkers()) {
+				if (desiredNumberOfMineralWorkers!=site.getDesiredNumberOfMineralWorkers()) {
 					site.setDesiredNumberOfMineralWorkers(desiredNumberOfMineralWorkers);
 				}
 				

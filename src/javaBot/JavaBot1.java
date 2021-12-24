@@ -94,22 +94,7 @@ public class JavaBot1 extends DefaultBWListener {
         if (scout!=null) {
         	game.drawCircleMap(scout.getX(), scout.getY(), 10, Color.Cyan);
         }
-        
-        // delete later
-        Unit worker; 
-        int workerID; 
-        for (int i = 0; i < game.self().getUnits().size(); i++) {
-        	worker = game.self().getUnits().get(i);
-        	if (worker.getType().isWorker()) {
-        		workerID = worker.getID(); 
-	        	if (game.getUnit(workerID).isGatheringGas()) {
-					Unit gasWorker = game.getUnit(workerID);
-					
-					game.drawCircleMap(gasWorker.getPosition(), 10, Color.Red);
-					
-				}
-        	}
-        }
+               
     }
 
     void run() {
@@ -119,6 +104,7 @@ public class JavaBot1 extends DefaultBWListener {
     
     @Override
     public void onUnitComplete(Unit unit) {
+    	System.out.println("Unit Complete: " + unit.getID() + " " + unit.getType());
     	gameMaps.update(game, unit);
     	macroEconomyNew.update(game, gameMaps, gameStatus, unit);
     	strategy.update(game, gameStatus, gameMaps, unit);

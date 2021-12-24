@@ -45,15 +45,7 @@ public class GameMaps {
 		boolean[][] buildLayout = getBuildLayout(unitType);
 		int height = buildLayout.length;
 		int width = buildLayout[0].length; 
-		if (row + height > 900) {
-			System.out.println("UnitType: " + unitType); 
-			System.out.println("Row Index Out of Bounds " 
-					+ "Row: " + row + " Height: " + height); 
-		}
 		
-		if (col + width > 900) {
-			System.out.println("Col Index Out of Bounds " + "Col: " + col + " width: " + width);
-		}
 		switchTiles(row, col, buildLayout);
 		
 	}	
@@ -520,10 +512,6 @@ public class GameMaps {
 		int width = buildingType.tileWidth();
 		int height = buildingType.tileHeight();
 		
-		//if (row == 1 && col == 4) {
-		//	System.out.println("What...");
-		//}
-		
 		int builderColStart = builder.getTilePosition().getX();
 		int builderRowStart = builder.getTilePosition().getY();
 
@@ -865,7 +853,20 @@ public class GameMaps {
 			}
 		}
 		
-		
+		 Unit worker; 
+	        int workerID; 
+	        for (int i = 0; i < game.self().getUnits().size(); i++) {
+	        	worker = game.self().getUnits().get(i);
+	        	if (worker.getType().isWorker()) {
+	        		workerID = worker.getID(); 
+		        	if (game.getUnit(workerID).isGatheringGas()) {
+						Unit gasWorker = game.getUnit(workerID);
+						
+						game.drawCircleMap(gasWorker.getPosition(), 10, Color.Red);
+						
+					}
+	        	}
+	        }
 	}
 	
 	
