@@ -41,10 +41,20 @@ public class Reconnaissance {
 		return initialScoutStatus; 
 	}
 	
-	public void initialScout(Game game, GameStatus gameStatus, GameMaps gameMaps) {
+	public void initialScout(Game game, GameStatus gameStatus, GameMaps gameMaps, 
+			BuildOrder buildOrder) {
+		/*
 		Unit scout = null; 
-		
-		for (int i = 0; i < gameStatus.getWorkerNumbers(); i++) {
+		Site startingSite = gameMaps.getSite(gameMaps.getStartingSite()); 
+		int workerID = Worker.findWorker(gameStatus, buildOrder, startingSite); 		
+		scout = game.getUnit(workerID); 		
+		gameStatus.addScout(workerID);
+		System.out.println(workerID + " assigned scout"); 
+		System.out.println(workerID + " Is Scout " + gameStatus.isScout(workerID));
+		*/ 
+		/*
+		for (int i = 0; i < startingSite.getNumberOfWorkers(); i++) {
+						
 			if(game.getUnit(gameStatus.getWorkers(i)).isIdle()) {
 				scout = game.getUnit(gameStatus.getWorkers(i));
 				break; 
@@ -55,8 +65,9 @@ public class Reconnaissance {
 				}
 			}			
 		}
-
-				
+		*/
+		
+		Unit scout = game.getUnit(gameStatus.getScout(0)); 
 		Position scoutPosition; 
 		List<TilePosition> sortedStart = gameMaps.getListOfStartLocationSorted(); 
 		
@@ -126,7 +137,7 @@ public class Reconnaissance {
 		
 		setInitialScoutStatus(true);
 		addScouts(scout.getID());
-		
+		//startingSite.assignWorkerToSite(workerID);
 	}
 	
 	
@@ -138,6 +149,18 @@ public class Reconnaissance {
 		}
 		
 		return false; 
+	}
+	
+	public void pickInitialScout(Game game, GameStatus gameStatus, GameMaps gameMaps, 
+			BuildOrder buildOrder) {
+		//Unit scout = null; 
+		Site startingSite = gameMaps.getSite(gameMaps.getStartingSite()); 
+		int workerID = Worker.findWorker(gameStatus, buildOrder, startingSite); 		
+		//scout = game.getUnit(workerID); 		
+		gameStatus.addScout(workerID);
+		System.out.println(workerID + " assigned scout"); 
+		System.out.println(workerID + " Is Scout " + gameStatus.isScout(workerID));
+		//startingSite.unassignWorkerFromSite(game.getUnit(workerID));
 	}
 	
 	private void removeEnemyUnit(Player self, Unit unit) {

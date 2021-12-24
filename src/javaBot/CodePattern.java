@@ -4,6 +4,67 @@ import java.util.*;
 
 public class CodePattern {
 	
+	public static int findNonNullKey(HashMap<Integer,Integer> hashMap) {
+		Random random = new Random();
+		int startingPoint = random.nextInt(hashMap.size());
+		int counter = 0; 
+		for (int key : hashMap.keySet()) {
+			if (counter >= startingPoint) {
+				if (hashMap.get(key)!=null) {
+					return key;
+				}
+			}
+			counter = counter + 1; 
+		}
+		
+		counter = 0; 
+		for (int key : hashMap.keySet()) {
+			if (counter < startingPoint) {
+				if (hashMap.get(key)!=null) {
+					return key;
+				}
+			}
+			counter = counter + 1; 
+		}
+		
+		return -1; 
+	}
+	
+	public static int findDifferentIntFromList(List<Integer> list, int val) {
+		Random random = new Random();
+		int startingPoint = random.nextInt(list.size());		
+		
+		for (int i = startingPoint; i < list.size(); i++) {
+			if (list.get(i)!=val) {
+				return list.get(i);
+			}
+		}
+				
+		for (int i = 0; i < startingPoint; i++) {
+			if (list.get(i)!=val) {
+				return list.get(i);
+			}
+		}
+		
+		return -1; 
+	}
+	
+	public static Site findDifferentSiteFromList(List<Site> list, int siteID) {
+		Random random = new Random();
+		int startingPoint = random.nextInt(list.size());
+		for (int i = startingPoint; i < list.size(); i++) {
+			if (list.get(i).getSiteNumber()!=siteID) {
+				return list.get(i);
+			}
+		}
+		
+		for (int i = 0; i < startingPoint; i++) {
+			if (list.get(i).getSiteNumber()!=siteID) {
+				return list.get(i);
+			}
+		}
+		return null; 
+	}
 	
 	public static List<Integer> removeIntFromList(List<Integer> list, int val) {
 		for (int i = 0; i < list.size(); i++) {

@@ -60,45 +60,68 @@ public class ConstructBuildings {
 			GameMaps gameMaps, Strategy strategy) {
 		int workerID = -1; 
 		
-		while(true) {			
-			workerID = Reference.findWorker(game, gameStatus, strategy);
-			if (gameStatus.getWorkerNumbers()>1) {
-				break; 
-			}else {
-				if (!buildOrder.isWorkerAssigned(workerID)) {
-					break; 
-				}
+		int siteNumber = buildOrder.getBuildingSiteNumber(orderPosition);
+		Site site = gameMaps.getSite(siteNumber);
+		Site site2 = null;
+		int siteUsed = 0; 
+		if (site.getOwnerID()==game.self().getID()) {
+			if (site.getNumberOfWorkers()>0) {
+				workerID = Worker.findWorker(gameStatus, buildOrder, site);
+				siteUsed = 1; 
+			}else if(gameStatus.getWorkerNumbers()>0){
+				// find from another site.
+				site2 = Worker.findWorkerSite(game, gameMaps, site);
+				workerID= Worker.findWorker(gameStatus, buildOrder, site2);
+				siteUsed = 2; 
 			}
+			// find worker in site
+		}else if(gameStatus.getWorkerNumbers()>0){
+			// find worker from nearest owned site 
+			site2 = Worker.findWorkerSite(game, gameMaps, site);
+			workerID= Worker.findWorker(gameStatus, buildOrder, site2);
+			siteUsed = 2; 
 		}
 		
-		Unit worker = game.getUnit(workerID);
+		// global search? 
 		
-		// find build Tile
-		TilePosition aroundPosition = 
-				gameMaps.getSite(buildOrder.getBuildingSiteNumber(orderPosition)).getLocation(); 
-		TilePosition buildTile = FindBuildingTile.getBuildTile(game, worker, unitType, aroundPosition, gameMaps,
-				strategy, buildOrder);
-		
-		// save build Tile and Worker ID
-				
-		if (buildTile != null) {
-			buildOrder.assignWorker(orderPosition, workerID);
-			buildOrder.assignTile(orderPosition, buildTile);		
-			gameMaps.reserveSpace(unitType, buildTile); 
-			worker.build(unitType,buildTile);			
+		Site referenceSite = null;
+		if (siteUsed == 1) {
+			referenceSite = site;
+		}else if (siteUsed == 2) {
+			referenceSite = site2; 
+		}
+
+		if (workerID>-1) {
+			Unit worker = game.getUnit(workerID);
+			
+			// find build Tile
+			TilePosition aroundPosition = 
+					gameMaps.getSite(buildOrder.getBuildingSiteNumber(orderPosition)).getLocation(); 
+			TilePosition buildTile = 
+					FindBuildingTile.getBuildTile(game, worker, unitType, aroundPosition, gameMaps,
+					strategy, buildOrder);
+			
+			// save build Tile and Worker ID
+					
+			if (buildTile != null) {
+				buildOrder.assignWorker(orderPosition, workerID);
+				buildOrder.assignTile(orderPosition, buildTile);		
+				gameMaps.reserveSpace(unitType, buildTile); 
+				worker.build(unitType,buildTile);
+				referenceSite.updateWorkerOnResourceStatus(workerID); 
+			}
 		}
 		
 	}
 	
 
-	
-	
+
 	
 	 // Returns a suitable TilePosition to build a given building type near 
 	 // specified TilePosition aroundTile, or null if not found. (builder parameter is our worker)
 
 	 
-	 public static void pushWorker(Game game, Player self, BuildOrder buildOrder, 
+	 public static void pushWorkerToBuild(Game game, Player self, BuildOrder buildOrder, 
 			 int orderPosition, GameMaps gameMaps, Strategy strategy) {
 		 
 		 int workerID = buildOrder.getAssignedWorker(orderPosition);
@@ -148,6 +171,7 @@ public class ConstructBuildings {
 					//worker.build(unitType,newTile);
 					//TilePosition baseTile = new TilePosition(newTile.getX() - 4, newTile.getY() - 1);	
 				}
+				
 				if (newTile!=null) {
 					buildOrder.assignTile(orderPosition, newTile);					
 					worker.build(unitType,newTile);

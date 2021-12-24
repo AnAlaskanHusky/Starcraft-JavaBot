@@ -120,7 +120,6 @@ public class Site {
 		}
 	}
 	
-
 	
 	private void assignWorker(Unit resourceUnit, Unit worker){
 		int resourceID = resourceUnit.getID(); 
@@ -161,6 +160,56 @@ public class Site {
 		
 	}
 	
+	public int findAvailableWorker(GameStatus gameStatus, BuildOrder buildOrder, int badID) {
+		
+		int workerID = -1; 
+		if (getNumberOfWorkers()>0) {
+			if (idleWorkersList.size()>0) {
+				workerID = CodePattern.findDifferentIntFromList(idleWorkersList, badID); 
+				if (workerID > -1 && workerID != badID) {
+					if (!buildOrder.isWorkerAssigned(workerID)) {
+						if (!gameStatus.isScout(workerID)) {
+							return workerID;
+						}
+					}
+				}				 
+			}
+			
+			if(workerIDToMineralIDMap.size()>0) {
+				workerID = CodePattern.findNonNullKey(workerIDToMineralIDMap);
+				if (workerID > -1 && workerID != badID) {
+					if (!buildOrder.isWorkerAssigned(workerID)) { 
+						if (!gameStatus.isScout(workerID)) {
+							return workerID;
+						}
+					}
+				}
+			}
+			
+			if(workerIDToGasIDMap.size()>0) {
+				workerID = CodePattern.findNonNullKey(workerIDToGasIDMap);
+				if (workerID > -1 && workerID != badID) {
+					if (!buildOrder.isWorkerAssigned(workerID)) { 
+						if (!gameStatus.isScout(workerID)) {
+							return workerID;
+						}
+					}
+				}
+			}
+			if (workerID==-1) {
+				workerID = CodePattern.findDifferentIntFromList(workersList, badID);
+				if (!buildOrder.isWorkerAssigned(workerID)) { 
+					if (!gameStatus.isScout(workerID)) {
+						return workerID;
+					}
+				}
+			}
+			
+		}
+		return workerID; 
+		
+	}
+	
 	public int getDesiredNumberOfGasWorkers() {
 		return desiredNumberOfGasWorkers;
 	}
@@ -190,11 +239,6 @@ public class Site {
 		
 		
 	}
-	
-	public List<Integer> idleWorkersList(){
-		return idleWorkersList; 
-	}
-	
 	
 	public TilePosition getLocation() {
 		return location; 
@@ -234,6 +278,10 @@ public class Site {
 	
 	public int getSiteNumber() {
 		return siteNumber; 
+	}
+	
+	public List<Integer> idleWorkersList(){
+		return idleWorkersList; 
 	}
 	
 	public void initialize(Game game) {
@@ -413,6 +461,13 @@ public class Site {
 		}
 	}
 	
+	public int numberOfEnemeyBuildings() {
+		return listOfEnemyBuildings.size();
+	}
+	
+	public int numberOfOwnBuildings() {
+		return listOfOwnBuildings.size(); 
+	}
 	
 	private void removeAllyBuilding(int buildingID, UnitType buildingType) {
 		

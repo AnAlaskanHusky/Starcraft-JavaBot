@@ -33,14 +33,27 @@ public class GameMaps {
 	
 	private void addBuilding(Unit unit) {
 		UnitType unitType = unit.getType();
+
 		int x = unit.getTilePosition().getX();
-		int y = unit.getTilePosition().getY();
+		int	y = unit.getTilePosition().getY();
+		
 		int row = y;
 		int col = x; 
 		
 		//boolean[][] buildLayout = buildingSize.get(unitType);
 
 		boolean[][] buildLayout = getBuildLayout(unitType);
+		int height = buildLayout.length;
+		int width = buildLayout[0].length; 
+		if (row + height > 900) {
+			System.out.println("UnitType: " + unitType); 
+			System.out.println("Row Index Out of Bounds " 
+					+ "Row: " + row + " Height: " + height); 
+		}
+		
+		if (col + width > 900) {
+			System.out.println("Col Index Out of Bounds " + "Col: " + col + " width: " + width);
+		}
 		switchTiles(row, col, buildLayout);
 		
 	}	
@@ -100,10 +113,6 @@ public class GameMaps {
 		Base nearestBase = null; 
 		for (Base base : baseList) {
 			distance = Reference.getTileDistance(base.getLocation(), unit.getTilePosition());
-			
-			//if (unit.getType()==UnitType.Terran_SCV || unit.getType()==UnitType.Terran_Command_Center) {
-			//	System.out.println("Distance for " + unit.getType() + ": " + distance);
-			//}
 		
 			if (distance < minDistance) {
 				nearestBase = base; 
@@ -112,13 +121,29 @@ public class GameMaps {
 			
 		}
 
-		//if (unit.getType()==UnitType.Terran_SCV || unit.getType()==UnitType.Terran_Command_Center) {
-		//	System.out.println(unit.getType() + " assigned base " + getSiteID(nearestBase.getLocation()));
-		//	System.out.println(unit.getType() + " shortest distance " + minDistance);
-		//}
 		return getSiteID(nearestBase.getLocation()); 		
 	}
 	
+	/*
+	public int closestSecondSite(TilePosition tilePosition) {
+		List<Base> baseList = getBWMap().getBases();
+		double minDistance = Double.MAX_VALUE;
+		double distance;
+		Base nearestBase = null; 
+		for (Base base : baseList) {
+			distance = Reference.getTileDistance(base.getLocation(), tilePosition);
+		
+			if (distance < minDistance && distance > 0) {
+				nearestBase = base; 
+				minDistance = distance; 
+			}
+			
+		}
+
+		return getSiteID(nearestBase.getLocation()); 		
+	}
+	 */
+	 
 	private boolean[][] fillArray(boolean[][] booleanArray, boolean truefalse){
 		for (int i = 0; i < booleanArray.length; i++) {
 			for (int j = 0; j < booleanArray[i].length; j++) {
@@ -129,16 +154,64 @@ public class GameMaps {
 	}
 	
 	
-	private boolean[][] getBuildLayout(UnitType unitType){
-		boolean[][] buildLayout = buildingSize.get(unitType);	
+	public Site findNextNearestOwnedSite(Site referenceSite, int badID, Game game) {		
+		Site site; 
+		List<Site> ownedSiteList = new LinkedList();
+		List<Double> distanceList = new LinkedList(); 
+		List<Boolean> sortedEntry = new LinkedList(); 
+		// find own sites 
+		for (int i = 0; i < siteList.size(); i++) {
+			if (siteList.get(i).getOwnerID()==game.self().getID()) {
+				ownedSiteList.add(siteList.get(i));
+				distanceList.add(
+				Reference.getTileDistance(siteList.get(i).getLocation(),
+						referenceSite.getLocation()));
+				sortedEntry.add(false); 
+			}
+		}
+				
+		// sort by distance
+		List<Site> sortedSites = new LinkedList();
+		List<Double> sortedDistances = new LinkedList();
+		Double minDistance;
+		int shortestSite;
+		for (int i = 0; i < ownedSiteList.size(); i++) {
+			minDistance = Double.MAX_VALUE;
+			shortestSite = -1;
+			for (int j = 0; j < ownedSiteList.size(); j++) {
+				if(sortedEntry.get(j)==false) {
+					if(distanceList.get(j) < minDistance) {
+						minDistance = distanceList.get(j);
+						shortestSite = j; 
+					}
+				}
+			}
+			sortedEntry.set(shortestSite, true);
+			sortedSites.add(ownedSiteList.get(shortestSite));
+			sortedDistances.add(minDistance); 
+		}
 		
+		for (int i = 0; i < sortedSites.size(); i++) {
+			if(sortedSites.get(i).getSiteNumber()!=badID) {
+				if (sortedDistances.get(i)>.5) {
+					return sortedSites.get(i); 
+				}
+			}
+		}
+		return null; 
+	}
+	
+	private boolean[][] getBuildLayout(UnitType unitType){
+		boolean[][] buildLayout = buildingSize.get(unitType).clone();	
+		System.out.println("Height: " + buildLayout.length + 
+		" " + "Width: " + buildLayout[0].length + " " + unitType);
+		return buildLayout;
+		/*
 		if (buildLayout != null) {
 			return buildLayout; 
 		}else {
-			int height = 0;
-			int width = 0;
-			height = unitType.tileHeight();
-			width = unitType.tileWidth();
+			int height = unitType.tileHeight();
+			int width = unitType.tileWidth();
 			buildLayout = new boolean[height][width];
 			for (int i = 0; i < height; i++) {
 				for (int j = 0; j < width; j++) {
@@ -146,7 +219,8 @@ public class GameMaps {
 				}
 			}
 			return buildLayout; 
-		}				
+		}
+		*/				
 	}
 	
 	public bwem.BWMap getBWMap(){
@@ -279,6 +353,17 @@ public class GameMaps {
 	private HashMap<UnitType,boolean[][]> initializeBuildingSize(){
 		HashMap<UnitType,boolean[][]> hashMap = new HashMap<UnitType,boolean[][]>();
 		
+		
+		boolean[][] buildingDimmensions;
+		for (UnitType unitType : UnitType.values()) {
+			if(unitType.isBuilding()) {
+				buildingDimmensions =
+						new boolean[unitType.tileHeight()][unitType.tileWidth()];
+				buildingDimmensions = fillArray(buildingDimmensions,false); 
+				hashMap.put(unitType,buildingDimmensions);				
+			}
+		}
+		
 		// use row by column convention
 		boolean[][] commandCenter = new boolean[4][6];
 		commandCenter = fillArray(commandCenter, false);
@@ -295,10 +380,10 @@ public class GameMaps {
 		starScience[0][4] = true;
 		starScience[0][5] = true;
 
-		hashMap.put(UnitType.Terran_Command_Center, commandCenter);
-		hashMap.put(UnitType.Terran_Factory, factory);
-		hashMap.put(UnitType.Terran_Starport, starScience);
-		hashMap.put(UnitType.Terran_Science_Facility, starScience);
+		hashMap.replace(UnitType.Terran_Command_Center, commandCenter);
+		hashMap.replace(UnitType.Terran_Factory, factory);
+		hashMap.replace(UnitType.Terran_Starport, starScience);
+		hashMap.replace(UnitType.Terran_Science_Facility, starScience);
 
 		return hashMap;  
 	}
@@ -704,8 +789,11 @@ public class GameMaps {
 	private void switchTiles(int row, int col, boolean[][] truefalse ) {
 		int height = truefalse.length;
 		int width = truefalse[0].length; 
+		
 		for (int i = 0; i < height; i++) {
+			
 			for (int j = 0; j < width; j++) {
+
 				buildableLocations[row + i][col + j] = truefalse[i][j];
 			}
 		}
@@ -723,7 +811,7 @@ public class GameMaps {
 					removeBuilding(unit);
 				}
 			}
-		}else {			
+		}else if((!unit.exists()) && unit.getType().isBuilding()) {			
 			removeBuilding(unit);
 		}
 		

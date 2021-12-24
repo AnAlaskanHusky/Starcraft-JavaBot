@@ -158,7 +158,7 @@ public class MacroEconomy {
 							if (buildOrder.getAssignedTile(orderPosition)==null) {
 								game.printf("Problem");
 							}
-							ConstructBuildings.pushWorker(game, self, buildOrder, orderPosition, gameMaps, strategy);
+							ConstructBuildings.pushWorkerToBuild(game, self, buildOrder, orderPosition, gameMaps, strategy);
 						}
 					}
 

@@ -10,6 +10,7 @@ public class GameStatus {
 	
 	// workers
 	private LinkedList<Integer> listOfWorkers = new LinkedList<Integer>();
+	private List<Integer> listOfScouts = new LinkedList<Integer>();
 	
 	private LinkedList<Integer> listOfGasBuildings = new LinkedList<Integer>();
 	
@@ -29,6 +30,10 @@ public class GameStatus {
 	public void addGasWorker(int gasBuildingID, int unitID) {
 		List<Integer> unitList = gasBuildingWorkerMap.get(gasBuildingID);
 		unitList.add(unitID);
+	}
+	
+	public void addScout(int unitID) {
+		listOfScouts.add(unitID); 
 	}
 	
 	public HashMap<Integer,List<Integer>> getGasBuildingWorkerMap() {
@@ -55,6 +60,10 @@ public class GameStatus {
 		//List<Integer> unitList = unitTypeListMap.get(buildingSource);
 		List<Integer> unitList = unitBuildingMap.get(unitType);
 		return unitList.size();
+	}
+	
+	public int getScout(int indexNumber) {
+		return listOfScouts.get(indexNumber); 
 	}
 	
 	public int getUnitID(UnitType unitType, int index){
@@ -192,6 +201,18 @@ public class GameStatus {
 	}
 	*/
 	
+	public boolean isScout(int unitID) {
+		if (listOfScouts.contains(unitID)) {
+			return true;
+		}else {
+			return false; 
+		}
+	}
+	
+	public int numberOfScouts() {
+		return listOfScouts.size();
+	}
+	
 	public void update(Unit unit) {
 		//if (isExpectedUnit(unit.getType())) {
 			
@@ -227,29 +248,33 @@ public class GameStatus {
 			
 			//int listPosition = unitTypeListMap.get(unitType).indexOf(unit.getID()); 
 			//unitTypeListMap.get(unitType).remove(listPosition);
-				for (int i = 0; i<unitTypeListMap.get(unitType).size(); i++) {
-					if (unitTypeListMap.get(unitType).get(i)==unit.getID()) {
-						unitTypeListMap.get(unitType).remove(i); 
-					}
+			for (int i = 0; i<unitTypeListMap.get(unitType).size(); i++) {
+				if (unitTypeListMap.get(unitType).get(i)==unit.getID()) {
+					unitTypeListMap.get(unitType).remove(i); 
 				}
+			}
+			
 				
-				
-				if (unitType.isWorker()) {
-					// check if worker was mining gas
-					removeGasWorker(unit.getID());
-				}else {
-					if (unitType.isBuilding()) {
-						int unitIndex = listOfBuildings.indexOf(unit.getID());
-						listOfBuildings.remove(unitIndex);					
+			if (unitType.isWorker()) {
+				// check if worker was mining gas
+				removeGasWorker(unit.getID());
+			}else {
+				if (unitType.isBuilding()) {
+					int unitIndex = listOfBuildings.indexOf(unit.getID());
+					listOfBuildings.remove(unitIndex);					
+					
+					if (unitType==UnitType.Terran_Refinery) {
+						// update gas building map
 						
-						if (unitType==UnitType.Terran_Refinery) {
-							// update gas building map
-							
-							// removing this as there are concerns it won't work. 
-							gasBuildingWorkerMap.remove(unit.getID());
-						}
-					}	
-				}
+						// removing this as there are concerns it won't work. 
+						gasBuildingWorkerMap.remove(unit.getID());
+					}
+				}	
+			}
+			
+			if (isScout(unit.getID())){
+				removeScout(unit.getID()); 
+			}
 			
 		}
 		
@@ -291,7 +316,9 @@ public class GameStatus {
 		}
 	}
 	
-	
+	public void removeScout(int unitID) {
+		listOfScouts = CodePattern.removeIntFromList(listOfScouts, unitID); 		
+	}
 
 	
 }

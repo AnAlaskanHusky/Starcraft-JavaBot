@@ -23,7 +23,8 @@ public class JavaBot1 extends DefaultBWListener {
     //private Reconnaissance reconnaissance  = new Reconnaissance (); 
     private Strategy strategy = new Strategy(); 
     
-    private Unit scout = null; 
+    private Unit scout = null;
+    private boolean pickedScout = false; 
     private boolean cycledFirstCommandCenter = false;  
     private int game_speed = 10; //25;
     
@@ -59,8 +60,8 @@ public class JavaBot1 extends DefaultBWListener {
     	System.out.println("Self ID: " + game.self().getID()); 
     	System.out.println("Neutral ID: " + game.neutral().getID()); 
     	
-    		
-    	
+    	System.out.println("Creep Colony Height: " + UnitType.Zerg_Creep_Colony.tileHeight());	
+    	System.out.println("Creep Colony Width: " + UnitType.Zerg_Creep_Colony.tileWidth());	
     }
 
     @Override
@@ -74,9 +75,18 @@ public class JavaBot1 extends DefaultBWListener {
         macroEconomyNew.maintain(game, gameStatus, gameMaps, buildOrder, strategy); 
         gameMaps.visualize(game, gameStatus);
         
+        game.drawTextScreen(20, 40, "Desired Number of Workers: " + macroEconomyNew.getDesiredNumberOfWorkers());
+        game.drawTextScreen(20, 50, "Total Workers: " + gameStatus.getWorkerNumbers());
+        game.drawTextScreen(20, 60, "Idle Workers: " + macroEconomyNew.numberOfIdleWorkers());
+        game.drawTextScreen(20, 70, "Map Width: " + game.mapWidth());
+        game.drawTextScreen(20, 80, "Map Height: " + game.mapHeight());
+        
+		//System.out.println("Number in Training: " + workersInTraining);
+		//System.out.println("New Training Requests: " + newTrainingRequests);
+        
         if (strategy.getScoutStatus() && 
         		!strategy.getReconnaissance().getInitialScoutStatus()) {
-    		strategy.getReconnaissance().initialScout(game,gameStatus, gameMaps);
+    		strategy.getReconnaissance().initialScout(game, gameStatus, gameMaps, buildOrder);
     		int unitID = strategy.getReconnaissance().getScout(0);
     		scout = game.getUnit(unitID);
     	}
@@ -112,16 +122,30 @@ public class JavaBot1 extends DefaultBWListener {
     	gameMaps.update(game, unit);
     	macroEconomyNew.update(game, gameMaps, gameStatus, unit);
     	strategy.update(game, gameStatus, gameMaps, unit);
+    	 
     	if (unit.getPlayer()==self) {
 
 	    	gameStatus.update(unit);
 	    	buildOrder.removeFromQueue(self, unit, gameStatus);
-    	
+	    		    	
+	    	
 	    	if (unit.getType()==UnitType.Terran_Command_Center) {
 	    		strategy.addBases(unit.getTilePosition());
 	    		cycledFirstCommandCenter = true; 
+	    		
+	    		
+		    	
 	    	}
-    	
+	    	if (pickedScout==false) {
+	    		
+		    	if (gameStatus.getWorkerNumbers()>0 && 
+		    			gameMaps.getSite(gameMaps.getStartingSite()).numberOfOwnBuildings()>0) {
+		    		strategy.getReconnaissance()
+		    		.pickInitialScout(game, gameStatus, gameMaps, buildOrder);
+		    		pickedScout = true; 
+		    	}
+	    	}
+	    	
 	    	if (gameStatus.getWorkerNumbers()>10){
 	    		if (strategy.getScoutStatus()==false){
 	    			strategy.setScoutStatus(true);
@@ -136,6 +160,8 @@ public class JavaBot1 extends DefaultBWListener {
 	    	}
 	    	
     	}
+    	
+    	
     	
 //    	if (cycledFirstCommandCenter) {
 //    		macroEconomy.update(game, gameStatus, unit);

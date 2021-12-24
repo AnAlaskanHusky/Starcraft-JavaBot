@@ -52,7 +52,7 @@ public class MacroEconomyNew {
 							if (buildOrder.getAssignedTile(orderPosition)==null) {
 								game.printf("Problem");
 							}
-							ConstructBuildings.pushWorker(game, self, buildOrder, orderPosition, gameMaps, strategy);
+							ConstructBuildings.pushWorkerToBuild(game, self, buildOrder, orderPosition, gameMaps, strategy);
 						}
 					}
 
@@ -292,11 +292,13 @@ public class MacroEconomyNew {
 			}
 		}
 		
+		/*
 		System.out.println("Desired: " + desiredGlobalNumberOfWorkers); 
 		System.out.println("Idle: " + numberOfIdleWorkers); 
-		System.out.println("Number of Workers" + gameStatus.getWorkerNumbers());
-		System.out.println("Number in Training" + workersInTraining);
+		System.out.println("Number of Workers: " + gameStatus.getWorkerNumbers());
+		System.out.println("Number in Training: " + workersInTraining);
 		System.out.println("New Training Requests: " + newTrainingRequests);
+		*/
 		int numOfGlobalAdditionalWorkersNeeded = desiredGlobalNumberOfWorkers - 
 				(gameStatus.getWorkerNumbers() + workersInTraining + newTrainingRequests); 
 		if (numOfGlobalAdditionalWorkersNeeded > 0) {
@@ -310,7 +312,9 @@ public class MacroEconomyNew {
 		
 	}
 	
-	
+	public int numberOfIdleWorkers() {
+		return numberOfIdleWorkers;
+	}
 	
 	public void setWorkerNumbersMax(int val) {
 		desiredMaxNumberOfWorkers = val;
