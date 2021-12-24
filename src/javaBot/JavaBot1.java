@@ -106,7 +106,7 @@ public class JavaBot1 extends DefaultBWListener {
     public void onUnitComplete(Unit unit) {
     	System.out.println("Unit Complete: " + unit.getID() + " " + unit.getType());
     	gameMaps.update(game, unit);
-    	macroEconomyNew.update(game, gameMaps, gameStatus, unit);
+    	macroEconomyNew.update(game, gameMaps, gameStatus, buildOrder, unit);
     	strategy.update(game, gameStatus, gameMaps, unit);
     	 
     	if (unit.getPlayer()==self) {
@@ -158,7 +158,7 @@ public class JavaBot1 extends DefaultBWListener {
     @Override
     public void onUnitDestroy(Unit unit) {
     	gameMaps.update(game, unit);
-    	macroEconomyNew.update(game, gameMaps, gameStatus, unit);
+    	macroEconomyNew.update(game, gameMaps, gameStatus, buildOrder, unit);
     	strategy.update(game, gameStatus, gameMaps, unit);
     	
     	if (unit.getPlayer()==self) {

@@ -11,6 +11,7 @@ import bwem.*;
 
 public class MacroEconomyNew {
 	
+	//private BuildOrder buildOrderNew = new BuildOrder(); 
 	
 	private boolean allowDistanceMining = false; 	
 	private int desiredMaxNumberOfWorkers = 100;
@@ -324,7 +325,8 @@ public class MacroEconomyNew {
 		desiredMaxNumberOfWorkers = val;
 	}
 	
-	public void update(Game game, GameMaps gameMaps, GameStatus gameStatus, Unit unit) {
+	public void update(Game game, GameMaps gameMaps, GameStatus gameStatus, BuildOrder buildOrder,
+			Unit unit) {
 		if (hasMacroEconomicValue(unit) && unit.getPlayer()==game.self()) {
 			if (unit.exists()) {
 				
@@ -339,6 +341,10 @@ public class MacroEconomyNew {
 				ownUnitIDToSiteMap.replace(unit.getID(),null);
 			}
 		}
+		
+		//if (unit.getType().supplyRequired()>0) {
+		//	maintainSupply(game,buildOrder,gameMaps);
+		//}
 	}
 	
 
