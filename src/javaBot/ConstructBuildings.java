@@ -33,7 +33,7 @@ public class ConstructBuildings {
 							builder.build(unitType, buildTile);
 							gameMaps.cancelReservation(builder.getType(),builder.getTilePosition());
 							//TilePosition baseTile = new TilePosition(buildTile.getX() - 4, buildTile.getY() - 1);
-							gameMaps.reserveSpace(unitType,buildTile);
+							gameMaps.occupySpace(unitType,buildTile);
 						}
 						break;
 					}
@@ -106,7 +106,7 @@ public class ConstructBuildings {
 			if (buildTile != null) {
 				buildOrder.assignWorker(orderPosition, workerID);
 				buildOrder.assignTile(orderPosition, buildTile);		
-				gameMaps.reserveSpace(unitType, buildTile); 
+				gameMaps.occupySpace(unitType, buildTile); 
 				worker.build(unitType,buildTile);
 				referenceSite.updateWorkerOnResourceStatus(workerID);
 				if (unitType.isRefinery()) {
@@ -178,7 +178,7 @@ public class ConstructBuildings {
 				if (newTile!=null) {
 					buildOrder.assignTile(orderPosition, newTile);					
 					worker.build(unitType,newTile);
-					gameMaps.reserveSpace(unitType, newTile);
+					gameMaps.occupySpace(unitType, newTile);
 				}
 			 }
 		 }

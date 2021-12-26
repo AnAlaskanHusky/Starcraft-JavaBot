@@ -128,39 +128,14 @@ public class Site {
 		int resourceID = resourceUnit.getID(); 
 		int workerID = worker.getID();
 		
-		
 		worker.gather(resourceUnit);
 				
-		
 		if(resourceUnit.getType().isMineralField()) {
 			SiteMicro.addWorkerToResourceMap(mineralIDToWorkerListsMap, workerIDToMineralIDMap, workerID, resourceID);
-			/*
-			if (!workerIDToMineralIDMap.containsKey(workerID)) {
-				
-					workerIDToMineralIDMap.put(workerID, resourceID);
-				
-			}else {
-				workerIDToMineralIDMap.replace(workerID, resourceID);
-			}
-				
-			List<Integer> workerIDList = mineralIDToWorkerListsMap.get(resourceID);
-			workerIDList.add(workerID);
-			mineralIDToWorkerListsMap.replace(resourceID, workerIDList);
-			*/
+			
 		}else if (resourceUnit.getType().isRefinery()) {
 			SiteMicro.addWorkerToResourceMap(gasIDToWorkerListsMap,workerIDToGasIDMap, workerID, resourceID);
-			/*if (!workerIDToGasIDMap.containsKey(workerID)) {
-				
-				workerIDToGasIDMap.put(workerID, resourceID);
 			
-			}else {
-				workerIDToGasIDMap.replace(workerID, resourceID);
-			}
-				
-			List<Integer> workerIDList = gasIDToWorkerListsMap.get(resourceID);
-			workerIDList.add(workerID);
-			gasIDToWorkerListsMap.replace(resourceID, workerIDList);
-			*/
 		}
 	}
 	
