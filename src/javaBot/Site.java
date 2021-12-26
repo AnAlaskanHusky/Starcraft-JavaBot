@@ -79,8 +79,9 @@ public class Site {
 		}else if (buildingType.isRefinery()) {
 			System.out.println("Refinery ID:" + buildingID); 
 			refineries = refineries + 1; 
-			// do refineries change building ID?
+			numberOfGasWorkers = numberOfGasWorkers + 1; 
 			
+			/*
 			List<Unit> unitList = building.getUnitsInRadius(150);
 			Unit unit; 
 			int distance = Integer.MAX_VALUE; 
@@ -95,7 +96,7 @@ public class Site {
 						builder = unit; 
 					}
 				} 
-			}
+			}			
 			
 			if (!gasIDToWorkerListsMap.containsKey(buildingID)) {
 				List<Integer> list = new LinkedList<Integer>();
@@ -108,7 +109,7 @@ public class Site {
 			}else {
 				workerIDToGasIDMap.put(builder.getID(),buildingID);
 			}
-			
+			*/
 			
 		}
 	}
@@ -127,11 +128,9 @@ public class Site {
 		int resourceID = resourceUnit.getID(); 
 		int workerID = worker.getID();
 		
-		if (!worker.isConstructing()) {
-			worker.gather(resourceUnit);
-		}else {
-			worker.gather(resourceUnit, true);
-		}
+		
+		worker.gather(resourceUnit);
+				
 		
 		if(resourceUnit.getType().isMineralField()) {
 			SiteMicro.addWorkerToResourceMap(mineralIDToWorkerListsMap, workerIDToMineralIDMap, workerID, resourceID);
