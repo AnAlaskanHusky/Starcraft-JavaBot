@@ -195,8 +195,8 @@ public class GameMaps {
 	
 	private boolean[][] getBuildLayout(UnitType unitType){
 		boolean[][] buildLayout = buildingSize.get(unitType).clone();	
-		System.out.println("Height: " + buildLayout.length + 
-		" " + "Width: " + buildLayout[0].length + " " + unitType);
+		//System.out.println("Height: " + buildLayout.length + 
+		//" " + "Width: " + buildLayout[0].length + " " + unitType);
 		return buildLayout;
 		/*
 		if (buildLayout != null) {
@@ -832,6 +832,7 @@ public class GameMaps {
 		int col0 = 0; 
 		int cols = 0; 
 		
+		/*
 		for (int i = 0; i < buildingList.size(); i++) {
 			unitType = game.getUnit(buildingList.get(i)).getType(); 
 			col0 = 32*game.getUnit(buildingList.get(i)).getTilePosition().getX();
@@ -841,6 +842,7 @@ public class GameMaps {
 			cols = 32*buildLayout[0].length;
 			game.drawBoxMap(col0,row0,col0+cols,row0+rows,Color.Cyan);
 		}
+		*/
 		
 		for (int i = 0; i<buildableLocations.length; i++) {
 			row0 = 32*i; 

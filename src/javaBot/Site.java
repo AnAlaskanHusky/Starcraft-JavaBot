@@ -77,9 +77,11 @@ public class Site {
 		}else if (buildingType.canProduce()) {
 			ownProductionFacilityMap.get(buildingType).add(buildingID); 
 		}else if (buildingType.isRefinery()) {
+			System.out.println("Refinery ID:" + buildingID); 
 			refineries = refineries + 1; 
 			// do refineries change building ID?
-			List<Unit> unitList = building.getUnitsInRadius(100);
+			
+			List<Unit> unitList = building.getUnitsInRadius(150);
 			Unit unit; 
 			int distance = Integer.MAX_VALUE; 
 			int minDistance = Integer.MAX_VALUE;
@@ -125,8 +127,15 @@ public class Site {
 		int resourceID = resourceUnit.getID(); 
 		int workerID = worker.getID();
 		
-		worker.gather(resourceUnit);
+		if (!worker.isConstructing()) {
+			worker.gather(resourceUnit);
+		}else {
+			worker.gather(resourceUnit, true);
+		}
+		
 		if(resourceUnit.getType().isMineralField()) {
+			SiteMicro.addWorkerToResourceMap(mineralIDToWorkerListsMap, workerIDToMineralIDMap, workerID, resourceID);
+			/*
 			if (!workerIDToMineralIDMap.containsKey(workerID)) {
 				
 					workerIDToMineralIDMap.put(workerID, resourceID);
@@ -138,8 +147,10 @@ public class Site {
 			List<Integer> workerIDList = mineralIDToWorkerListsMap.get(resourceID);
 			workerIDList.add(workerID);
 			mineralIDToWorkerListsMap.replace(resourceID, workerIDList);
+			*/
 		}else if (resourceUnit.getType().isRefinery()) {
-			if (!workerIDToGasIDMap.containsKey(workerID)) {
+			SiteMicro.addWorkerToResourceMap(gasIDToWorkerListsMap,workerIDToGasIDMap, workerID, resourceID);
+			/*if (!workerIDToGasIDMap.containsKey(workerID)) {
 				
 				workerIDToGasIDMap.put(workerID, resourceID);
 			
@@ -150,6 +161,22 @@ public class Site {
 			List<Integer> workerIDList = gasIDToWorkerListsMap.get(resourceID);
 			workerIDList.add(workerID);
 			gasIDToWorkerListsMap.replace(resourceID, workerIDList);
+			*/
+		}
+	}
+	
+	public void assignWorkerToRefinery(Game game, Unit worker, TilePosition tilePosition) {
+		List<Unit> unitList = game.getUnitsOnTile(tilePosition);
+		int workerID = worker.getID();
+		int resourceID; 
+		for (int i = 0; i < unitList.size(); i++) {
+			 
+			if (unitList.get(i).getType().isRefinery() || 
+					unitList.get(i).getType() == UnitType.Resource_Vespene_Geyser) {
+				resourceID = unitList.get(i).getID();
+				SiteMicro.addWorkerToResourceMap(gasIDToWorkerListsMap,workerIDToGasIDMap, workerID, resourceID);
+				break; 
+			}
 		}
 	}
 	
@@ -766,12 +793,6 @@ public class Site {
 			list.add(unit.getID()); 
 		}else {
 			list = CodePattern.removeIntFromList(list, unit.getID()); 
-			//for (int i = 0; i < list.size(); i++) {
-			//	if (list.get(i)==unit.getID()) {
-			//		list.remove(i); 
-			//		break; 
-			//	}
-			//}
 			
 		}
 		playerBuildingMap.replace(playerID, list);

@@ -1,9 +1,28 @@
 package javaBot;
 
+import bwapi.*;
 import java.util.*;
 
 public class SiteMicro {
-
 	
+	public static void addWorkerToResourceMap(HashMap<Integer,List<Integer>> resourceIDToWorkerListMap,
+			HashMap<Integer,Integer> workerIDToResourceMap, int workerID, int resourceID){
+		if (!workerIDToResourceMap.containsKey(workerID)) {			
+			workerIDToResourceMap.put(workerID, resourceID);		
+		}else {
+			workerIDToResourceMap.replace(workerID, resourceID);
+		}
+		
+		if(resourceIDToWorkerListMap.containsKey(resourceID)) {
+			List<Integer> workerIDList = resourceIDToWorkerListMap.get(resourceID);
+			workerIDList.add(workerID);
+			resourceIDToWorkerListMap.replace(resourceID, workerIDList);
+		}else {
+			List<Integer> workerIDList = new LinkedList<Integer>();
+			workerIDList.add(workerID); 
+			resourceIDToWorkerListMap.put(resourceID, workerIDList); 			
+		}
+		
+	}
 
 }

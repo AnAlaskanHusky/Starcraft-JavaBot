@@ -140,7 +140,12 @@ public class MacroEconomyNew {
 			// check own site.
 			site = gameMaps.getSite(i);
 			if (game.self().getID()==site.getOwnerID()) {
+				
 				siteNumber = site.getSiteNumber();
+				// remove
+				
+				// end remove
+				
 				numberOfIdleWorkers = numberOfIdleWorkers + site.getNumberOfIdleWorkers();
 				siteIDToNumberOfIdleWorkers.replace(siteNumber,site.getNumberOfIdleWorkers());
 				

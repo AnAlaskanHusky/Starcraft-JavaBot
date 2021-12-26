@@ -108,7 +108,10 @@ public class ConstructBuildings {
 				buildOrder.assignTile(orderPosition, buildTile);		
 				gameMaps.reserveSpace(unitType, buildTile); 
 				worker.build(unitType,buildTile);
-				referenceSite.updateWorkerOnResourceStatus(workerID); 
+				referenceSite.updateWorkerOnResourceStatus(workerID);
+				if (unitType.isRefinery()) {
+					referenceSite.assignWorkerToRefinery(game, worker, buildTile); 
+				}
 			}
 		}
 		
