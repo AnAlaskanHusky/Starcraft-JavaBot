@@ -51,6 +51,7 @@ public class GameMaps {
 		if (row < mapHeight && col < mapWidth) {
 			switchTiles(row, col, buildLayout);
 		}else {
+			System.out.println("UnitType: " + unit.getType()); 
 			System.out.println("Row: " + row + " Col: " + col);
 			System.out.println("Unit X: " + unit.getTilePosition().getX());
 			System.out.println("Unit Y: " + unit.getTilePosition().getY());
