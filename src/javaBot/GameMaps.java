@@ -472,9 +472,7 @@ public class GameMaps {
 		
 		int row = yTilePosition;		
 		int col = xTilePosition; 
-		//if (col==14) {
-		//	System.out.println(row); 
-		//}
+
 		if (!buildingType.isAddon()) {
 
 			boolean[][] buildLayout = getBuildLayout(buildingType);
@@ -699,8 +697,8 @@ public class GameMaps {
 			int cols = reservedLocations[0].length; 
 			for (int i = 0; i < rows; i++) {
 				for (int j = 0; j < cols; j++) {
-					if(reservedLocations[rows][cols]==unitID) {
-						reservedLocations[rows][cols] = -1;
+					if(reservedLocations[rows+i][cols+j]==unitID) {
+						reservedLocations[rows+i][cols+j] = -1;
 					}
 				}
 			}
@@ -763,15 +761,47 @@ public class GameMaps {
 	}
 
 	
+	public boolean reserved(TilePosition tilePosition, UnitType buildingType) {
+		if (tilePosition !=null) {
+			return reserved(tilePosition.getX(),tilePosition.getY(),buildingType);
+		}
+		return true; 
+	}
+	
 	public boolean reserved(int xTilePosition, int yTilePosition, UnitType buildingType) {
 		int row = yTilePosition;		
 		int col = xTilePosition; 
 		
-		if(reservedLocations[row][col]==-1) {
-			return false; 
-		}else {
-			return true;
+		boolean[][] buildLayout = getBuildLayout(buildingType);
+		int height = buildLayout.length;
+		int width = buildLayout[0].length; 
+		
+		for (int i = 0; i < height; i++) {			
+			for (int j = 0; j < width; j++) {
+				if(reservedLocations[row+i][col+j]>-1) {
+					return true; 
+				}							
+			}
 		}
+		
+		return false; 
+		
+	}
+	
+	public boolean reserved(int xTilePosition, int yTilePosition, UnitType buildingType, Unit builder) {
+		int row = yTilePosition;		
+		int col = xTilePosition; 
+		if (buildingType.isAddon()) {
+			int diffX = builder.getTilePosition().getX() + 4 - xTilePosition;
+			int diffY = builder.getTilePosition().getY() + 1 - yTilePosition;			
+
+			if (diffX == 0 && diffY == 0) {
+				return false; 
+			}else {
+				return reserved(xTilePosition, yTilePosition, buildingType.whatBuilds().getKey()); 
+			}
+		}		
+		return reserved(xTilePosition, yTilePosition, buildingType); 
 	}
 	
 	public int reservedBy(int xTilePosition, int yTilePosition) {

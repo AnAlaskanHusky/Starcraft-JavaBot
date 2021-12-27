@@ -68,18 +68,20 @@ public class FindBuildingTile {
 		           //System.out.println("Units In Way:" unitsInWay); 
 		           if (!unitsInWay) {
 	        		  UnitType builderType = builder.getType();
-	        		  if (gameMaps.isClear(i, j, buildingType, builder)) {
-			        	  if (builderType.isWorker()) {
-				        	 //System.out.println(i + " " + j);   
-				             return new TilePosition(i, j);
-			        	  }else {
-			        		  if (builderType.isBuilding()) {
-			        			 if (game.canBuildHere(new TilePosition(i-4, j-1), builderType)) {
-			        			 //if (builder.canLand(new TilePosition(i-4, j-1))) {
-			        				 return new TilePosition(i, j);
-			        			 }
-			        		  }	        		  
-			        	  }
+	        		  if (!gameMaps.reserved(i, j, buildingType, builder)) {
+		        		  if (gameMaps.isClear(i, j, buildingType, builder)) {
+				        	  if (builderType.isWorker()) {
+					        	 //System.out.println(i + " " + j);   
+					             return new TilePosition(i, j);
+				        	  }else {
+				        		  if (builderType.isBuilding()) {
+				        			 if (game.canBuildHere(new TilePosition(i-4, j-1), builderType)) {
+				        			 //if (builder.canLand(new TilePosition(i-4, j-1))) {
+				        				 return new TilePosition(i, j);
+				        			 }
+				        		  }	        		  
+				        	  }
+		        		  }
 	        		  }
 		           }
 		           // creep for Zerg
@@ -125,116 +127,17 @@ public class FindBuildingTile {
 				// expansion criteria
 				if ( game.getPlayer(playerID).isNeutral()){
 					if (game.isExplored(site.getLocation())){
-						if (gameMaps.isClear(siteLocation, UnitType.Terran_Command_Center)) {
-							bestLocation = site.getLocation();
-							break;
+						if(!gameMaps.reserved(siteLocation, UnitType.Terran_Command_Center)) {
+							if (gameMaps.isClear(siteLocation, UnitType.Terran_Command_Center)) {
+								bestLocation = site.getLocation();
+								break;
+							}
 						}
 					}					
 				}
 			}
 			return bestLocation;
-			
-		 	
-		 	
-		 	/*
-			List<Integer> siteLocations = gameMaps.getSortedSites();
-			List<TilePosition> baseLocations = new LinkedList(); 
-			for (int i = 0; i < siteLocations.size(); i++) {
-				baseLocations.add(gameMaps.getSite(siteLocations.get(i)).getLocation()); 
-			}
-			 
 
-			
-			int xPos = 0;
-			int xPosGraph = 0; 
-			int yPos = 0;
-			int yPosGraph = 0; 
-			
-			int radius = 320;
-			int mineralFields = 0; 
-			int gasFields = 0;
-			int failCriteria = 0;
-			for (int i = 0; i<baseLocations.size();i++) {
-				xPos = baseLocations.get(i).getX();
-				xPosGraph = 32*xPos; 
-				yPos = baseLocations.get(i).getY();
-				yPosGraph = 32*yPos; 
-				// seeing stuff that you shouldn't? 
-				List<Unit> unitList = game.getUnitsInRadius(xPosGraph, yPosGraph, radius);
-				
-				//game.drawCircle(CoordinateType.Map,xPosGraph,yPosGraph,radius+5,Color.White);	
-				game.drawCircleMap(xPosGraph, yPosGraph, radius+5, Color.White);
-				// check resources at location 
-				mineralFields = 0; 
-				gasFields = 0; 
-				failCriteria = 0; 
-				
-				
-				if (!game.isExplored(baseLocations.get(i))){
-					continue; 
-				}
-				
-				for (int j=0; j<unitList.size();j++) {
-					
-					if(unitList.get(j).getType()==UnitType.Resource_Mineral_Field ||
-							unitList.get(j).getType()==UnitType.Resource_Mineral_Field_Type_2 ||
-							unitList.get(j).getType()==UnitType.Resource_Mineral_Field_Type_3) {
-						mineralFields = mineralFields + 1; 
-					}else {
-						if(unitList.get(j).getType()==UnitType.Resource_Vespene_Geyser) {
-							if(unitList.get(j).getResources()>500) {
-								gasFields = gasFields + 1; 
-							}
-							
-						}
-					}	
-				
-					// how to assume area is fine? 
-					
-				}
-				
-				// if no available resources, skip area
-				if (game.elapsedTime()>900)	{
-					if (mineralFields < 3 && gasFields == 0) {
-						failCriteria = failCriteria + 1; 
-						continue; 
-					}
-				}
-				
-				for (int j = 0; j< unitList.size(); j++) {
-					
-					  
-					if (unitList.get(j).getPlayer()!=game.self()) {
-						if (!unitList.get(j).getPlayer().isNeutral()) {
-							// if enemy is in radius, skip candidate...
-							failCriteria = failCriteria + 1; 
-							break; 
-						}
-					}else {
-						// if we've expanded here, pick next spot.
-						if (unitList.get(j).getType()==UnitType.Terran_Command_Center) {
-							failCriteria = failCriteria + 1; 
-							break; 					
-						}
-					}
-				}
-				
-				if (!gameMaps.isClear(xPos, yPos, UnitType.Terran_Command_Center)) {
-					failCriteria = failCriteria + 1; 
-				}
-				
-				if (failCriteria == 0) {
-					
-					bestLocation = baseLocations.get(i); 
-					break; 
-				}
-			}   
-			   
-			if (bestLocation==null) {
-				
-			}
-			return bestLocation; 
-			*/
 		}
 	 
 	 
@@ -247,9 +150,11 @@ public class FindBuildingTile {
 			 if(site.getOwnerID()==game.self().getID()) {
 				 if (site.getNumberOfGasGeysers() - site.getNumberOfRefineries()> 0){
 					 TilePosition tilePosition = site.getFreeGeyserPosition(game); 
-					 if (gameMaps.isClear(tilePosition, UnitType.Terran_Refinery)) {
+					 if(!gameMaps.reserved(tilePosition, UnitType.Terran_Refinery)) {
+					 	if (gameMaps.isClear(tilePosition, UnitType.Terran_Refinery)) {
 			    	   		return tilePosition;
-			    	   }
+					 	}
+					 }
 				 }
 			 }
 		 }else {
@@ -260,31 +165,18 @@ public class FindBuildingTile {
 					 if(site.getOwnerID()==game.self().getID()) {
 						 if (site.getNumberOfGasGeysers() - site.getNumberOfRefineries()> 0){
 							 TilePosition tilePosition = site.getFreeGeyserPosition(game); 
-							 if (gameMaps.isClear(tilePosition, UnitType.Terran_Refinery)) {
+							 if(!gameMaps.reserved(tilePosition, UnitType.Terran_Refinery)) {
+							 	if (gameMaps.isClear(tilePosition, UnitType.Terran_Refinery)) {
 					    	   		return tilePosition;
 					    	   }
+							 }
 						 }
 					 }
 				 }
 				 
 			 }
 		 }
-		 /*
-		 for (Unit selfUnits : game.self().getUnits()) {
-			 if (selfUnits.getType()==UnitType.Terran_Command_Center) {
-				 for (Unit n : game.getUnitsInRadius(selfUnits.getPosition(), 320)) {
-				       if ((n.getType() == UnitType.Resource_Vespene_Geyser)) {
-					            
-				    	   if (gameMaps.isClear(n.getTilePosition(),
-				    			   UnitType.Terran_Refinery)) {
-				    	   		return n.getTilePosition();
-				    	   }
-		    	   		}							 
-				 }
-				 
-			 }
-		 }
-		 */
+
 		 buildOrder.removeFromQueue(UnitType.Terran_Refinery);
 		 
 		 return null; 
