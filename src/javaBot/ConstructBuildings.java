@@ -31,8 +31,9 @@ public class ConstructBuildings {
 							builder.buildAddon(unitType);
 						}else {
 							builder.build(unitType, buildTile);
-							gameMaps.cancelReservation(builder.getType(),builder.getTilePosition());
+							gameMaps.cancelOccupation(builder.getType(),builder.getTilePosition());
 							//TilePosition baseTile = new TilePosition(buildTile.getX() - 4, buildTile.getY() - 1);
+							gameMaps.reserveSpace(unitType, buildTile, builderID);
 							gameMaps.occupySpace(unitType,buildTile);
 						}
 						break;
@@ -107,6 +108,7 @@ public class ConstructBuildings {
 				buildOrder.assignWorker(orderPosition, workerID);
 				buildOrder.assignTile(orderPosition, buildTile);		
 				gameMaps.occupySpace(unitType, buildTile); 
+				gameMaps.reserveSpace(unitType, buildTile, workerID);
 				worker.build(unitType,buildTile);
 				referenceSite.updateWorkerOnResourceStatus(workerID);
 				if (unitType.isRefinery()) {
@@ -158,26 +160,23 @@ public class ConstructBuildings {
 		 }else{
 			 if(!worker.isConstructing() && !worker.isMoving()) {
 				TilePosition oldTile = buildOrder.getAssignedTile(orderPosition);
-				gameMaps.cancelReservation(unitType,oldTile);
+				gameMaps.cancelOccupation(unitType,oldTile);
 				TilePosition newTile = null; 
 				if (!worker.getType().isBuilding()) {
 					TilePosition aroundPosition = 
 							gameMaps.getSite(buildOrder.getBuildingSiteNumber(orderPosition)).getLocation(); 
 					newTile = FindBuildingTile.getBuildTile(game, worker, unitType, aroundPosition, 
 							gameMaps, strategy, buildOrder);
-					//buildOrder.assignTile(orderPosition, newTile);
-					//worker.build(unitType,newTile);
 				}else {
 					newTile = FindBuildingTile.getBuildTile(game, worker, unitType, worker.getTilePosition(), gameMaps, strategy,
 							buildOrder);
-					//buildOrder.assignTile(orderPosition, newTile);					
-					//worker.build(unitType,newTile);
-					//TilePosition baseTile = new TilePosition(newTile.getX() - 4, newTile.getY() - 1);	
 				}
 				
 				if (newTile!=null) {
 					buildOrder.assignTile(orderPosition, newTile);					
 					worker.build(unitType,newTile);
+					gameMaps.cancelReservation(unitType, oldTile);
+					gameMaps.reserveSpace(unitType, newTile, workerID);
 					gameMaps.occupySpace(unitType, newTile);
 				}
 			 }

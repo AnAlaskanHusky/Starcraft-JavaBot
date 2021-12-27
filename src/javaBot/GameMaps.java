@@ -53,8 +53,10 @@ public class GameMaps {
 		}else {
 			System.out.println("UnitType: " + unit.getType()); 
 			System.out.println("Row: " + row + " Col: " + col);
-			System.out.println("Unit X: " + unit.getTilePosition().getX());
-			System.out.println("Unit Y: " + unit.getTilePosition().getY());
+			System.out.println("Unit Tile X: " + unit.getTilePosition().getX() + " Unit Tile Y: " + unit.getTilePosition().getY());
+			System.out.println("Unit X: " + unit.getPosition().getX() + " Unit Y: " + unit.getPosition().getY());
+			System.out.println("Unit 32*X: " + (32*unit.getPosition().getX()));
+			System.out.println(" Unit 32*Y: " + (32*unit.getPosition().getY()));
 		}
 		
 	}	
@@ -82,7 +84,7 @@ public class GameMaps {
 		 
 	};  
 	
-	public void cancelReservation(UnitType unitType, TilePosition tilePosition) {
+	public void cancelOccupation(UnitType unitType, TilePosition tilePosition) {
 		//if (unitType != null) {
 			if (!unitType.isAddon()) {
 				int x = tilePosition.getX();
@@ -105,6 +107,20 @@ public class GameMaps {
 				switchTiles(row, col, buildLayout);
 			}
 		//}
+	}
+	
+	public void cancelReservation(UnitType unitType, TilePosition tilePosition) {
+		
+		boolean[][] buildLayout = getBuildLayout(unitType);
+		int row = tilePosition.getY(); 
+		int col = tilePosition.getX(); 
+		int height = buildLayout.length;
+		int width = buildLayout[0].length; 
+		for (int i = 0; i < height; i++) {			
+			for (int j = 0; j < width; j++) {				
+				reservedLocations[row + i][col + j] = -1;							
+			}
+		}
 	}
 	
 	public int closestSite(Unit unit) {
@@ -559,6 +575,10 @@ public class GameMaps {
 		return true;
 	}
 	
+	public void occupySpace(Unit unit) {
+		occupySpace(unit.getType(),unit.getTilePosition()); 
+	}
+	
 	public void occupySpace(UnitType unitType, TilePosition tilePosition) {
 		if (!unitType.isAddon()) {	
 			int x = tilePosition.getX();
@@ -660,6 +680,33 @@ public class GameMaps {
 		//
 	}
 	
+		
+	private void removeReservation(int row, int col, boolean[][] truefalse) {
+		int height = truefalse.length;
+		int width = truefalse[0].length; 
+		for (int i = 0; i < height; i++) {			
+			for (int j = 0; j < width; j++) {
+				reservedLocations[row + i][col + j] = -1;
+			}
+		}
+	}
+	
+	public void removeReservationByUnit(Unit unit) {
+		
+		if (unit.canBuild() || unit.canBuildAddon()) {
+			int unitID = unit.getID(); 
+			int rows = reservedLocations.length;
+			int cols = reservedLocations[0].length; 
+			for (int i = 0; i < rows; i++) {
+				for (int j = 0; j < cols; j++) {
+					if(reservedLocations[rows][cols]==unitID) {
+						reservedLocations[rows][cols] = -1;
+					}
+				}
+			}
+		}
+	}	
+	
 	public void reserveLine(TilePosition tilePosition1, TilePosition tilePosition2) {
 		int x1 = tilePosition1.getX();
 		int y1 = tilePosition1.getY(); 
@@ -705,6 +752,16 @@ public class GameMaps {
 			
 		}
 	}
+
+	private void removeUsedReservation(Unit unit){
+		if (unit.getType().isBuilding()) {
+			boolean[][] buildLayout = getBuildLayout(unit.getType());
+			int col = unit.getTilePosition().getX();
+			int row = unit.getTilePosition().getY();
+			removeReservation(row, col, buildLayout); 
+		}
+	}
+
 	
 	public boolean reserved(int xTilePosition, int yTilePosition, UnitType buildingType) {
 		int row = yTilePosition;		
@@ -844,19 +901,30 @@ public class GameMaps {
 	
 	public void update(Game game, Unit unit) {
 		//Unit unit = game.getUnit(unitID);
-		 
-		if (unit.exists() && unit.getType().isBuilding()) {			
-			if (unit.getType()!=UnitType.Resource_Vespene_Geyser) {
-				if (!unit.isLifted()) {
-					addBuilding(unit);
-				}else {
-					removeBuilding(unit);
+		//removeReservationByUnit;
+		if (unit.exists()) {
+			if(unit.getType().isBuilding()) {
+				
+				if (unit.getPlayer()==game.self()) {
+					removeUsedReservation(unit); 
+				}
+				if (unit.getType()!=UnitType.Resource_Vespene_Geyser) {
+					if (!unit.isLifted()) {
+						addBuilding(unit);
+					}else {
+						removeBuilding(unit);
+					}
 				}
 			}
-		}else if((!unit.exists()) && unit.getType().isBuilding()) {			
-			removeBuilding(unit);
+		}else {
+			if (unit.getPlayer()==game.self()) {
+				removeReservationByUnit(unit);
+			}
+			
+			if(unit.getType().isBuilding()) {
+				removeBuilding(unit);
+			}
 		}
-		
 		
 		if (unit.exists()) {
 			if (MacroEconomyNew.hasMacroEconomicValue(unit)) {				
@@ -886,18 +954,6 @@ public class GameMaps {
 		int col0 = 0; 
 		int cols = 0; 
 		
-		/*
-		for (int i = 0; i < buildingList.size(); i++) {
-			unitType = game.getUnit(buildingList.get(i)).getType(); 
-			col0 = 32*game.getUnit(buildingList.get(i)).getTilePosition().getX();
-			row0 = 32*game.getUnit(buildingList.get(i)).getTilePosition().getY();
-			boolean[][] buildLayout = getBuildLayout(unitType); 
-			rows = 32*buildLayout.length; 
-			cols = 32*buildLayout[0].length;
-			game.drawBoxMap(col0,row0,col0+cols,row0+rows,Color.Cyan);
-		}
-		*/
-		
 		for (int i = 0; i<buildableLocations.length; i++) {
 			row0 = 32*i; 
 			for (int j = 0; j<buildableLocations[0].length; j++) {
@@ -905,6 +961,10 @@ public class GameMaps {
 				if (buildableLocations[i][j] == false) {
 					
 					game.drawBoxMap(col0,row0,col0+32,row0+32,Color.White);
+				}
+				
+				if (reservedLocations[i][j]!=-1) {
+					game.drawCircleMap(col0, row0, 10, Color.Cyan);
 				}
 			}
 		}
