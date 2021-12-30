@@ -4,6 +4,8 @@ import bwapi.*;
 import bwem.Neutral;
 import bwta.BWTA;
 import bwta.BaseLocation;
+
+import botMath.*; 
 //import bwapi.DefaultBWListener;
 //import bwapi.Game;
 //import bwapi.Player;
@@ -30,6 +32,7 @@ public class JavaBot1 extends DefaultBWListener {
     
     @Override
     public void onStart() {
+    	
         //BWTA.readMap(game);
         //BWTA.analyze();
     	
@@ -182,7 +185,7 @@ public class JavaBot1 extends DefaultBWListener {
     }
     
     
-    public static void main(String[] args) {
-        new JavaBot1().run();
+    public static void main(String[] args) {  
+    	new JavaBot1().run();
     }
 }
