@@ -76,8 +76,9 @@ public class FindBuildingTile {
 				        	  }else {
 				        		  if (builderType.isBuilding()) {
 				        			 if (game.canBuildHere(new TilePosition(i-4, j-1), builderType)) {
-				        			 //if (builder.canLand(new TilePosition(i-4, j-1))) {
-				        				 return new TilePosition(i, j);
+				        				 if (!game.hasCreep(new TilePosition(i-4, j-1))) {
+				        					 return new TilePosition(i, j);
+				        				 }
 				        			 }
 				        		  }	        		  
 				        	  }
@@ -110,8 +111,7 @@ public class FindBuildingTile {
 	
 	 private static TilePosition getExpansionTile(Game game, 
 				GameMaps gameMaps, Strategy strategy, Unit builder) {
-				
-			
+							
 		 	TilePosition bestLocation = null;
 			//find Base Locations
 			
@@ -127,10 +127,12 @@ public class FindBuildingTile {
 				// expansion criteria
 				if ( game.getPlayer(playerID).isNeutral()){
 					if (game.isExplored(site.getLocation())){
-						if(!gameMaps.reserved(siteLocation, UnitType.Terran_Command_Center)) {
-							if (gameMaps.isClear(siteLocation, UnitType.Terran_Command_Center)) {
-								bestLocation = site.getLocation();
-								break;
+						if (noCreepBlockage(game, gameMaps, UnitType.Terran_Command_Center, siteLocation)) {
+							if(!gameMaps.reserved(siteLocation, UnitType.Terran_Command_Center)) {
+								if (gameMaps.isClear(siteLocation, UnitType.Terran_Command_Center)) {
+									bestLocation = site.getLocation();
+									break;
+								}
 							}
 						}
 					}					
@@ -182,5 +184,21 @@ public class FindBuildingTile {
 		 return null; 
 	 }
 	
-	
+	 private static boolean noCreepBlockage(Game game, GameMaps gameMaps, UnitType unitType, TilePosition tilePosition) {
+		 boolean[][] buildLayout = gameMaps.getBuildLayout(unitType);
+		 int col = tilePosition.getX();
+		 int row = tilePosition.getY(); 
+		 
+		 for (int i = 0; i < buildLayout.length; i++) {
+			 row = row + i; 
+			 for (int j = 0; j < buildLayout[0].length; j++) {
+				 col = col + j; 
+				 if (game.hasCreep(col,row)) {
+					 return false; 
+				 }					 
+			 }
+		 }
+		 
+		 return true; 
+	 }
 }

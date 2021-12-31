@@ -218,26 +218,11 @@ public class GameMaps {
 		return null; 
 	}
 	
-	private boolean[][] getBuildLayout(UnitType unitType){
+	public boolean[][] getBuildLayout(UnitType unitType){
 		boolean[][] buildLayout = buildingSize.get(unitType).clone();	
 		System.out.println("Height: " + buildLayout.length + 
 		" " + "Width: " + buildLayout[0].length + " " + unitType);
-		return buildLayout;
-		/*
-		if (buildLayout != null) {
-			return buildLayout; 
-		}else {
-			int height = unitType.tileHeight();
-			int width = unitType.tileWidth();
-			buildLayout = new boolean[height][width];
-			for (int i = 0; i < height; i++) {
-				for (int j = 0; j < width; j++) {
-					buildLayout[i][j] = false; 
-				}
-			}
-			return buildLayout; 
-		}
-		*/				
+		return buildLayout.clone();
 	}
 	
 	public bwem.BWMap getBWMap(){
