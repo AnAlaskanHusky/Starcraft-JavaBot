@@ -984,20 +984,40 @@ public class GameMaps {
 			}
 		}
 		
-		 Unit worker; 
-	        int workerID; 
-	        for (int i = 0; i < game.self().getUnits().size(); i++) {
-	        	worker = game.self().getUnits().get(i);
-	        	if (worker.getType().isWorker()) {
-	        		workerID = worker.getID(); 
-		        	if (game.getUnit(workerID).isGatheringGas()) {
-						Unit gasWorker = game.getUnit(workerID);
-						
-						game.drawCircleMap(gasWorker.getPosition(), 10, Color.Red);
-						
-					}
-	        	}
-	        }
+		Unit worker; 
+        int workerID; 
+        for (int i = 0; i < game.self().getUnits().size(); i++) {
+        	worker = game.self().getUnits().get(i);
+        	if (worker.getType().isWorker()) {
+        		workerID = worker.getID(); 
+	        	if (game.getUnit(workerID).isGatheringGas()) {
+					Unit gasWorker = game.getUnit(workerID);
+					
+					game.drawCircleMap(gasWorker.getPosition(), 10, Color.Red);
+					
+				}
+        	}
+        }
+	    int selfID = game.self().getID();
+	    int neutralID = game.neutral().getID(); 
+	    String owner; 
+        Site site; 
+        for (int i = 0; i < siteList.size(); i++) {
+        	site = siteList.get(i); 
+        	if (site.getOwnerID()==selfID) {
+        		owner = "self"; 
+        	}else if (site.getOwnerID()==neutralID) {
+        		owner = "neutral";
+        	}else {
+        		owner = "unknown";
+        	}
+            game.drawTextScreen(500, (40+ 10*(i+1)), "Site " + site.getSiteNumber() + ": " + owner);
+            //game.drawTextScreen(120, 50, );
+            //game.drawTextScreen(120, 60, );
+            //game.drawTextScreen(120, 70, );
+            //game.drawTextScreen(120, 80, );
+        }
+	        
 	}
 	
 	
