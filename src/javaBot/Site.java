@@ -281,6 +281,10 @@ public class Site {
 		return siteNumber; 
 	}
 	
+	public int getWorker(int place) {
+		return workersList.get(place); 
+	}
+	
 	public List<Integer> idleWorkersList(){
 		return idleWorkersList; 
 	}
@@ -373,6 +377,7 @@ public class Site {
 		for (int i = 0; i < workersList.size(); i++) {
 			workerID = workersList.get(i); 
 			if (game.getUnit(workerID).isIdle()) {
+				boolean assigned = false; 
 				if (refineries>0) {
 					if (desiredNumberOfGasWorkers > numberOfGasWorkers) {
 						//gasIDToWorkerListsMap
@@ -397,7 +402,9 @@ public class Site {
 						}
 					}
 					
-				}else if(mineralPatches.size() > 0){
+				}
+				
+				if(mineralPatches.size() > 0){
 					if (desiredNumberOfMineralWorkers > numberOfMineralWorkers) {
 						//mineralIDToWorkerListsMap
 						int assignedWorkers = Integer.MAX_VALUE;
@@ -421,10 +428,8 @@ public class Site {
 						}
 						
 					}
-				}else {
-					System.out.println("Site " + siteNumber + ": Added Idle Worker");
-					idleWorkersList.add(workerID); 
 				}
+									
 			}//else {
 			//	idleWorkersList = CodePattern.removeIntFromList(idleWorkersList, workerID);
 				//idleWorkersList.add(workerID); 
@@ -432,6 +437,7 @@ public class Site {
 			
 			if (game.getUnit(workerID).isIdle()) {
 				if (!idleWorkersList.contains(workerID)) {
+					System.out.println("Site " + siteNumber + ": Added Idle Worker " + workerID);
 					idleWorkersList.add(workerID);
 				}
 				 
@@ -817,10 +823,12 @@ public class Site {
 	
 	public void updateWorkerOnResourceStatus(int unitID) {
 		if(workerIDToGasIDMap.containsKey(unitID)) {
+			numberOfGasWorkers = numberOfGasWorkers - 1; 
 			if (workerIDToGasIDMap.get(unitID)!=null) {
 				CodePattern.removeIntFromHashMaps(workerIDToGasIDMap, gasIDToWorkerListsMap, unitID);
 			}
 		}else if(workerIDToMineralIDMap.containsKey(unitID)) {
+			numberOfMineralWorkers = numberOfMineralWorkers - 1; 
 			if (workerIDToMineralIDMap.get(unitID)!=null) {
 				CodePattern.removeIntFromHashMaps(workerIDToMineralIDMap, mineralIDToWorkerListsMap, unitID);
 			}

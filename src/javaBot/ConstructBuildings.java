@@ -105,6 +105,7 @@ public class ConstructBuildings {
 			// save build Tile and Worker ID
 					
 			if (buildTile != null) {
+				site.updateWorkerOnResourceStatus(workerID);
 				buildOrder.assignWorker(orderPosition, workerID);
 				buildOrder.assignTile(orderPosition, buildTile);		
 				gameMaps.occupySpace(unitType, buildTile); 

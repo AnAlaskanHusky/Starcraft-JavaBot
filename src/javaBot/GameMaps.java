@@ -47,7 +47,7 @@ public class GameMaps {
 		int height = buildLayout.length;
 		int width = buildLayout[0].length; 
 		
-		System.out.println("Row: " + row + " Col: " + col);
+		//System.out.println("Row: " + row + " Col: " + col);
 		if (row < mapHeight && col < mapWidth) {
 			switchTiles(row, col, buildLayout);
 		}else {
@@ -220,8 +220,8 @@ public class GameMaps {
 	
 	public boolean[][] getBuildLayout(UnitType unitType){
 		boolean[][] buildLayout = buildingSize.get(unitType).clone();	
-		System.out.println("Height: " + buildLayout.length + 
-		" " + "Width: " + buildLayout[0].length + " " + unitType);
+		//System.out.println("Height: " + buildLayout.length + 
+		//" " + "Width: " + buildLayout[0].length + " " + unitType);
 		return buildLayout.clone();
 	}
 	
@@ -762,10 +762,14 @@ public class GameMaps {
 		int width = buildLayout[0].length; 
 		
 		for (int i = 0; i < height; i++) {			
-			for (int j = 0; j < width; j++) {
-				if(reservedLocations[row+i][col+j]>-1) {
-					return true; 
-				}							
+			if (row+i < mapHeight) {
+				for (int j = 0; j < width; j++) {
+					if(col+j < mapWidth) {
+						if(reservedLocations[row+i][col+j]>-1) {
+							return true; 
+						}
+					}
+				}
 			}
 		}
 		
@@ -1012,6 +1016,26 @@ public class GameMaps {
         		owner = "unknown";
         	}
             game.drawTextScreen(500, (40+ 10*(i+1)), "Site " + site.getSiteNumber() + ": " + owner);
+            String activity; 
+            if (site.getSiteNumber()==startingSite) {
+            	for(int j = 0; j < site.getNumberOfWorkers(); j++) {
+            		if(game.getUnit(site.getWorker(j)).isGatheringGas()) {
+            			activity = "gas";
+            		}else if(game.getUnit(site.getWorker(j)).isGatheringMinerals()) {
+            			activity = "minerals";
+            		}else if(game.getUnit(site.getWorker(j)).isConstructing()) {
+            			activity = "building"; 
+            		}else if (game.getUnit(site.getWorker(j)).isIdle()){
+            			activity = "idle"; 
+            		}else{
+            			activity = "unknown";              					
+            		}           		
+            		
+            		game.drawTextScreen(350, (10+ 10*(j+1)), "Worker " + site.getWorker(j) + ": " + activity);
+            		game.drawCircleMap(game.getUnit(site.getWorker(j)).getPosition(), 12, Color.Cyan);
+            	}
+            	
+            }
             //game.drawTextScreen(120, 50, );
             //game.drawTextScreen(120, 60, );
             //game.drawTextScreen(120, 70, );
