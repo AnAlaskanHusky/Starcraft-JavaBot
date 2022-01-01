@@ -21,6 +21,9 @@ public class GameMaps {
     private int startingSite = -1; 
     private int mapHeight = 0; 
     private int mapWidth = 0; 
+    private int neutralID; 
+    private int selfID;
+    
 	// buildable Location Map uses Matrix Convention 
 	private boolean[][] buildableLocations; 
 	private int[][] reservedLocations;
@@ -301,7 +304,10 @@ public class GameMaps {
 		reservedLocations = new int[game.mapHeight()][game.mapWidth()];
 		groundInfluence = new int[game.mapHeight()][game.mapWidth()];
 		airInfluence = new int[game.mapHeight()][game.mapWidth()];
-
+		
+		selfID = game.self().getID(); 
+		neutralID = game.neutral().getID();
+		
 		int x = 0; 
 		int y = 0; 
 		
@@ -556,6 +562,19 @@ public class GameMaps {
 		}
 		
 		return true;
+	}
+	
+	public int numberOfExploredNeutralSites(Game game) {
+		int counter = 0;
+		
+		for (int i = 0; i < siteList.size(); i++) {
+			if (siteList.get(i).getOwnerID()==neutralID) {
+				if (game.isExplored(siteList.get(i).getLocation())) {
+					counter = counter + 1; 
+				}
+			}
+		}				
+		return counter; 
 	}
 	
 	public void occupySpace(Unit unit) {

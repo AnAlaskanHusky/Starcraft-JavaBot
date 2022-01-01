@@ -150,6 +150,16 @@ public class BuildOrder {
 		return unitSupply[indexLocation];
 	}
 	
+	public boolean inBuildingQueue(UnitType unitType) {
+		for (int i = 0; i < buildingQueue.length; i++) {
+			if (buildingQueue[i]==unitType){
+				return true; 
+			}
+		}
+		
+		return false; 
+	}
+	
 	public void initializeBuildOrder(String filePath, int siteNumber){
 		//String filePath = "src/buildOrderList/1_test.txt";
 		//String filePath = "src/buildOrderList/2_addOnTest.txt";

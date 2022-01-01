@@ -186,8 +186,18 @@ public class MacroEconomyNew {
 								, site.getSiteNumber());
 						
 					}
+					
+					
+					if (site.getNumberOfMineralPatches()<3) {
+						if(gameMaps.numberOfExploredNeutralSites(game)>0) {
+							if (!buildOrder.inBuildingQueue(UnitType.Terran_Command_Center)) {
+								buildOrder.addToQueue(UnitType.Terran_Command_Center, 0, gameMaps.getStartingSite());								
+							}
+						}
+					}
+					
 				}
-			};
+			}
 		}
 		
 		executeBuildingOrder(game, gameStatus, buildOrder, gameMaps, strategy);

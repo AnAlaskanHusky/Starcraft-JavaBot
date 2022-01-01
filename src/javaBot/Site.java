@@ -11,6 +11,7 @@ public class Site {
 	private TilePosition location = null; 
 	private Region region = null; 
 	private int siteNumber = -1; 
+	boolean explored = false; 
 	private boolean walkable = true; 
 	
 	// resources and workers
@@ -360,6 +361,10 @@ public class Site {
 		}
 		
 		return false; 
+	}
+	
+	public boolean isExplored() {
+		return explored; 
 	}
 	
 	public boolean isWalkable() {
@@ -742,8 +747,12 @@ public class Site {
 			}
 		}else if (unit.getPlayer().isNeutral()) {
 			if (unitType.isMineralField()) {
-				mineralPatches.add(unitID); 
-				mineralIDToWorkerListsMap.put(unitID, new LinkedList<Integer>()); 
+				if (unit.exists()) {
+					mineralPatches.add(unitID); 
+					mineralIDToWorkerListsMap.put(unitID, new LinkedList<Integer>());
+				}else {
+					CodePattern.removeIntFromList(mineralPatches, unitID);
+				}
 			}else if (unitType==UnitType.Resource_Vespene_Geyser ){
 				gasGeysers.add(unitID);
 				//if (!gasIDToWorkerListsMap.containsKey(unitID)) {
@@ -764,6 +773,10 @@ public class Site {
 		}
 	}
 	
+	public void updateExplored() {
+		explored = true; 
+	}
+	
 	private void updatePlayerBuildingMap(Game game, Unit unit) {
 		List<Integer> list; 
 		int playerID = unit.getPlayer().getID(); 
@@ -779,7 +792,6 @@ public class Site {
 	}
 	
 	public void updateResourceCount(Game game) {
-		
 		
 		Unit resource; 
 		int gasCount = 0; 
