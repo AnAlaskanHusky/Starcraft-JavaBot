@@ -1,4 +1,6 @@
 package javaBot;
+
+import war.*; 
 import bwapi.*;
 import bwta.*; 
 import java.util.*;
@@ -14,6 +16,7 @@ public class Strategy {
 	
 	private int playerID = -1; 
 	private int numOfEnemies = 0; 
+	private Military military = new  Military();  
 	//private MacroEconomyNew macroEconomyNew
 	
 	private boolean buildWorkers = true; 
@@ -133,6 +136,7 @@ public class Strategy {
 		System.out.println(mapFileName);
 		analyzeMapName(mapFileName);
 		
+		military.initialize(game); 		
 	}
 	
 	public void monitor(Game game, GameMaps gameMaps, GameStatus gameStatus) {
@@ -190,18 +194,8 @@ public class Strategy {
 	
 	public void update(Game game, GameStatus gameStatus, GameMaps gameMaps, Unit unit) {
 		
-		//updateSiteOwners(gameMaps, unit); 
-		Site site; 
-		for (int i = 0; i < gameMaps.getNumberOfSites(); i++) {
-			site = gameMaps.getSite(i);
-			if (site.getOwnerID()==playerID) {
-				
-			}
-		}
-		
-		//if (game.self().supplyUsed()>2*40) {
-		//	updateGameStage();  
-		//}
+		military.update(unit);
+
 		if (gameStage == "early") {
 			if(unit.getType()==UnitType.Terran_Factory) {
 				updateGameStage();
