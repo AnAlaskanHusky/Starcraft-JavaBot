@@ -1,11 +1,12 @@
-package javaBot;
+package economy;
+
 import bwapi.*;
 import java.io.File;  // Import the File class
 import java.io.IOException;  // Import the IOException class to handle errors
 import java.io.FileNotFoundException;  // Import this class to handle errors
 import java.util.HashMap;
 import java.util.Scanner; // Import the Scanner class to read text files
-
+import javaBot.GameStatus;
 
 
 public class BuildOrder {

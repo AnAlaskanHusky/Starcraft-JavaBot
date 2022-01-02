@@ -1,7 +1,7 @@
 package war;
 
 import java.util.*;
-import javaBot.BuildOrder;
+import economy.BuildOrder;
 import javaBot.GameMaps;
 import javaBot.GameStatus;
 import bwapi.*;
@@ -47,8 +47,9 @@ public class Military {
 			desiredNumberOfUnit = set.getValue();
 			actualNumberOfUnit = unitTypeToUnitCountMap.get(set.getKey());
 			unitQueued = buildOrder.numberOfUnitQueued(set.getKey());
-			if (actualNumberOfUnit + unitQueued < desiredNumberOfUnit) {
+			while (actualNumberOfUnit + unitQueued < desiredNumberOfUnit) {
 				 buildOrder.addToUnitQueue(set.getKey(), 0);
+				 unitQueued = unitQueued + 1; 
 			}		
 		}
 	}

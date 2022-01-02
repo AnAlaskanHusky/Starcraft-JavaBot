@@ -1,11 +1,13 @@
 package javaBot;
 
 import bwapi.*;
+
 import bwem.Neutral;
 import bwta.BWTA;
 import bwta.BaseLocation;
 
 import botMath.*; 
+
 //import bwapi.DefaultBWListener;
 //import bwapi.Game;
 //import bwapi.Player;
@@ -77,6 +79,13 @@ public class JavaBot1 extends DefaultBWListener {
     void run() {
         bwClient = new BWClient(this);
         bwClient.startGame();
+    }
+    
+    @Override
+    public void onUnitCreate(Unit unit) {
+    	if (unit.getType().isBuilding()) {
+    		
+    	}
     }
     
     @Override

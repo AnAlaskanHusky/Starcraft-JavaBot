@@ -2,7 +2,7 @@ package javaBot;
 
 import bwapi.*;
 import java.util.*;
-
+import economy.BuildOrder;
 
 public class Site {
 	
@@ -625,18 +625,17 @@ public class Site {
 			resourceID = workerIDToMineralIDMap.get(workerID); 
 			List<Integer> workerList = mineralIDToWorkerListsMap.get(resourceID);
 			CodePattern.removeIntFromList(workerList, workerID);
-			//for (int i = 0; i<workerList.size(); i++){
-			//	workerList.remove(workerID); 
-			//}
+			
+			numberOfMineralWorkers = numberOfMineralWorkers - 1; 
 			
 			mineralIDToWorkerListsMap.replace(resourceID, workerList);
 		}else if (workerIDToGasIDMap.get(workerID)!=null){
 				resourceID = workerIDToGasIDMap.get(workerID);
 				List<Integer> workerList = gasIDToWorkerListsMap.get(resourceID);
 				CodePattern.removeIntFromList(workerList, workerID);
-				//for (int i = 0; i<workerList.size(); i++){
-				//	workerList.remove(workerID); 
-				//}
+				
+				numberOfGasWorkers = numberOfGasWorkers - 1; 
+				
 				gasIDToWorkerListsMap.replace(resourceID, workerList);				
 		}
 	}
@@ -834,6 +833,8 @@ public class Site {
 	
 	
 	public void updateWorkerOnResourceStatus(int unitID) {
+		removeWorker(unitID); 
+		/*
 		if(workerIDToGasIDMap.containsKey(unitID)) {
 			numberOfGasWorkers = numberOfGasWorkers - 1; 
 			if (workerIDToGasIDMap.get(unitID)!=null) {
@@ -845,5 +846,6 @@ public class Site {
 				CodePattern.removeIntFromHashMaps(workerIDToMineralIDMap, mineralIDToWorkerListsMap, unitID);
 			}
 		}
+		*/
 	}
 }

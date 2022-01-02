@@ -2,7 +2,7 @@ package economy;
 
 import bwapi.Game;
 
-import javaBot.BuildOrder;
+import economy.BuildOrder;
 import javaBot.GameStatus;
 import javaBot.GameMaps;
 import javaBot.Site;

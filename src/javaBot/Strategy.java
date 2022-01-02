@@ -1,12 +1,13 @@
 package javaBot;
 
 import war.*; 
+import economy.BuildOrder;
 import economy.MacroEconomyNew;
+import intelligence.Reconnaissance;
 
 import bwapi.*;
 import bwta.*; 
 import java.util.*;
-import intelligence.Reconnaissance;
 
 public class Strategy {
 	private String diplomaticGoal = "defend";

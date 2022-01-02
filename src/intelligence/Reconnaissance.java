@@ -4,7 +4,7 @@ import bwapi.*;
 import java.util.*;
 import economy.Worker;
 
-import javaBot.BuildOrder;
+import economy.BuildOrder;
 import javaBot.CodePattern;
 import javaBot.GameStatus;
 import javaBot.GameMaps;

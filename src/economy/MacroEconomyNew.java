@@ -9,7 +9,8 @@ import bwapi.*;
 import bwem.*;
 //import bwapi.Player;
 //import bwapi.UnitType;
-import javaBot.BuildOrder;
+import economy.BuildOrder;
+import javaBot.CodePattern;
 import javaBot.GameStatus;
 import javaBot.GameMaps;
 import javaBot.Reference;
@@ -25,10 +26,12 @@ public class MacroEconomyNew {
 	private int numberOfMineralGatherers = 0;
 	private int numberOfIdleWorkers = 0;
 	
+	private List<Integer> underConstruction = new LinkedList<>(); 
+	
 	private HashMap<Integer,List<Integer>> siteIDToWorkerListMap = new HashMap<Integer,List<Integer>>();
 	private HashMap<Integer,Integer> workerIDToSiteIDMap = new HashMap<Integer,Integer>();
 	
-	private HashMap<Integer,Integer> ownUnitIDToSiteMap = new HashMap<Integer,Integer>(); 
+	private HashMap<Integer,Integer> ownUnitIDToSiteMap = new HashMap<Integer,Integer>(); 	
 	
 	private HashMap<Integer,Integer> siteIDToDesiredNumberOfWorkers = new HashMap<Integer,Integer>();
 	private HashMap<Integer,Integer> siteIDToNumberOfIdleWorkers = new HashMap<Integer,Integer>();
@@ -233,10 +236,14 @@ public class MacroEconomyNew {
 		}
 		supplyDifferential = currentSupply + addedSupply - neededSupply; 
 		
+		
 		if (supplyDifferential < 8 && game.self().supplyTotal() > 40) {
-			if (game.self().supplyTotal() + addedSupply <400) {
-				buildOrder.addToQueue(UnitType.Terran_Supply_Depot, 0, gameMaps.getStartingSite());
-			}	
+			int waitingTime = nearestConstructionCompletion(game, UnitType.Terran_Command_Center);
+			if (waitingTime > UnitType.Terran_Supply_Depot.buildTime()) {	
+				if (game.self().supplyTotal() + addedSupply <400) {
+					buildOrder.addToQueue(UnitType.Terran_Supply_Depot, 0, gameMaps.getStartingSite());
+				}	
+			}
 		}
 		
 	}
@@ -337,6 +344,20 @@ public class MacroEconomyNew {
 		
 	}
 	
+	private int nearestConstructionCompletion(Game game, UnitType unitType) {
+		int minimumTime = Integer.MAX_VALUE;
+		Unit building; 
+		for (int i = 0; i < underConstruction.size(); i++) {
+			building = game.getUnit(underConstruction.get(i));	
+			if(building.getType()==unitType){
+				if (building.getRemainingBuildTime() < minimumTime){
+					minimumTime = building.getRemainingBuildTime();
+				}
+			}
+		}
+		return minimumTime; 
+	}
+	
 	public int numberOfIdleWorkers() {
 		return numberOfIdleWorkers;
 	}
@@ -365,6 +386,17 @@ public class MacroEconomyNew {
 		//if (unit.getType().supplyRequired()>0) {
 		//	maintainSupply(game,buildOrder,gameMaps);
 		//}
+	}
+	
+	public void updateUnderConstruction(Unit unit) {
+		
+		if(unit.getType().isBuilding()) {
+			if(unit.isBeingConstructed()) {
+				underConstruction.add(unit.getID());
+			}else if (unit.isCompleted()) {
+				CodePattern.removeIntFromList(underConstruction, unit.getID());
+			}
+		}
 	}
 	
 

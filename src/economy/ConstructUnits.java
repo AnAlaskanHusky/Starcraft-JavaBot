@@ -3,7 +3,7 @@ package economy;
 import java.util.*;
 
 import bwapi.*;
-import javaBot.BuildOrder;
+import economy.BuildOrder;
 import javaBot.GameStatus;
 import javaBot.GameMaps;
 import javaBot.Reference;

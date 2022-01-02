@@ -8,7 +8,7 @@ import bwapi.*;
 import bwem.*; 
 import bwta.BWTA;
 import bwta.BaseLocation;
-import javaBot.BuildOrder;
+import economy.BuildOrder;
 import javaBot.GameStatus;
 import javaBot.GameMaps;
 import javaBot.Reference;
