@@ -39,7 +39,7 @@ public class ConstructBuildings {
 							gameMaps.cancelOccupation(builder.getType(),builder.getTilePosition());
 							//TilePosition baseTile = new TilePosition(buildTile.getX() - 4, buildTile.getY() - 1);
 							gameMaps.reserveSpace(unitType, buildTile, builderID);
-							gameMaps.occupySpace(unitType,buildTile);
+							//gameMaps.occupySpace(unitType,buildTile);
 						}
 						break;
 					}
@@ -113,7 +113,7 @@ public class ConstructBuildings {
 				site.updateWorkerOnResourceStatus(workerID);
 				buildOrder.assignWorker(orderPosition, workerID);
 				buildOrder.assignTile(orderPosition, buildTile);		
-				gameMaps.occupySpace(unitType, buildTile); 
+				//gameMaps.occupySpace(unitType, buildTile); 
 				gameMaps.reserveSpace(unitType, buildTile, workerID);
 				worker.build(unitType,buildTile);
 				referenceSite.updateWorkerOnResourceStatus(workerID);
@@ -183,7 +183,7 @@ public class ConstructBuildings {
 					worker.build(unitType,newTile);
 					gameMaps.cancelReservation(unitType, oldTile);
 					gameMaps.reserveSpace(unitType, newTile, workerID);
-					gameMaps.occupySpace(unitType, newTile);
+					//gameMaps.occupySpace(unitType, newTile);
 				}
 			 }
 		 }

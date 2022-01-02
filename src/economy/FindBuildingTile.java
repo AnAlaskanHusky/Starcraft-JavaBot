@@ -37,14 +37,14 @@ public class FindBuildingTile {
 	   
 	   // Refinery, Assimilator, Extractor
 	   if (buildingType.isRefinery()) {
-		 return getRefineryTile(game,gameMaps,buildOrder);  
+		 return getRefineryTile(game,gameMaps,buildOrder, builder.getID());  
 		 
 	   }
 	   
 	   // Command Center
 	   if (buildingType == UnitType.Terran_Command_Center) {
 		   if (expansionStatus==true){
-			   TilePosition expansionLocation = getExpansionTile(game, gameMaps);
+			   TilePosition expansionLocation = getExpansionTile(game, gameMaps, builder.getID());
 			   //System.out.println("X: " + expansionLocation.getX()
 			   // + " Y: " + expansionLocation.getY()); 
 			    
@@ -73,7 +73,7 @@ public class FindBuildingTile {
 		           //System.out.println("Units In Way:" unitsInWay); 
 		           if (!unitsInWay) {
 	        		  UnitType builderType = builder.getType();
-	        		  if (!gameMaps.reserved(i, j, buildingType, builder)) {
+	        		  if (!gameMaps.reserved(i, j, buildingType, builder) || gameMaps.reservedBy(i, j) == builder.getID()) {
 		        		  if (gameMaps.isClear(i, j, buildingType, builder)) {
 				        	  if (builderType.isWorker()) {
 					        	 //System.out.println(i + " " + j);   
@@ -115,7 +115,7 @@ public class FindBuildingTile {
 	 }
 	
 	 private static TilePosition getExpansionTile(Game game, 
-				GameMaps gameMaps) {
+				GameMaps gameMaps, int builderID) {
 							
 		 	TilePosition bestLocation = null;
 			//find Base Locations
@@ -133,7 +133,8 @@ public class FindBuildingTile {
 				if ( game.getPlayer(playerID).isNeutral()){
 					if (game.isExplored(site.getLocation())){
 						if (noCreepBlockage(game, gameMaps, UnitType.Terran_Command_Center, siteLocation)) {
-							if(!gameMaps.reserved(siteLocation, UnitType.Terran_Command_Center)) {
+							if(!gameMaps.reserved(siteLocation, UnitType.Terran_Command_Center) ||
+									gameMaps.reservedBy(siteLocation.getX(), siteLocation.getY()) == builderID) {
 								if (gameMaps.isClear(siteLocation, UnitType.Terran_Command_Center)) {
 									bestLocation = site.getLocation();
 									break;
@@ -148,7 +149,7 @@ public class FindBuildingTile {
 		}
 	 
 	 
-	 private static TilePosition getRefineryTile(Game game, GameMaps gameMaps, BuildOrder buildOrder) {
+	 private static TilePosition getRefineryTile(Game game, GameMaps gameMaps, BuildOrder buildOrder, int builderID) {
 		 int startingSiteID  = gameMaps.getStartingSite();
 		 Site site = gameMaps.getSite(startingSiteID);
 		  
@@ -161,6 +162,8 @@ public class FindBuildingTile {
 					 	if (gameMaps.isClear(tilePosition, UnitType.Terran_Refinery)) {
 			    	   		return tilePosition;
 					 	}
+					 }else {
+						 
 					 }
 				 }
 			 }
@@ -172,7 +175,8 @@ public class FindBuildingTile {
 					 if(site.getOwnerID()==game.self().getID()) {
 						 if (site.getNumberOfGasGeysers() - site.getNumberOfRefineries()> 0){
 							 TilePosition tilePosition = site.getFreeGeyserPosition(game); 
-							 if(!gameMaps.reserved(tilePosition, UnitType.Terran_Refinery)) {
+							 if(!gameMaps.reserved(tilePosition, UnitType.Terran_Refinery)||
+										gameMaps.reservedBy(tilePosition.getX(), tilePosition.getY()) == builderID) {
 							 	if (gameMaps.isClear(tilePosition, UnitType.Terran_Refinery)) {
 					    	   		return tilePosition;
 					    	   }

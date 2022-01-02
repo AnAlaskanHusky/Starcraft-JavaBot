@@ -953,7 +953,8 @@ public class GameMaps {
 			if(unit.getType().isBuilding()) {
 				
 				if (unit.getPlayer()==game.self()) {
-					removeUsedReservation(unit); 
+					removeUsedReservation(unit);
+					occupySpace(unit.getType(),unit.getTilePosition());
 				}
 				if (unit.getType()!=UnitType.Resource_Vespene_Geyser) {
 					if (!unit.isLifted()) {
