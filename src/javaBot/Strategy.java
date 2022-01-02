@@ -212,8 +212,13 @@ public class Strategy {
 	}
 
 	
-	public void setExpandStatus(boolean newStatus) {		
-		expand = newStatus; 
+	public void switchExpandStatus() {		
+		if (expand == false) {
+			expand = true; 
+		}else {
+			expand = false; 
+		}
+		
 	}
 	
 	public void setScoutStatus(boolean newStatus) {		

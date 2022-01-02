@@ -401,11 +401,15 @@ public class GameMaps {
 		starScience[0][4] = true;
 		starScience[0][5] = true;
 
+		boolean[][] refinery = new boolean[1][1];
+		refinery = fillArray(refinery, false);
+		
 		hashMap.replace(UnitType.Terran_Command_Center, commandCenter);
 		hashMap.replace(UnitType.Terran_Factory, factory);
 		hashMap.replace(UnitType.Terran_Starport, starScience);
 		hashMap.replace(UnitType.Terran_Science_Facility, starScience);
-
+		hashMap.replace(UnitType.Terran_Refinery, refinery);
+		
 		return hashMap;  
 	}
 	
@@ -820,8 +824,18 @@ public class GameMaps {
 		}		
 		return reserved(xTilePosition, yTilePosition, buildingType); 
 	}
+
+	public int reservedBy(TilePosition tilePosition) {
+		if (tilePosition != null) {
+			return reservedBy(tilePosition.getX(),tilePosition.getY());
+		}else {
+			return -1; 
+		}
+		
+	}
 	
 	public int reservedBy(int xTilePosition, int yTilePosition) {
+		
 		int row = yTilePosition;		
 		int col = xTilePosition; 
 		

@@ -134,7 +134,7 @@ public class FindBuildingTile {
 					if (game.isExplored(site.getLocation())){
 						if (noCreepBlockage(game, gameMaps, UnitType.Terran_Command_Center, siteLocation)) {
 							if(!gameMaps.reserved(siteLocation, UnitType.Terran_Command_Center) ||
-									gameMaps.reservedBy(siteLocation.getX(), siteLocation.getY()) == builderID) {
+									gameMaps.reservedBy(siteLocation) == builderID) {
 								if (gameMaps.isClear(siteLocation, UnitType.Terran_Command_Center)) {
 									bestLocation = site.getLocation();
 									break;
@@ -158,7 +158,8 @@ public class FindBuildingTile {
 			 if(site.getOwnerID()==game.self().getID()) {
 				 if (site.getNumberOfGasGeysers() - site.getNumberOfRefineries()> 0){
 					 TilePosition tilePosition = site.getFreeGeyserPosition(game); 
-					 if(!gameMaps.reserved(tilePosition, UnitType.Terran_Refinery)) {
+					 if(!gameMaps.reserved(tilePosition, UnitType.Terran_Refinery)||
+								gameMaps.reservedBy(tilePosition) == builderID) {
 					 	if (gameMaps.isClear(tilePosition, UnitType.Terran_Refinery)) {
 			    	   		return tilePosition;
 					 	}
@@ -176,7 +177,7 @@ public class FindBuildingTile {
 						 if (site.getNumberOfGasGeysers() - site.getNumberOfRefineries()> 0){
 							 TilePosition tilePosition = site.getFreeGeyserPosition(game); 
 							 if(!gameMaps.reserved(tilePosition, UnitType.Terran_Refinery)||
-										gameMaps.reservedBy(tilePosition.getX(), tilePosition.getY()) == builderID) {
+										gameMaps.reservedBy(tilePosition) == builderID) {
 							 	if (gameMaps.isClear(tilePosition, UnitType.Terran_Refinery)) {
 					    	   		return tilePosition;
 					    	   }

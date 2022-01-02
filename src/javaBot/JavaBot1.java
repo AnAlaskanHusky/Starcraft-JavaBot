@@ -125,7 +125,7 @@ public class JavaBot1 extends DefaultBWListener {
 	    	
 	    	if (gameStatus.getWorkerNumbers()>14){
 	    		if (strategy.getExpandStatus()==false){
-	    			strategy.setExpandStatus(true);
+	    			strategy.switchExpandStatus();
 	    		}
 	    			    		
 	    	}
