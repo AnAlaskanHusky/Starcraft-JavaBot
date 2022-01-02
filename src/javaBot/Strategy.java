@@ -11,13 +11,14 @@ public class Strategy {
 	private String gameStage = "early"; 
 	private String initialBuildOrder = "src/buildOrderList/1_test.txt";
 	private List<TilePosition> listOfAllyBases = new LinkedList<>(); 
-	private List<TilePosition> listOfBases = new LinkedList<>(); 
+	private List<TilePosition> listOfOwnBases = new LinkedList<>(); 
 	private List<TilePosition> listOfEnemyBases = new LinkedList<>();
 	
 	private int playerID = -1; 
 	private int numOfEnemies = 0; 
 	private Military military = new  Military();  
-	//private MacroEconomyNew macroEconomyNew
+    private BuildOrder buildOrder = new BuildOrder(); 
+	private MacroEconomyNew macroEconomyNew = new MacroEconomyNew();
 	
 	private boolean buildWorkers = true; 
 	private boolean scout = false;
@@ -29,7 +30,7 @@ public class Strategy {
 	}
 	
 	public void addBases(TilePosition tilePosition) {
-		listOfBases.add(tilePosition);
+		listOfOwnBases.add(tilePosition);
 	}
 
 	public void addEnemyBases(TilePosition tilePosition) {
@@ -82,9 +83,19 @@ public class Strategy {
 		}
 	}
 	
+	public void execute(Game game, GameStatus gameStatus, GameMaps gameMaps) {
+        macroEconomyNew.maintain(game, gameStatus, gameMaps, buildOrder, expand, gameStage); 
+
+	}
+	
+	public BuildOrder getBuildOrder() {
+		return buildOrder; 
+	}
+	
 	public boolean getBuildWorkersStatus() {
 		return buildWorkers; 
 	}
+	
 	public String getDiplomaticGoal() {		
 		return diplomaticGoal; 
 	}
@@ -109,11 +120,15 @@ public class Strategy {
 	}
 
 	public List<TilePosition> getListOfBases(){
-		return listOfBases;
+		return listOfOwnBases;
 	}
 
 	public List<TilePosition> getListOfEnemyBases(){
 		return listOfEnemyBases;
+	}
+	
+	public MacroEconomyNew getMacroEconomy() {
+		return macroEconomyNew; 
 	}
 	
 	public Reconnaissance getReconnaissance() {
@@ -124,11 +139,12 @@ public class Strategy {
 		return scout; 
 	}
 	
-	public void initialize(Game game) {
+	public void initialize(Game game, GameMaps gameMaps) {
 		List<Player> playerList = game.getPlayers();
 		playerID = game.self().getID(); 
 		int numPlayers = playerList.size();
 		enemyList = game.enemies();
+		numOfEnemies = enemyList.size(); 
 		List<TilePosition> startLocations = game.getStartLocations();
 		game.getGameType();
 		
@@ -136,7 +152,9 @@ public class Strategy {
 		System.out.println(mapFileName);
 		analyzeMapName(mapFileName);
 		
-		military.initialize(game); 		
+		military.initialize(game);
+    	buildOrder.initializeBuildOrder(getInitialBuildOrder(), gameMaps.getStartingSite());
+    	macroEconomyNew.initialize(gameMaps);
 	}
 	
 	public void monitor(Game game, GameMaps gameMaps, GameStatus gameStatus) {
@@ -152,7 +170,7 @@ public class Strategy {
 	}
 	
 	public void removeBases(TilePosition tilePosition) {
-		listOfBases.remove(tilePosition);
+		listOfOwnBases.remove(tilePosition);
 	}
 	
 	public void removeAllyBases(TilePosition tilePosition) {
@@ -195,6 +213,7 @@ public class Strategy {
 	public void update(Game game, GameStatus gameStatus, GameMaps gameMaps, Unit unit) {
 		
 		military.update(unit);
+    	macroEconomyNew.update(game, gameMaps, gameStatus, buildOrder, unit);
 
 		if (gameStage == "early") {
 			if(unit.getType()==UnitType.Terran_Factory) {

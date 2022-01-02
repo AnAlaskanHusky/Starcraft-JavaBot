@@ -2,11 +2,26 @@ package war;
 
 import java.util.*;
 import javaBot.BuildOrder;
+import javaBot.GameMaps;
+import javaBot.GameStatus;
 import bwapi.*;
 
 public class Military {
+	private Map<UnitType,Integer> unitTypeToDesiredCountMap = new HashMap<UnitType,Integer>();
+	private Map<UnitType,Integer> unitTypeToUnitCountMap = new HashMap<UnitType,Integer>();
+	
 
-	private HashMap<UnitType,Integer> unitTypeToUnitCountMap = new HashMap<UnitType,Integer>();
+	public void attack(GameMaps gameMaps, GameStatus gameStatus, int siteID) {
+		
+	}
+	
+	public int getDesiredUnitTypeCount(UnitType unitType) {
+		return unitTypeToDesiredCountMap.get(unitType); 
+	}
+	
+	public int getUnitTypeCount(UnitType unitType) {
+		return unitTypeToUnitCountMap.get(unitType); 
+	}
 	
 	public void initialize(Game game) {
 
@@ -15,6 +30,7 @@ public class Military {
 				if (!unitType.isBuilding()) {
 					if (!unitType.isWorker()) {
 						unitTypeToUnitCountMap.put(unitType, 0);
+						unitTypeToDesiredCountMap.put(unitType, 0);
 						System.out.println(unitType);
 					}
 				}
@@ -24,7 +40,21 @@ public class Military {
 	}
 	
 	public void maintainUnitProduction(BuildOrder buildOrder) {
-		
+		int desiredNumberOfUnit;
+		int actualNumberOfUnit; 
+		int unitQueued; 
+		for (Map.Entry<UnitType, Integer> set : unitTypeToDesiredCountMap.entrySet()) {
+			desiredNumberOfUnit = set.getValue();
+			actualNumberOfUnit = unitTypeToUnitCountMap.get(set.getKey());
+			unitQueued = buildOrder.numberOfUnitQueued(set.getKey());
+			if (actualNumberOfUnit + unitQueued < desiredNumberOfUnit) {
+				 buildOrder.addToUnitQueue(set.getKey(), 0);
+			}		
+		}
+	}
+	
+	public void setUnitTypeCount(UnitType unitType, int count) {
+		unitTypeToDesiredCountMap.replace(unitType, count); 
 	}
 	
 	public void update(Unit unit) {

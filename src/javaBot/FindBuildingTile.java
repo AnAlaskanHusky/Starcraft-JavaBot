@@ -12,19 +12,19 @@ import bwta.BaseLocation;
 public class FindBuildingTile {
 	
 	public static TilePosition getAddOnTile(Game game, Unit building, UnitType addOn, 
-			GameMaps gameMaps, Strategy strategy, BuildOrder buildOrder) {
+			GameMaps gameMaps, boolean expansionStatus, BuildOrder buildOrder) {
 		TilePosition tilePosition = building.getTilePosition();
 		TilePosition addOnPosition = new TilePosition(tilePosition.getX() + 4, tilePosition.getY() + 1);
 		
 		if (!game.canBuildHere(addOnPosition, addOn)) { 
-			addOnPosition = getBuildTile(game, building, addOn, addOnPosition, gameMaps, strategy,buildOrder);
+			addOnPosition = getBuildTile(game, building, addOn, addOnPosition, gameMaps, expansionStatus,buildOrder);
 		}
 		return addOnPosition; 
 
 	}
 	
 	 public static TilePosition getBuildTile(Game game, Unit builder, UnitType buildingType, 
-			 TilePosition aroundTile, GameMaps gameMaps, Strategy strategy, BuildOrder buildOrder) {
+			 TilePosition aroundTile, GameMaps gameMaps, boolean expansionStatus, BuildOrder buildOrder) {
 	   TilePosition ret = null;
 	   int maxDist = 3;
 	   int stopDist = 40;
@@ -38,8 +38,8 @@ public class FindBuildingTile {
 	   
 	   // Command Center
 	   if (buildingType == UnitType.Terran_Command_Center) {
-		   if (strategy.getExpandStatus()==true){
-			   TilePosition expansionLocation = getExpansionTile(game, gameMaps, strategy, builder);
+		   if (expansionStatus==true){
+			   TilePosition expansionLocation = getExpansionTile(game, gameMaps);
 			   //System.out.println("X: " + expansionLocation.getX()
 			   // + " Y: " + expansionLocation.getY()); 
 			    
@@ -110,7 +110,7 @@ public class FindBuildingTile {
 	 }
 	
 	 private static TilePosition getExpansionTile(Game game, 
-				GameMaps gameMaps, Strategy strategy, Unit builder) {
+				GameMaps gameMaps) {
 							
 		 	TilePosition bestLocation = null;
 			//find Base Locations

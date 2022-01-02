@@ -16,11 +16,10 @@ public class JavaBot1 extends DefaultBWListener {
     private Neutral neutral; 
     private Player self;
     
-    private BuildOrder buildOrder = new BuildOrder(); 
     private GameStatus gameStatus = new GameStatus(); 
     private GameMaps gameMaps = new GameMaps(); 
 //s    private MacroEconomy macroEconomy = new MacroEconomy(); 
-    private MacroEconomyNew macroEconomyNew = new MacroEconomyNew(); 
+//    private MacroEconomyNew macroEconomyNew = new MacroEconomyNew(); 
     
     //private Reconnaissance reconnaissance  = new Reconnaissance (); 
     private Strategy strategy = new Strategy(); 
@@ -42,12 +41,11 @@ public class JavaBot1 extends DefaultBWListener {
        //10;
     	game.setLocalSpeed(game_speed);
     	game.drawTextScreen(10, 10, "Game speed set to" + game_speed);
-    	strategy.initialize(game);
+    	strategy.initialize(game, gameMaps);
     	strategy.addBases(self.getStartLocation());
 
     	gameMaps.initialize(game);
-    	buildOrder.initializeBuildOrder(strategy.getInitialBuildOrder(),gameMaps.getStartingSite());
-    	macroEconomyNew.initialize(gameMaps);
+    	
     	
     	//minerals.initializePatches(game);
 //s    	macroEconomy.initialize(game, gameMaps, gameStatus); 
@@ -75,29 +73,22 @@ public class JavaBot1 extends DefaultBWListener {
         game.drawTextScreen(20, 30, "APM: " + game.getAPM());
 //        macroEconomy.maintainEconomy(game, self, gameStatus, buildOrder, strategy);
 //        macroEconomy.executeBuildOrder(game, self, gameStatus, buildOrder, gameMaps, strategy);
-        macroEconomyNew.maintain(game, gameStatus, gameMaps, buildOrder, strategy); 
-        gameMaps.visualize(game, gameStatus);
-        
-        game.drawTextScreen(20, 40, "Desired Number of Workers: " + macroEconomyNew.getDesiredNumberOfWorkers());
-        game.drawTextScreen(20, 50, "Total Workers: " + gameStatus.getWorkerNumbers());
-        game.drawTextScreen(20, 60, "Idle Workers: " + macroEconomyNew.numberOfIdleWorkers());
-        game.drawTextScreen(20, 70, "Map Width: " + game.mapWidth());
-        game.drawTextScreen(20, 80, "Map Height: " + game.mapHeight());
+        gameMaps.visualize(game, gameStatus, strategy);
         
 		//System.out.println("Number in Training: " + workersInTraining);
 		//System.out.println("New Training Requests: " + newTrainingRequests);
         
         if (strategy.getScoutStatus() && 
         		!strategy.getReconnaissance().getInitialScoutStatus()) {
-    		strategy.getReconnaissance().initialScout(game, gameStatus, gameMaps, buildOrder);
+    		strategy.getReconnaissance().initialScout(game, gameStatus, gameMaps, strategy.getBuildOrder());
     		int unitID = strategy.getReconnaissance().getScout(0);
     		scout = game.getUnit(unitID);
     	}
         
         if (scout!=null) {
-        	game.drawCircleMap(scout.getX(), scout.getY(), 10, Color.Cyan);
+        	game.drawCircleMap(scout.getX(), scout.getY(), 8, Color.Orange);
         }
-               
+        strategy.execute(game, gameStatus, gameMaps);        
     }
 
     void run() {
@@ -109,13 +100,12 @@ public class JavaBot1 extends DefaultBWListener {
     public void onUnitComplete(Unit unit) {
     	System.out.println("Unit Complete: " + unit.getID() + " " + unit.getType());
     	gameMaps.update(game, unit);
-    	macroEconomyNew.update(game, gameMaps, gameStatus, buildOrder, unit);
     	strategy.update(game, gameStatus, gameMaps, unit);
     	 
     	if (unit.getPlayer()==self) {
 
 	    	gameStatus.update(unit);
-	    	buildOrder.removeFromQueue(self, unit, gameStatus);
+	    	strategy.getBuildOrder().removeFromQueue(self, unit, gameStatus);
 	    		    	
 	    	
 	    	if (unit.getType()==UnitType.Terran_Command_Center) {
@@ -130,7 +120,7 @@ public class JavaBot1 extends DefaultBWListener {
 		    	if (gameStatus.getWorkerNumbers()>0 && 
 		    			gameMaps.getSite(gameMaps.getStartingSite()).numberOfOwnBuildings()>0) {
 		    		strategy.getReconnaissance()
-		    		.pickInitialScout(game, gameStatus, gameMaps, buildOrder);
+		    		.pickInitialScout(game, gameStatus, gameMaps, strategy.getBuildOrder());
 		    		pickedScout = true; 
 		    	}
 	    	}
@@ -150,18 +140,13 @@ public class JavaBot1 extends DefaultBWListener {
 	    	
     	}
     	
-    	
-    	
-//    	if (cycledFirstCommandCenter) {
-//    		macroEconomy.update(game, gameStatus, unit);
-//    	}
+
 
     }
     
     @Override
     public void onUnitDestroy(Unit unit) {
     	gameMaps.update(game, unit);
-    	macroEconomyNew.update(game, gameMaps, gameStatus, buildOrder, unit);
     	strategy.update(game, gameStatus, gameMaps, unit);
     	
     	if (unit.getPlayer()==self) {

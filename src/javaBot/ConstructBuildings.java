@@ -11,7 +11,7 @@ public class ConstructBuildings {
 	
 	private static void buildAddon(Game game, Player self, GameStatus gameStatus, 
 			BuildOrder buildOrder, int orderPosition, UnitType unitType, 
-			GameMaps gameMaps, Strategy strategy) {
+			GameMaps gameMaps, boolean expansionStatus) {
 		List<Integer> buildingList = gameStatus.getUnitTrainingBuildings(unitType);
 		int builderID = -1; 
 		Unit builder = null; 
@@ -21,7 +21,7 @@ public class ConstructBuildings {
 			if (builder.isCompleted() && !Reference.hasAddon(builder)) {
 				if (!buildOrder.isWorkerAssigned(builderID)) {
 					buildOrder.assignWorker(orderPosition, builderID);
-					TilePosition buildTile = FindBuildingTile.getAddOnTile(game, builder, unitType, gameMaps, strategy, buildOrder);
+					TilePosition buildTile = FindBuildingTile.getAddOnTile(game, builder, unitType, gameMaps, expansionStatus, buildOrder);
 					if (buildTile != null) {
 						buildOrder.assignTile(orderPosition, buildTile);
 						int diff1 = builder.getTilePosition().getX() + 4 - buildTile.getX();
@@ -44,21 +44,21 @@ public class ConstructBuildings {
 	}
 	
 	public static void buildBuilding(Game game, Player self, GameStatus gameStatus, 
-			BuildOrder buildOrder, int orderPosition, GameMaps gameMaps, Strategy strategy ) {
+			BuildOrder buildOrder, int orderPosition, GameMaps gameMaps, boolean expansionStatus) {
 		
 		UnitType unitType = buildOrder.getBuildingQueue(orderPosition);
 		// find Worker
 		if (!unitType.isAddon()) {
-			constructWithWorker(game, self, gameStatus, buildOrder, orderPosition, unitType, gameMaps,strategy);
+			constructWithWorker(game, self, gameStatus, buildOrder, orderPosition, unitType, gameMaps, expansionStatus);
 		}else {
-			buildAddon(game, self, gameStatus, buildOrder, orderPosition, unitType, gameMaps, strategy);
+			buildAddon(game, self, gameStatus, buildOrder, orderPosition, unitType, gameMaps, expansionStatus);
 		}
 		
 	}
 	
 	private static void constructWithWorker(Game game, Player self, GameStatus gameStatus, 
 			BuildOrder buildOrder, int orderPosition, UnitType unitType, 
-			GameMaps gameMaps, Strategy strategy) {
+			GameMaps gameMaps, boolean expansionStatus) {
 		int workerID = -1; 
 		
 		int siteNumber = buildOrder.getBuildingSiteNumber(orderPosition);
@@ -100,7 +100,7 @@ public class ConstructBuildings {
 					gameMaps.getSite(buildOrder.getBuildingSiteNumber(orderPosition)).getLocation(); 
 			TilePosition buildTile = 
 					FindBuildingTile.getBuildTile(game, worker, unitType, aroundPosition, gameMaps,
-					strategy, buildOrder);
+							expansionStatus, buildOrder);
 			
 			// save build Tile and Worker ID
 					
@@ -128,7 +128,7 @@ public class ConstructBuildings {
 
 	 
 	 public static void pushWorkerToBuild(Game game, Player self, BuildOrder buildOrder, 
-			 int orderPosition, GameMaps gameMaps, Strategy strategy) {
+			 int orderPosition, GameMaps gameMaps, boolean expansionStatus) {
 		 
 		 int workerID = buildOrder.getAssignedWorker(orderPosition);
 		 Unit worker = game.getUnit(workerID);
@@ -167,9 +167,9 @@ public class ConstructBuildings {
 					TilePosition aroundPosition = 
 							gameMaps.getSite(buildOrder.getBuildingSiteNumber(orderPosition)).getLocation(); 
 					newTile = FindBuildingTile.getBuildTile(game, worker, unitType, aroundPosition, 
-							gameMaps, strategy, buildOrder);
+							gameMaps, expansionStatus, buildOrder);
 				}else {
-					newTile = FindBuildingTile.getBuildTile(game, worker, unitType, worker.getTilePosition(), gameMaps, strategy,
+					newTile = FindBuildingTile.getBuildTile(game, worker, unitType, worker.getTilePosition(), gameMaps, expansionStatus,
 							buildOrder);
 				}
 				

@@ -32,7 +32,7 @@ public class MacroEconomyNew {
 	private HashMap<Integer,Integer> siteIDToNumberOfMiscWorkers = new HashMap<Integer,Integer>();
 	
 	public void executeBuildingOrder(Game game, GameStatus gameStatus, 
-			BuildOrder buildOrder, GameMaps gameMaps, Strategy strategy) {
+			BuildOrder buildOrder, GameMaps gameMaps, boolean expansionStatus) {
 		Player self = game.self(); 
 		
 		int availableMinerals = game.self().minerals();
@@ -45,7 +45,7 @@ public class MacroEconomyNew {
 			if (unitInQueue != null) {
 				if (2*buildOrder.getBuildingSupply(i) <= self.supplyUsed()) {
 					if(buildOrder.getAssignedWorker(i)==-1) {
-						ConstructBuildings.buildBuilding(game, self, gameStatus, buildOrder, orderPosition, gameMaps, strategy);
+						ConstructBuildings.buildBuilding(game, self, gameStatus, buildOrder, orderPosition, gameMaps, expansionStatus);
 						availableMinerals = availableMinerals - unitInQueue.mineralPrice(); 
 						availableGas = availableGas - unitInQueue.gasPrice(); 
 					}else {
@@ -53,7 +53,7 @@ public class MacroEconomyNew {
 							if (buildOrder.getAssignedTile(orderPosition)==null) {
 								game.printf("Problem");
 							}
-							ConstructBuildings.pushWorkerToBuild(game, self, buildOrder, orderPosition, gameMaps, strategy);
+							ConstructBuildings.pushWorkerToBuild(game, self, buildOrder, orderPosition, gameMaps, expansionStatus);
 						}
 					}
 
@@ -68,7 +68,7 @@ public class MacroEconomyNew {
 			if (unitInQueue != null) {
 				if(availableMinerals >= unitInQueue.mineralPrice() && availableGas >= unitInQueue.gasPrice()) {
 					if (2*buildOrder.getUnitSupply(i) <= self.supplyUsed()) {
-						ConstructUnits.constructUnit(game, gameStatus, buildOrder, unitInQueue, orderPosition, gameMaps, strategy);
+						ConstructUnits.constructUnit(game, gameStatus, buildOrder, unitInQueue, orderPosition, gameMaps, expansionStatus);
 						availableMinerals = availableMinerals - unitInQueue.mineralPrice(); 
 						availableGas = availableGas - unitInQueue.gasPrice();
 					}
@@ -131,7 +131,7 @@ public class MacroEconomyNew {
 	}
 
 	public void maintain(Game game, GameStatus gameStatus, GameMaps gameMaps,
-			BuildOrder buildOrder, Strategy strategy) {
+			BuildOrder buildOrder, boolean expansionStatus, String gameStage) {
 		Site site;
 		int siteNumber; 
 		numberOfIdleWorkers = 0; 
@@ -179,7 +179,7 @@ public class MacroEconomyNew {
 				
 				site.maintainActivity(game, buildOrder);
 				
-				if (strategy.getGameStage()!="early") {
+				if (gameStage!="early") {
 					if (site.getNumberOfGasGeysers() - site.getNumberOfRefineries() > 0) {
 						// total number of refineries? 
 						buildOrder.addToQueue(UnitType.Terran_Refinery, 0 
@@ -200,7 +200,7 @@ public class MacroEconomyNew {
 			}
 		}
 		
-		executeBuildingOrder(game, gameStatus, buildOrder, gameMaps, strategy);
+		executeBuildingOrder(game, gameStatus, buildOrder, gameMaps, expansionStatus);
 		maintainWorkerCount(game, buildOrder, gameMaps, gameStatus);
 		maintainSupply(game,buildOrder,gameMaps); 
 	}

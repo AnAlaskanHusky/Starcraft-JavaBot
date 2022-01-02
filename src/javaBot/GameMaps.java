@@ -983,9 +983,10 @@ public class GameMaps {
 	}
 	
 	
-	public void visualize(Game game, GameStatus gameStatus) {
+	public void visualize(Game game, GameStatus gameStatus, Strategy strategy) {
 		List<Integer> buildingList = gameStatus.getListOfBuildings();
 		UnitType unitType; 
+		MacroEconomyNew macroEconomyNew = strategy.getMacroEconomy();
 		//Unit unit; 
 		int row0 = 0; 
 		int rows = 0;
@@ -1060,6 +1061,13 @@ public class GameMaps {
             //game.drawTextScreen(120, 70, );
             //game.drawTextScreen(120, 80, );
         }
+        
+        
+        game.drawTextScreen(20, 40, "Desired Number of Workers: " + macroEconomyNew.getDesiredNumberOfWorkers());
+        game.drawTextScreen(20, 50, "Total Workers: " + gameStatus.getWorkerNumbers());
+        game.drawTextScreen(20, 60, "Idle Workers: " + macroEconomyNew.numberOfIdleWorkers());
+        game.drawTextScreen(20, 70, "Map Width: " + game.mapWidth());
+        game.drawTextScreen(20, 80, "Map Height: " + game.mapHeight());
 	        
 	}
 	
