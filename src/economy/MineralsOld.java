@@ -1,13 +1,10 @@
-package javaBot;
+package economy;
+	import java.util.*;
+	import bwapi.*;
+	
 
-import java.util.HashMap;
-import java.util.LinkedList;
-import java.util.List;
-
-import bwapi.Game;
-import bwapi.Unit;
-
-public class NewMinerals {
+public class MineralsOld {
+	private int[][] mineralGathererArrayOld = new int[1000][4];
 	private int[][] mineralGathererArray = new int[1000][4];
 	
 	// mineralGatherer Array: 
@@ -23,6 +20,21 @@ public class NewMinerals {
 		} 
 	}
 	
+	public void initializeOld(Game game) {
+		int counter = 0; 
+		for (int i = 0; i < mineralGathererArrayOld.length; i++) {
+			for (int j = 0; j < 4; j++) {
+				mineralGathererArrayOld[i][j] = -1;
+				mineralGathererArray[i][j] = -1; 
+			}
+		}
+		
+		for (Unit mineralPatch : game.getMinerals()) {
+			mineralGathererArrayOld[counter][0] = mineralPatch.getID();
+			mineralGathererArray[counter][0] = mineralPatch.getID();
+			counter = counter + 1; 
+		}
+	}
 
 	public void assignWorker(Unit resourceUnit, Unit worker){
 		int resourceID = resourceUnit.getID(); 
@@ -80,7 +92,83 @@ public class NewMinerals {
 		return slots; 
 	}
 	
+	//old ways below
+	public void oldAssignWorker(Game game, int workerID) {
+			LinkedList<Integer> distances = new LinkedList<Integer>();
+			LinkedList<Integer> arrayPosition = new LinkedList<Integer>(); 
+			//int[] distances = new int[1000]; 
+			
+			// determine distances		
+			for(int i = 0; i < mineralGathererArrayOld.length; i++) {									
+				if (mineralGathererArrayOld[i][0]!=-1) {
+					distances.add(game.getUnit(mineralGathererArrayOld[i][0]).getDistance(game.getUnit(workerID)));
+					//unitID.add(game.getUnit(mineralGathererArrayOld[i][0])); 
+					arrayPosition.add(i);
+				}
+			}
+			
+			// determine availability of mineral patch 
+			int row = 0;  
+			int emptySlots = 0;
+			int mostSlots = 0;
+			int shortestDistance = Integer.MAX_VALUE;
+			int bestRow = 0; 
+			boolean checkRow = false; 
+			
+			for (int i = arrayPosition.size() - 1; i >= 0; i--) {
+				emptySlots = 0; 
+				checkRow = false; 
+				for (int j = 1; j < 4; j++) {
+					if(mineralGathererArrayOld[i][j]==-1) {
+						emptySlots = emptySlots + 1; 
+					}
+				}
+				
+				if (emptySlots > 0) {
+					if (emptySlots>1) {
+						checkRow = true; 
+					}else {
+						if (emptySlots >= mostSlots) {
+							mostSlots = emptySlots; 
+							checkRow = true; 
+						}
+					}
+				}
+				
+				if (checkRow) {
+					if (distances.get(i) < shortestDistance) {
+						shortestDistance = distances.get(i);
+						bestRow = i; 
+					}
+				}
+				
+				
+			}
+			
+			
+			// assign mineral; 
+			for (int j = 1; j < 4 ; j++) {
+				if (mineralGathererArrayOld[bestRow][j]== -1 ) {
+					mineralGathererArrayOld[bestRow][j]= workerID; 
+					break; 
+				}
+			}
+			
+			game.getUnit(workerID).gather(game.getUnit(mineralGathererArrayOld[bestRow][0])); 
+
+		}
 	
+	public void oldRemoveWorker(Unit worker) {
+		int workerID = worker.getID();
+		for (int i = 0; i < mineralGathererArray.length; i++) {			
+			for (int j = 1; j < mineralGathererArray[i].length; j++) {
+				if (mineralGathererArray[i][j]==workerID) {
+					mineralGathererArray[i][j] = -1;
+					break;
+				}
+			}			
+		}
+	}
 	
 	public void removeWorker(Unit unit) {
 
@@ -120,6 +208,7 @@ public class NewMinerals {
 		}
 	
 	}
+	
 	
 	
 }

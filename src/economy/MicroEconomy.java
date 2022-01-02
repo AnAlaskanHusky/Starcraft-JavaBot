@@ -1,4 +1,4 @@
-package javaBot;
+package economy;
 
 import java.util.LinkedList;
 import java.util.List;
@@ -8,6 +8,7 @@ import bwapi.CoordinateType;
 import bwapi.Game;
 import bwapi.Unit;
 import bwapi.UnitType;
+import javaBot.Reference;
 
 public class MicroEconomy {
 	
