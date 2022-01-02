@@ -1,4 +1,4 @@
-package javaBot;
+package economy;
 
 
 import java.util.*;
@@ -8,6 +8,11 @@ import bwapi.*;
 import bwem.*; 
 import bwta.BWTA;
 import bwta.BaseLocation;
+import javaBot.BuildOrder;
+import javaBot.GameStatus;
+import javaBot.GameMaps;
+import javaBot.Reference;
+import javaBot.Site;
 
 public class FindBuildingTile {
 	

@@ -1,6 +1,11 @@
-package javaBot;
+package economy;
 
 import bwapi.Game;
+
+import javaBot.BuildOrder;
+import javaBot.GameStatus;
+import javaBot.GameMaps;
+import javaBot.Site;
 
 public class Worker {
 	public static int findWorker(GameStatus gameStatus, BuildOrder buildOrder, Site site){

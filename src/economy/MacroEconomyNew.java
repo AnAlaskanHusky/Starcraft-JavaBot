@@ -1,6 +1,7 @@
-package javaBot;
+package economy;
 
 import java.util.*;
+import javaBot.Site;
 //import java.util.List;
 //import java.util.Map;
 
@@ -8,6 +9,10 @@ import bwapi.*;
 import bwem.*;
 //import bwapi.Player;
 //import bwapi.UnitType;
+import javaBot.BuildOrder;
+import javaBot.GameStatus;
+import javaBot.GameMaps;
+import javaBot.Reference;
 
 public class MacroEconomyNew {
 	

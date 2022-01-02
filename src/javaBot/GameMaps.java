@@ -4,6 +4,7 @@ import bwapi.*;
 import bwem.Base;
 
 import java.util.*;
+import economy.MacroEconomyNew;
 
 public class GameMaps {
     private bwem.BWEM newBWEM; 
@@ -228,6 +229,10 @@ public class GameMaps {
 		return buildLayout.clone();
 	}
 	
+	public boolean[][] getBuildableLocations(){
+		return buildableLocations; 
+	}
+	
 	public bwem.BWMap getBWMap(){
 		return newBWMap;
 	}
@@ -261,6 +266,10 @@ public class GameMaps {
 		return siteDistances; 
 	}
 
+	public int[][] getReservedLocations(){
+		return reservedLocations; 
+	}
+	
 	public int getSortedSite(int indexLocation){
 		return siteSorted.get(indexLocation); 
 	}
@@ -980,99 +989,6 @@ public class GameMaps {
 				site.update(game, unit);
 			}
 		}
-	}
-	
-	
-	public void visualize(Game game, GameStatus gameStatus, Strategy strategy) {
-		List<Integer> buildingList = gameStatus.getListOfBuildings();
-		UnitType unitType; 
-		MacroEconomyNew macroEconomyNew = strategy.getMacroEconomy();
-		//Unit unit; 
-		int row0 = 0; 
-		int rows = 0;
-		int col0 = 0; 
-		int cols = 0; 
-		
-		for (int i = 0; i<buildableLocations.length; i++) {
-			row0 = 32*i; 
-			for (int j = 0; j<buildableLocations[0].length; j++) {
-				col0 = 32*j;
-				if (buildableLocations[i][j] == false) {
-					
-					game.drawBoxMap(col0,row0,col0+32,row0+32,Color.White);
-				}
-				
-				if (reservedLocations[i][j]!=-1) {
-					game.drawCircleMap(col0, row0, 10, Color.Cyan);
-				}
-			}
-		}
-		
-		Unit worker; 
-        int workerID; 
-        for (int i = 0; i < game.self().getUnits().size(); i++) {
-        	worker = game.self().getUnits().get(i);
-        	if (worker.getType().isWorker()) {
-        		workerID = worker.getID(); 
-	        	if (game.getUnit(workerID).isGatheringGas()) {
-					Unit gasWorker = game.getUnit(workerID);
-					
-					game.drawCircleMap(gasWorker.getPosition(), 10, Color.Red);
-					
-				}
-        	}
-        }
-	    int selfID = game.self().getID();
-	    int neutralID = game.neutral().getID(); 
-	    String owner; 
-        Site site; 
-        for (int i = 0; i < siteList.size(); i++) {
-        	site = siteList.get(i); 
-        	if (site.getOwnerID()==selfID) {
-        		owner = "self"; 
-        	}else if (site.getOwnerID()==neutralID) {
-        		owner = "neutral";
-        	}else {
-        		owner = "unknown";
-        	}
-            game.drawTextScreen(500, (40+ 10*(i+1)), "Site " + site.getSiteNumber() + ": " + owner);
-            String activity; 
-            if (site.getSiteNumber()==startingSite) {
-            	for(int j = 0; j < site.getNumberOfWorkers(); j++) {
-            		if(game.getUnit(site.getWorker(j)).isGatheringGas()) {
-            			activity = "gas";
-            		}else if(game.getUnit(site.getWorker(j)).isGatheringMinerals()) {
-            			activity = "minerals";
-            		}else if(game.getUnit(site.getWorker(j)).isConstructing()) {
-            			activity = "building"; 
-            		}else if (game.getUnit(site.getWorker(j)).isIdle()){
-            			activity = "idle"; 
-            		}else{
-            			activity = "unknown";              					
-            		}           		
-            		
-            		game.drawTextScreen(350, (10+ 10*(j+1)), "Worker " + site.getWorker(j) + ": " + activity);
-            		game.drawCircleMap(game.getUnit(site.getWorker(j)).getPosition(), 12, Color.Cyan);
-            	}
-            	
-            }
-            //game.drawTextScreen(120, 50, );
-            //game.drawTextScreen(120, 60, );
-            //game.drawTextScreen(120, 70, );
-            //game.drawTextScreen(120, 80, );
-        }
-        
-        
-        game.drawTextScreen(20, 40, "Desired Number of Workers: " + macroEconomyNew.getDesiredNumberOfWorkers());
-        game.drawTextScreen(20, 50, "Total Workers: " + gameStatus.getWorkerNumbers());
-        game.drawTextScreen(20, 60, "Idle Workers: " + macroEconomyNew.numberOfIdleWorkers());
-        game.drawTextScreen(20, 70, "Map Width: " + game.mapWidth());
-        game.drawTextScreen(20, 80, "Map Height: " + game.mapHeight());
-	        
-        
-        game.drawTextScreen(20,10, "Clock: " + game.elapsedTime());
-    	game.drawTextScreen(20, 20, game.self().getName() + " has " + game.self().minerals() + " minerals");
-        game.drawTextScreen(20, 30, "APM: " + game.getAPM());
 	}
 	
 	

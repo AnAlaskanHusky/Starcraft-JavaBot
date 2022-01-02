@@ -23,7 +23,7 @@ public class JavaBot1 extends DefaultBWListener {
     
     //private Reconnaissance reconnaissance  = new Reconnaissance (); 
     private Strategy strategy = new Strategy(); 
-    
+    private Visualization visualization = new Visualization(); 
     private Unit scout = null;
     private boolean pickedScout = false; 
     private boolean cycledFirstCommandCenter = false;  
@@ -46,29 +46,17 @@ public class JavaBot1 extends DefaultBWListener {
     	
     	strategy.initialize(game, gameMaps);
     	strategy.addBases(self.getStartLocation());
-    	//minerals.initializePatches(game);
-//s    	macroEconomy.initialize(game, gameMaps, gameStatus); 
-    	//gameStatus.initializeHashMap();
-    	
-    	// reserve first Command Center Space
-   	 
-    	//for (int i = 0; i < self.getUnits().size(); i++) {
-    		//System.out.println("Unit: " + self.getUnits().get(i).getType());	
-    	//	gameMaps.update(game, self.getUnits().get(i));    		
-    	//}
     	
     	System.out.println("Self ID: " + game.self().getID()); 
     	System.out.println("Neutral ID: " + game.neutral().getID()); 
     	
-    	System.out.println("Creep Colony Height: " + UnitType.Zerg_Creep_Colony.tileHeight());	
-    	System.out.println("Creep Colony Width: " + UnitType.Zerg_Creep_Colony.tileWidth());	
     }
 
     @Override
     public void onFrame() {
     	//gameStatus.updateListsOfUnits(self);
 
-        gameMaps.visualize(game, gameStatus, strategy);
+    	visualization.activate(game, gameStatus, gameMaps, strategy);
         
 		//System.out.println("Number in Training: " + workersInTraining);
 		//System.out.println("New Training Requests: " + newTrainingRequests);

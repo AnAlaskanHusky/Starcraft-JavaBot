@@ -1,8 +1,12 @@
-package javaBot;
+package economy;
 
 import java.util.*;
 
 import bwapi.*;
+import javaBot.BuildOrder;
+import javaBot.GameStatus;
+import javaBot.GameMaps;
+import javaBot.Reference;
 
 public class ConstructUnits {
 	

@@ -53,7 +53,7 @@ public class Military {
 		}
 	}
 	
-	public void setUnitTypeCount(UnitType unitType, int count) {
+	public void setDesiredUnitTypeCount(UnitType unitType, int count) {
 		unitTypeToDesiredCountMap.replace(unitType, count); 
 	}
 	

@@ -1,7 +1,14 @@
-package javaBot;
+package intelligence;
 
 import bwapi.*;
 import java.util.*;
+import economy.Worker;
+
+import javaBot.BuildOrder;
+import javaBot.CodePattern;
+import javaBot.GameStatus;
+import javaBot.GameMaps;
+import javaBot.Site;
 
 public class Reconnaissance {
 	
@@ -176,17 +183,29 @@ public class Reconnaissance {
 	}
 	
 	public void removeScouts(int unitID){
+		
+		if(listOfScouts.contains(unitID)) {
+			CodePattern.removeIntFromList(listOfScouts, unitID);
+		}
+		/*
 		for (int i = 0; i<listOfScouts.size(); i++) {
 			if (listOfScouts.get(i)==unitID) {
 				listOfScouts.remove(i);
 				break;
 			}
-		}		 
+		}
+		*/		 
 	}
 	
 	private void setInitialScoutStatus(boolean status) {
 		initialScoutStatus = status; 
 		 
+	}
+	
+	public void update(Unit unit) {
+		if (!unit.exists()) {
+			removeScouts(unit.getID());
+		}
 	}
 	
 	public void updateEnemyUnits(Player self, Unit unit) {

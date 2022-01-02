@@ -1,14 +1,18 @@
 package javaBot;
 
 import war.*; 
+import economy.MacroEconomyNew;
+
 import bwapi.*;
 import bwta.*; 
 import java.util.*;
+import intelligence.Reconnaissance;
 
 public class Strategy {
 	private String diplomaticGoal = "defend";
 	private List<Player> enemyList;
 	private String gameStage = "early"; 
+	private boolean produceMilitary; 
 	private String initialBuildOrder = "src/buildOrderList/1_test.txt";
 	private List<TilePosition> listOfAllyBases = new LinkedList<>(); 
 	private List<TilePosition> listOfOwnBases = new LinkedList<>(); 
@@ -85,7 +89,12 @@ public class Strategy {
 	
 	public void execute(Game game, GameStatus gameStatus, GameMaps gameMaps) {
         macroEconomyNew.maintain(game, gameStatus, gameMaps, buildOrder, expand, gameStage); 
-
+        if (produceMilitary==true) {
+        	if (military.getDesiredUnitTypeCount(UnitType.Terran_Marine) < 24) {
+        		military.setDesiredUnitTypeCount(UnitType.Terran_Marine, 24);
+        	}
+        }
+        military.maintainUnitProduction(buildOrder);
 	}
 	
 	public BuildOrder getBuildOrder() {
@@ -153,7 +162,7 @@ public class Strategy {
 		analyzeMapName(mapFileName);
 		
 		military.initialize(game);
-    	buildOrder.initializeBuildOrder(getInitialBuildOrder(), gameMaps.getStartingSite());
+    	buildOrder.initialize(getInitialBuildOrder(), gameMaps.getStartingSite());
     	macroEconomyNew.initialize(gameMaps);
 	}
 	
@@ -218,6 +227,12 @@ public class Strategy {
 		if (gameStage == "early") {
 			if(unit.getType()==UnitType.Terran_Factory) {
 				updateGameStage();
+			}
+		}
+		
+		if (produceMilitary == false) {
+			if(unit.getType()==UnitType.Terran_Barracks) {
+				produceMilitary = true; ;
 			}
 		}
 		

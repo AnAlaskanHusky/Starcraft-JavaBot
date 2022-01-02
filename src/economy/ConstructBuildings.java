@@ -1,4 +1,4 @@
-package javaBot;
+package economy;
 
 import java.util.*;
 
@@ -6,10 +6,15 @@ import bwapi.*;
 import bwem.*; 
 import bwta.BWTA;
 import bwta.BaseLocation;
+import javaBot.BuildOrder;
+import javaBot.GameStatus;
+import javaBot.GameMaps;
+import javaBot.Reference;
+import javaBot.Site;
 
 public class ConstructBuildings {
 	
-	private static void buildAddon(Game game, Player self, GameStatus gameStatus, 
+	private static void buildAddon(Game game, GameStatus gameStatus, 
 			BuildOrder buildOrder, int orderPosition, UnitType unitType, 
 			GameMaps gameMaps, boolean expansionStatus) {
 		List<Integer> buildingList = gameStatus.getUnitTrainingBuildings(unitType);
@@ -49,14 +54,14 @@ public class ConstructBuildings {
 		UnitType unitType = buildOrder.getBuildingQueue(orderPosition);
 		// find Worker
 		if (!unitType.isAddon()) {
-			constructWithWorker(game, self, gameStatus, buildOrder, orderPosition, unitType, gameMaps, expansionStatus);
+			constructWithWorker(game, gameStatus, buildOrder, orderPosition, unitType, gameMaps, expansionStatus);
 		}else {
-			buildAddon(game, self, gameStatus, buildOrder, orderPosition, unitType, gameMaps, expansionStatus);
+			buildAddon(game, gameStatus, buildOrder, orderPosition, unitType, gameMaps, expansionStatus);
 		}
 		
 	}
 	
-	private static void constructWithWorker(Game game, Player self, GameStatus gameStatus, 
+	private static void constructWithWorker(Game game, GameStatus gameStatus, 
 			BuildOrder buildOrder, int orderPosition, UnitType unitType, 
 			GameMaps gameMaps, boolean expansionStatus) {
 		int workerID = -1; 

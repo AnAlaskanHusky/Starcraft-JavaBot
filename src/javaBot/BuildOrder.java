@@ -160,7 +160,7 @@ public class BuildOrder {
 		return false; 
 	}
 	
-	public void initializeBuildOrder(String filePath, int siteNumber){
+	public void initialize(String filePath, int siteNumber){
 		//String filePath = "src/buildOrderList/1_test.txt";
 		//String filePath = "src/buildOrderList/2_addOnTest.txt";
 		
