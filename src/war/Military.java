@@ -58,12 +58,15 @@ public class Military {
 	}
 	
 	public void update(Unit unit) {
-		int unitCount = unitTypeToUnitCountMap.get(unit.getType()); 
-		if (unit.exists()){
-			unitCount = unitCount + 1; 
-		}else {
-			unitCount = unitCount - 1; 
+		if (unitTypeToUnitCountMap.containsKey(unit.getType())){
+			int unitCount = unitTypeToUnitCountMap.get(unit.getType()); 
+			if (unit.exists()){
+				unitCount = unitCount + 1; 
+			}else {
+				unitCount = unitCount - 1; 
+			}
+			unitTypeToUnitCountMap.replace(unit.getType(), unitCount);
 		}
-		unitTypeToUnitCountMap.replace(unit.getType(), unitCount); 
+		
 	}
 }

@@ -41,12 +41,11 @@ public class JavaBot1 extends DefaultBWListener {
        //10;
     	game.setLocalSpeed(game_speed);
     	game.drawTextScreen(10, 10, "Game speed set to" + game_speed);
-    	strategy.initialize(game, gameMaps);
-    	strategy.addBases(self.getStartLocation());
 
     	gameMaps.initialize(game);
     	
-    	
+    	strategy.initialize(game, gameMaps);
+    	strategy.addBases(self.getStartLocation());
     	//minerals.initializePatches(game);
 //s    	macroEconomy.initialize(game, gameMaps, gameStatus); 
     	//gameStatus.initializeHashMap();
@@ -68,11 +67,7 @@ public class JavaBot1 extends DefaultBWListener {
     @Override
     public void onFrame() {
     	//gameStatus.updateListsOfUnits(self);
-        game.drawTextScreen(20,10, "Clock: " + game.elapsedTime());
-    	game.drawTextScreen(20, 20, self.getName() + " has " + self.minerals() + " minerals");
-        game.drawTextScreen(20, 30, "APM: " + game.getAPM());
-//        macroEconomy.maintainEconomy(game, self, gameStatus, buildOrder, strategy);
-//        macroEconomy.executeBuildOrder(game, self, gameStatus, buildOrder, gameMaps, strategy);
+
         gameMaps.visualize(game, gameStatus, strategy);
         
 		//System.out.println("Number in Training: " + workersInTraining);

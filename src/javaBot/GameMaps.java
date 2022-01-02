@@ -1069,6 +1069,10 @@ public class GameMaps {
         game.drawTextScreen(20, 70, "Map Width: " + game.mapWidth());
         game.drawTextScreen(20, 80, "Map Height: " + game.mapHeight());
 	        
+        
+        game.drawTextScreen(20,10, "Clock: " + game.elapsedTime());
+    	game.drawTextScreen(20, 20, game.self().getName() + " has " + game.self().minerals() + " minerals");
+        game.drawTextScreen(20, 30, "APM: " + game.getAPM());
 	}
 	
 	
