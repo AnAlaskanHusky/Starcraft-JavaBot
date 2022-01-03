@@ -607,16 +607,17 @@ public class Site {
 	}
 	
 	private void removeRefinery(int resourceID) {
-		 
-		List<Integer> workerList = gasIDToWorkerListsMap.get(resourceID);
-		for (int i = 0; i<workerList.size(); i++){
-			// instead of replace ("null" the set to be cheaper)
-			workerIDToGasIDMap.replace(workerList.get(i),null); 
+		if (gasIDToWorkerListsMap.get(resourceID) != null) {
+			List<Integer> workerList = gasIDToWorkerListsMap.get(resourceID);
+			for (int i = 0; i<workerList.size(); i++){
+				// instead of replace ("null" the set to be cheaper)
+				workerIDToGasIDMap.replace(workerList.get(i),null); 
+			}
+			// gasID's worker list is nulled. .  
+			// too computationally intensive? 
+			gasIDToWorkerListsMap.remove(resourceID);
+			refineries = refineries - 1;
 		}
-		// gasID's worker list is nulled. .  
-		// too computationally intensive? 
-		gasIDToWorkerListsMap.remove(resourceID);
-		refineries = refineries - 1;
 	}
 	
 	private void removeWorker(int workerID) {

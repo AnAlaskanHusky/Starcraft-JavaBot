@@ -261,8 +261,9 @@ public class GameStatus {
 			}else {
 				if (unitType.isBuilding()) {
 					int unitIndex = listOfBuildings.indexOf(unit.getID());
-					listOfBuildings.remove(unitIndex);					
-					
+					if (unitIndex > -1) {
+						listOfBuildings.remove(unitIndex);					
+					}
 					if (unitType==UnitType.Terran_Refinery) {
 						// update gas building map
 						

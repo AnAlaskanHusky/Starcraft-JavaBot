@@ -1024,9 +1024,14 @@ public class GameMaps {
 			}			
 		}else {
 			if (MacroEconomyNew.hasMacroEconomicValue(unit)) {
-				int siteID = unitIDToSiteMap.get(unit.getID()); 
-				Site site = getSite(siteID);
-				site.update(game, unit);
+				if (unit != null) {
+					if (unitIDToSiteMap.get(unit.getID())!=null) {
+						
+						int siteID = unitIDToSiteMap.get(unit.getID()); 				
+						Site site = getSite(siteID);
+						site.update(game, unit);
+					}
+				}
 			}
 		}
 	}

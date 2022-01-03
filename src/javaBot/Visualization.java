@@ -65,6 +65,7 @@ public class Visualization {
         game.drawTextScreen(20, 80, "Map Height: " + game.mapHeight());
         game.drawTextScreen(20, 90, "Game Stage: " + strategy.getGameStage());
         game.drawTextScreen(20, 100, "Expansion Status: " + strategy.getExpandStatus());
+        game.drawTextScreen(20, 110, "Marines: " + strategy.getMilitary().getUnitTypeCount(UnitType.Terran_Marine));
 
         
 	}

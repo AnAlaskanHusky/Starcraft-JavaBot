@@ -73,7 +73,7 @@ public class Strategy {
 				initialBuildOrder = baseFilePath.concat(filename);
 				break;		
 				
-			default : filename = "1_test.txt";
+			default : filename = "6_bioBall.txt"; //1_test
 				initialBuildOrder = baseFilePath.concat(filename);
 				break;
 		}
@@ -94,12 +94,17 @@ public class Strategy {
         macroEconomyNew.maintain(game, gameStatus, gameMaps, buildOrder, expand, gameStage); 
         if (produceMilitary==true) {
         	if (military.getDesiredUnitTypeCount(UnitType.Terran_Marine) < 10) {
-        		military.setDesiredUnitTypeCount(UnitType.Terran_Marine, 10);
+        		military.setDesiredUnitTypeCount(UnitType.Terran_Marine, 36);
         	}
+        	/*
+        	if (military.getDesiredUnitTypeCount(UnitType.Terran_Medic) < 8) {
+        		military.setDesiredUnitTypeCount(UnitType.Terran_Marine, 8);
+        	}
+        	*/
         }
         
         if (attacking==false) {
-	        if (military.getUnitTypeCount(UnitType.Terran_Marine)>=10){
+	        if (military.getUnitTypeCount(UnitType.Terran_Marine)>=36){
 	        	enemySiteID = gameMaps.findNearestEnemySite();
 	        	if (enemySiteID > -1) {
 	        		military.attack(game, gameMaps, gameStatus, enemySiteID);
@@ -109,6 +114,7 @@ public class Strategy {
 	        	}
 	        }
         }
+        
         if(gameMaps.getSite(enemySiteID).getOwnerID()!=game.enemies().get(0).getID()) {
         	int nextSite = gameMaps.findNearestEnemySite();
         	if (enemySiteID != nextSite && (nextSite>-1)) {
@@ -116,6 +122,10 @@ public class Strategy {
         		attacking = false; 
         	}
         	
+        }
+        
+        if(military.getUnitTypeCount(UnitType.Terran_Marine) < 24) {
+        	attacking = false; 
         }
         military.maintainUnitProduction(buildOrder);
         
@@ -162,6 +172,10 @@ public class Strategy {
 	
 	public MacroEconomyNew getMacroEconomy() {
 		return macroEconomyNew; 
+	}
+	
+	public Military getMilitary() {
+		return military; 
 	}
 	
 	public Reconnaissance getReconnaissance() {
@@ -254,7 +268,7 @@ public class Strategy {
     	macroEconomyNew.update(game, gameMaps, gameStatus, buildOrder, unit);
 
 		if (gameStage == "early") {
-			if(unit.getType()==UnitType.Terran_Factory) {
+			if(unit.getType()==UnitType.Terran_Factory || game.self().supplyUsed()>=60) {
 				updateGameStage();
 			}
 		}
