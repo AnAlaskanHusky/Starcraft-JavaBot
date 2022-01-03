@@ -28,6 +28,8 @@ public class Strategy {
 	private boolean buildWorkers = true; 
 	private boolean scout = false;
 	private boolean expand = false; 
+	private boolean attacking = false; 
+	private int enemySiteID = 0; 
 	private Reconnaissance reconnaissance = new Reconnaissance(); 
 	
 	public void addAllyBases(TilePosition tilePosition) {
@@ -91,11 +93,32 @@ public class Strategy {
 	public void execute(Game game, GameStatus gameStatus, GameMaps gameMaps) {
         macroEconomyNew.maintain(game, gameStatus, gameMaps, buildOrder, expand, gameStage); 
         if (produceMilitary==true) {
-        	if (military.getDesiredUnitTypeCount(UnitType.Terran_Marine) < 24) {
-        		military.setDesiredUnitTypeCount(UnitType.Terran_Marine, 24);
+        	if (military.getDesiredUnitTypeCount(UnitType.Terran_Marine) < 10) {
+        		military.setDesiredUnitTypeCount(UnitType.Terran_Marine, 10);
         	}
         }
+        
+        if (attacking==false) {
+	        if (military.getUnitTypeCount(UnitType.Terran_Marine)>=10){
+	        	enemySiteID = gameMaps.findNearestEnemySite();
+	        	if (enemySiteID > -1) {
+	        		military.attack(game, gameMaps, gameStatus, enemySiteID);
+	        		attacking = true; 
+	        		System.out.println("Site: " + enemySiteID + " X: " + gameMaps.getSite(enemySiteID).getLocation().getX()
+	        				+ "Y : " + gameMaps.getSite(enemySiteID).getLocation().getY());
+	        	}
+	        }
+        }
+        if(gameMaps.getSite(enemySiteID).getOwnerID()!=game.enemies().get(0).getID()) {
+        	int nextSite = gameMaps.findNearestEnemySite();
+        	if (enemySiteID != nextSite && (nextSite>-1)) {
+        		enemySiteID = nextSite; 
+        		attacking = false; 
+        	}
+        	
+        }
         military.maintainUnitProduction(buildOrder);
+        
 	}
 	
 	public BuildOrder getBuildOrder() {

@@ -22,8 +22,10 @@ public class GameMaps {
     private int startingSite = -1; 
     private int mapHeight = 0; 
     private int mapWidth = 0; 
+    private List<Integer> enemyList = new LinkedList<Integer>(); 
     private int neutralID; 
     private int selfID;
+     
     
 	// buildable Location Map uses Matrix Convention 
 	private boolean[][] buildableLocations; 
@@ -174,6 +176,19 @@ public class GameMaps {
 		return booleanArray; 
 	}
 	
+	public int findNearestEnemySite() {
+		Site site; 
+		int sortedSiteID; 
+		for (int i = 0; i < siteSorted.size(); i++) {
+			sortedSiteID = siteSorted.get(i);
+			site = getSite(sortedSiteID);
+			if(enemyList.contains(site.getOwnerID())) {
+				return site.getSiteNumber(); 
+			}
+		}
+		
+		return -1; 
+	}
 	
 	public Site findNextNearestOwnedSite(Site referenceSite, int badID, Game game) {		
 		Site site; 
@@ -259,7 +274,9 @@ public class GameMaps {
 	
 	
 	
-
+	public int getEnemyID(int place) {
+		return enemyList.get(place); 
+	}
 	
 	
 	public LinkedList<Double> getListOfBaseDistances(){
@@ -284,6 +301,10 @@ public class GameMaps {
 	
 	public List<TilePosition> getListOfStartLocationSorted(){
 		return startLocationSorted; 
+	}
+	
+	public int getNumberOfEnemies() {
+		return enemyList.size(); 
 	}
 	
 	public int getNumberOfSites() {
@@ -316,6 +337,10 @@ public class GameMaps {
 		
 		selfID = game.self().getID(); 
 		neutralID = game.neutral().getID();
+		
+		for (int i = 0; i < game.enemies().size(); i++) {
+			enemyList.add(game.enemies().get(i).getID()); 
+		}
 		
 		int x = 0; 
 		int y = 0; 

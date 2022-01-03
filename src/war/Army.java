@@ -1,7 +1,9 @@
 package war;
 
+import bwapi.*;
 import java.util.*; 
 import javaBot.CodePattern;
+import javaBot.GameMaps;
 
 public class Army {
 	List<Integer> unitList = new LinkedList<Integer>();
@@ -11,8 +13,21 @@ public class Army {
 		unitList.add(unitID);
 	}
 	
-	public void attack(int siteID) {
-		
+	public void attack(Game game, GameMaps gameMaps, int siteID) {
+		Unit unit;
+		TilePosition tilePosition = gameMaps.getSite(siteID).getLocation();
+		for (int i = 0; i < unitList.size(); i++) {
+			unit = game.getUnit(unitList.get(i));
+			if(unit.canAttack()) {
+				 unit.attack(new Position(tilePosition)); 
+			}else {
+				unit.move(new Position(tilePosition));
+			}
+		}
+	}
+	
+	protected int getStrength() {
+		return unitList.size(); 
 	}
 	
 	public void unassign(int unitID) {

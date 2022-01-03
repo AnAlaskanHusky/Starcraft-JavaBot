@@ -90,7 +90,7 @@ public class JavaBot1 extends DefaultBWListener {
     
     @Override
     public void onUnitComplete(Unit unit) {
-    	System.out.println("Unit Complete: " + unit.getID() + " " + unit.getType());
+    	//System.out.println("Unit Complete: " + unit.getID() + " " + unit.getType());
     	gameMaps.update(game, unit);
     	strategy.update(game, gameStatus, gameMaps, unit);
     	 

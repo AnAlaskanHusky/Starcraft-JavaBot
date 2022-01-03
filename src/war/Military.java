@@ -9,14 +9,19 @@ import bwapi.*;
 public class Military {
 	private Map<UnitType,Integer> unitTypeToDesiredCountMap = new HashMap<UnitType,Integer>();
 	private Map<UnitType,Integer> unitTypeToUnitCountMap = new HashMap<UnitType,Integer>();
+	private Army army = new Army(); 
 	
 
-	public void attack(GameMaps gameMaps, GameStatus gameStatus, int siteID) {
-		
+	public void attack(Game game, GameMaps gameMaps, GameStatus gameStatus, int siteID) {
+		army.attack(game, gameMaps, siteID);
 	}
 	
 	public int getDesiredUnitTypeCount(UnitType unitType) {
 		return unitTypeToDesiredCountMap.get(unitType); 
+	}
+	
+	protected int getArmySize(int armyNumber) {
+		return army.getStrength(); 
 	}
 	
 	public int getUnitTypeCount(UnitType unitType) {
@@ -63,8 +68,10 @@ public class Military {
 			int unitCount = unitTypeToUnitCountMap.get(unit.getType()); 
 			if (unit.exists()){
 				unitCount = unitCount + 1; 
+				army.assign(unit.getID());
 			}else {
 				unitCount = unitCount - 1; 
+				army.unassign(unit.getID());
 			}
 			unitTypeToUnitCountMap.replace(unit.getType(), unitCount);
 		}
