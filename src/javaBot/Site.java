@@ -116,14 +116,20 @@ public class Site {
 	}
 	
 	private void addEnemyBuilding(int buildingID, UnitType buildingType) {
-		listOfEnemyBuildings.add(buildingID);
-		if (buildingType.canAttack()) {
-			enemyDefenseStructureMap.get(buildingType).add(buildingID); 
-		}else if (buildingType.canProduce()) {
-			enemyProductionFacilityMap.get(buildingType).add(buildingID); 
+		
+		if (!listOfEnemyBuildings.contains(buildingID)) {
+			listOfEnemyBuildings.add(buildingID);
+			if (buildingType.canAttack()) {
+				enemyDefenseStructureMap.get(buildingType).add(buildingID); 
+			}else if (buildingType.canProduce()) {
+				enemyProductionFacilityMap.get(buildingType).add(buildingID); 
+			}
 		}
 	}
 	
+	public void assignOutOfBoundsEnemyBuilding(Unit unit) {
+		addEnemyBuilding(unit.getID(), unit.getType()); 
+	}
 	
 	private void assignWorker(Unit resourceUnit, Unit worker){
 		int resourceID = resourceUnit.getID(); 

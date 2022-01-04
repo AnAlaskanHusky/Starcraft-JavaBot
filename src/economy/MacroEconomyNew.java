@@ -54,8 +54,10 @@ public class MacroEconomyNew {
 				if (2*buildOrder.getBuildingSupply(i) <= self.supplyUsed()) {
 					if(buildOrder.getAssignedWorker(i)==-1) {
 						ConstructBuildings.buildBuilding(game, self, gameStatus, buildOrder, orderPosition, gameMaps, expansionStatus);
-						availableMinerals = availableMinerals - unitInQueue.mineralPrice(); 
-						availableGas = availableGas - unitInQueue.gasPrice(); 
+						if(!buildOrder.isBuildingUnderConstruction(i)) {
+							availableMinerals = availableMinerals - unitInQueue.mineralPrice(); 
+							availableGas = availableGas - unitInQueue.gasPrice();
+						}
 					}else {
 						if (!game.getUnit(buildOrder.getAssignedWorker(i)).isConstructing()) {
 							if (buildOrder.getAssignedTile(orderPosition)==null) {
@@ -84,6 +86,19 @@ public class MacroEconomyNew {
 			}
 		}
 		
+		for (int i = 0; i < buildOrder.getUnitQueueLength(); i++) {
+			orderPosition = i; 
+			unitInQueue = buildOrder.getUnitQueue(i);
+			if (unitInQueue != null) {
+				if(availableMinerals >= unitInQueue.mineralPrice() && availableGas >= unitInQueue.gasPrice()) {
+					if (2*buildOrder.getUnitSupply(i) <= self.supplyUsed()) {
+						ConstructUnits.constructUnit(game, gameStatus, buildOrder, unitInQueue, orderPosition, gameMaps, expansionStatus);
+						availableMinerals = availableMinerals - unitInQueue.mineralPrice(); 
+						availableGas = availableGas - unitInQueue.gasPrice();
+					}
+				}
+			}
+		}
 	}
 
 	
@@ -371,8 +386,14 @@ public class MacroEconomyNew {
 		if (hasMacroEconomicValue(unit) && unit.getPlayer()==game.self()) {
 			if (unit.exists()) {
 				
-				int siteID = gameMaps.getUnitSiteID(unit); 
+				int siteID = gameMaps.getUnitSiteID(unit);
+				if (siteID == -1) {
+					siteID = gameMaps.findNearestSite(unit);
+				}
 				ownUnitIDToSiteMap.put(unit.getID(),siteID);
+				
+				//System.out.println(unit.getID() + " assigned Site " + siteID);
+				
 				//System.out.println("Site Assigned: " + siteID);
 				//System.out.println("UnitType: " + unit.getType());
 				//if (unit.getType().isWorker()) {	

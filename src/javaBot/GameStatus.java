@@ -28,8 +28,14 @@ public class GameStatus {
 	
 	
 	public void addGasWorker(int gasBuildingID, int unitID) {
-		List<Integer> unitList = gasBuildingWorkerMap.get(gasBuildingID);
-		unitList.add(unitID);
+		if (gasBuildingWorkerMap.containsKey(gasBuildingID)) {
+			List<Integer> unitList = gasBuildingWorkerMap.get(gasBuildingID);
+			unitList.add(unitID);
+		}else {
+			List<Integer> unitList = new LinkedList<Integer>(); 
+			unitList.add(unitID);
+			gasBuildingWorkerMap.put(gasBuildingID, unitList); 
+		}
 	}
 	
 	public void addScout(int unitID) {

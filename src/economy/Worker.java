@@ -11,19 +11,21 @@ public class Worker {
 	public static int findWorker(GameStatus gameStatus, BuildOrder buildOrder, Site site){
 		int counter = 0;
 		int workerID = -1; 
-		while(true) {			
-			
-			workerID = site.findAvailableWorker(gameStatus, buildOrder, workerID);							
-			
-			if (!buildOrder.isWorkerAssigned(workerID)) {
-				if (!gameStatus.isScout(workerID)) {
-					break;
+		if (site != null) {
+			while(true) {			
+				
+				workerID = site.findAvailableWorker(gameStatus, buildOrder, workerID);							
+				
+				if (!buildOrder.isWorkerAssigned(workerID)) {
+					if (!gameStatus.isScout(workerID)) {
+						break;
+					}
 				}
-			}
-			
-			counter = counter + 1;
-			if (counter>40) {
-				break; 
+				
+				counter = counter + 1;
+				if (counter>40) {
+					break; 
+				}
 			}
 		}
 		return workerID; 

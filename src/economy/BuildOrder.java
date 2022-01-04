@@ -18,6 +18,8 @@ public class BuildOrder {
 	private int[] workerAssigned = new int[arraySize];
 	private TilePosition[] assignedTile = new TilePosition[arraySize];
 	private int[] buildingSiteLocation = new int[arraySize];
+	private boolean[] buildingUnderConstruction = new boolean[arraySize];
+
 	
 	private UnitType[] unitQueue = new UnitType[arraySize];
 	private int[] unitSupply = new int[arraySize];
@@ -82,8 +84,7 @@ public class BuildOrder {
 	
 	
 	public void addToUpgradeQueue(UpgradeType upgradeType, int supplyCount) {
-		for (int i = 0; i < upgradeQueue.length; i++) {
-			
+		for (int i = 0; i < upgradeQueue.length; i++) {			
 			if (upgradeQueue[i] == null ) {				
 				upgradeQueue[i] = upgradeType; 
 				upgradeSupply[i] = supplyCount; 
@@ -151,6 +152,18 @@ public class BuildOrder {
 		return unitSupply[indexLocation];
 	}
 	
+	public int getUpgradeQueueLength() {
+		return upgradeQueue.length;
+	}
+	
+	public int getUpgradeSupply(int indexLocation) {
+		return upgradeSupply[indexLocation];
+	}
+	
+	public boolean isBuildingUnderConstruction(int place) {
+		return buildingUnderConstruction[place];
+	}
+	
 	public boolean inBuildingQueue(UnitType unitType) {
 		for (int i = 0; i < buildingQueue.length; i++) {
 			if (buildingQueue[i]==unitType){
@@ -199,6 +212,9 @@ public class BuildOrder {
 	        System.out.println("An error occurred.");
 	        e.printStackTrace();
 	      }
+		for (int i = 0; i < buildingUnderConstruction.length; i++) {
+			buildingUnderConstruction[i] = false; 
+		}		
 	    
 	}
 	
@@ -241,6 +257,7 @@ public class BuildOrder {
 					workerAssigned[i] = -1;
 					assignedTile[i] = null;
 					buildingSiteLocation[i] = -1; 
+					buildingUnderConstruction[i] = false; 
 					break;
 				}
 			}
@@ -268,6 +285,7 @@ public class BuildOrder {
 						workerAssigned[i] = -1;
 						assignedTile[i] = null;
 						buildingSiteLocation[i] = -1; 
+						buildingUnderConstruction[i] = false; 
 						break;
 					}
 				}
@@ -287,6 +305,38 @@ public class BuildOrder {
 	}
 	
 	public void removeFromUpgradeQueue(Player self, UpgradeType upgradeType, GameStatus gameStatus) {
+		for (int i = 0; i < upgradeQueue.length; i++) {
+			if (upgradeQueue[i]==upgradeType) {
+				upgradeQueue[i] = null; 
+				break; 
+			}
+		}
+	}
+	
+	public void setBuildingUnderConstruction(int place, boolean truefalse ) {
+		if (place > -1 && place < arraySize) {
+			buildingUnderConstruction[place] = truefalse; 
+		}
+	}
+	
+	public void underConstructionUpdate(Game game, Unit building) {
+		UnitType buildingType = building.getType(); 
+		//workerAssigned[0];
+		//buildingSupply[0];
+		if(buildingType.isBuilding()) { 
+			for (int i = 0; i < buildingQueue.length; i++) {
+				if (buildingQueue[i]==buildingType) {
+					
+					// is it 2x ? 
+					if (2*buildingSupply[i]<=game.self().supplyUsed()) {
+						if (game.getUnit(workerAssigned[i]).isConstructing()) {
+							buildingUnderConstruction[i] = true; 
+							break; 
+						}
+					}
+				}
+			}
+		}
 		
 	}
 	

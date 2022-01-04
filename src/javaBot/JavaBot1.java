@@ -65,7 +65,6 @@ public class JavaBot1 extends DefaultBWListener {
         
         if (strategy.getScoutStatus() && 
         		!strategy.getReconnaissance().getInitialScoutStatus()) {
-    		strategy.getReconnaissance().initialScout(game, gameStatus, gameMaps, strategy.getBuildOrder());
     		int unitID = strategy.getReconnaissance().getScout(0);
     		scout = game.getUnit(unitID);
     	}
@@ -83,20 +82,25 @@ public class JavaBot1 extends DefaultBWListener {
     
     @Override
     public void onUnitCreate(Unit unit) {
-    	if (unit.getType().isBuilding()) {
-    		
+    	//System.out.println("Unit Created: " + unit.getID() + " " + unit.getType() + " Time: " + game.elapsedTime());
+    	if (unit.getPlayer()==self) {
+    		gameStatus.update(unit);
+    		strategy.getBuildOrder().underConstructionUpdate(game, unit);
     	}
     }
     
     @Override
     public void onUnitComplete(Unit unit) {
-    	//System.out.println("Unit Complete: " + unit.getID() + " " + unit.getType());
+    	//System.out.println("Unit Completed: " + unit.getID() + " " + unit.getType() + " Time: " + game.elapsedTime());
     	gameMaps.update(game, unit);
     	strategy.update(game, gameStatus, gameMaps, unit);
-    	 
+    	
+    	
     	if (unit.getPlayer()==self) {
-
-	    	gameStatus.update(unit);
+    		//if (!unit.getType().isBuilding()) {    		
+    			//gameStatus.update(unit);
+        	//}
+	    	
 	    	strategy.getBuildOrder().removeFromQueue(self, unit, gameStatus);
 	    		    	
 	    	
@@ -137,6 +141,14 @@ public class JavaBot1 extends DefaultBWListener {
     }
     
     @Override
+    public void onUnitDiscover(Unit unit) {
+    	gameMaps.update(game, unit);
+    	strategy.getReconnaissance().updateEnemyUnits(self, unit);
+    	strategy.getReconnaissance().unitDiscovered(game, gameMaps, unit); 
+
+    }
+    
+    @Override
     public void onUnitDestroy(Unit unit) {
     	gameMaps.update(game, unit);
     	strategy.update(game, gameStatus, gameMaps, unit);
@@ -155,12 +167,7 @@ public class JavaBot1 extends DefaultBWListener {
     	}
 //    	macroEconomy.update(game, gameStatus, unit);
     }
-    
-    @Override
-    public void onUnitDiscover(Unit unit) {
-    	strategy.getReconnaissance().updateEnemyUnits(self, unit); 
-    }
-    
+
     
     public static void main(String[] args) {  
     	new JavaBot1().run();

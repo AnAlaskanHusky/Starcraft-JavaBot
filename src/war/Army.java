@@ -16,12 +16,13 @@ public class Army {
 	public void attack(Game game, GameMaps gameMaps, int siteID) {
 		Unit unit;
 		TilePosition tilePosition = gameMaps.getSite(siteID).getLocation();
+		TilePosition attackSpot = new TilePosition(tilePosition.getX()-2,tilePosition.getY()+2);
 		for (int i = 0; i < unitList.size(); i++) {
 			unit = game.getUnit(unitList.get(i));
 			if(unit.canAttack()) {
-				 unit.attack(new Position(tilePosition)); 
+				 unit.attack(new Position(attackSpot)); 
 			}else {
-				unit.move(new Position(tilePosition));
+				unit.move(new Position(attackSpot));
 			}
 		}
 	}

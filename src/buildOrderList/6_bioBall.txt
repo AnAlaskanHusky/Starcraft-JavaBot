@@ -1,0 +1,12 @@
+9 Terran_Supply_Depot
+10 Terran_Barracks
+12 Terran_Barracks
+16 Terran_Supply_Depot
+17 Terran_Refinery
+21 Terran_Academy
+23 Terran_Engineering_Bay
+25 Terran_Barracks
+26 Terran_Supply_Depot
+30 Terran_Command_Center
+32 Terran_Barracks
+36 Terran_Barracks

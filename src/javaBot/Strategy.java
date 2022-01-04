@@ -26,10 +26,10 @@ public class Strategy {
 	private MacroEconomyNew macroEconomyNew = new MacroEconomyNew();
 	
 	private boolean buildWorkers = true; 
-	private boolean scout = false;
+	//private boolean scoutingStatus = false;
 	private boolean expand = false; 
 	private boolean attacking = false; 
-	private int enemySiteID = 0; 
+	private int enemySiteID = -1; 
 	private Reconnaissance reconnaissance = new Reconnaissance(); 
 	
 	public void addAllyBases(TilePosition tilePosition) {
@@ -92,6 +92,7 @@ public class Strategy {
 	
 	public void execute(Game game, GameStatus gameStatus, GameMaps gameMaps) {
         macroEconomyNew.maintain(game, gameStatus, gameMaps, buildOrder, expand, gameStage); 
+        reconnaissance.maintain(game, gameStatus, gameMaps, buildOrder);
         if (produceMilitary==true) {
         	if (military.getDesiredUnitTypeCount(UnitType.Terran_Marine) < 10) {
         		military.setDesiredUnitTypeCount(UnitType.Terran_Marine, 36);
@@ -104,27 +105,29 @@ public class Strategy {
         }
         
         if (attacking==false) {
-	        if (military.getUnitTypeCount(UnitType.Terran_Marine)>=36){
+	        if (military.getUnitTypeCount(UnitType.Terran_Marine)>=10){
 	        	enemySiteID = gameMaps.findNearestEnemySite();
 	        	if (enemySiteID > -1) {
 	        		military.attack(game, gameMaps, gameStatus, enemySiteID);
 	        		attacking = true; 
-	        		System.out.println("Site: " + enemySiteID + " X: " + gameMaps.getSite(enemySiteID).getLocation().getX()
-	        				+ "Y : " + gameMaps.getSite(enemySiteID).getLocation().getY());
+	        		//System.out.println("Site: " + enemySiteID + " X: " + gameMaps.getSite(enemySiteID).getLocation().getX()
+	        		//		+ "Y : " + gameMaps.getSite(enemySiteID).getLocation().getY());
 	        	}
 	        }
         }
         
-        if(gameMaps.getSite(enemySiteID).getOwnerID()!=game.enemies().get(0).getID()) {
-        	int nextSite = gameMaps.findNearestEnemySite();
-        	if (enemySiteID != nextSite && (nextSite>-1)) {
-        		enemySiteID = nextSite; 
-        		attacking = false; 
-        	}
-        	
+        if (enemySiteID > -1) {
+	        if(gameMaps.getSite(enemySiteID).getOwnerID()!=game.enemies().get(0).getID()) {
+	        	int nextSite = gameMaps.findNearestEnemySite();
+	        	if (enemySiteID != nextSite && (nextSite>-1)) {
+	        		enemySiteID = nextSite; 
+	        		attacking = false; 
+	        	}
+	        	
+	        }
         }
         
-        if(military.getUnitTypeCount(UnitType.Terran_Marine) < 24) {
+        if(military.getUnitTypeCount(UnitType.Terran_Marine) < 10) {
         	attacking = false; 
         }
         military.maintainUnitProduction(buildOrder);
@@ -183,7 +186,7 @@ public class Strategy {
 	}
 	
 	public boolean getScoutStatus() {		
-		return scout; 
+		return reconnaissance.getScoutingStatus(); 
 	}
 	
 	public void initialize(Game game, GameMaps gameMaps) {
@@ -199,6 +202,7 @@ public class Strategy {
 		System.out.println(mapFileName);
 		analyzeMapName(mapFileName);
 		
+		reconnaissance.initialize(game, gameMaps);
 		military.initialize(game);
     	buildOrder.initialize(getInitialBuildOrder(), gameMaps.getStartingSite());
     	macroEconomyNew.initialize(gameMaps);
@@ -259,23 +263,26 @@ public class Strategy {
 	}
 	
 	public void setScoutStatus(boolean newStatus) {		
-		scout = newStatus; 
+		reconnaissance.setScoutingStatus(newStatus); 
 	}
 	
 	public void update(Game game, GameStatus gameStatus, GameMaps gameMaps, Unit unit) {
-		
-		military.update(unit);
-    	macroEconomyNew.update(game, gameMaps, gameStatus, buildOrder, unit);
-
-		if (gameStage == "early") {
-			if(unit.getType()==UnitType.Terran_Factory || game.self().supplyUsed()>=60) {
-				updateGameStage();
+		if (unit != null) {
+			if (unit.getPlayer()==game.self()) {
+				military.update(unit);
 			}
-		}
-		
-		if (produceMilitary == false) {
-			if(unit.getType()==UnitType.Terran_Barracks) {
-				produceMilitary = true; ;
+	    	macroEconomyNew.update(game, gameMaps, gameStatus, buildOrder, unit);
+	
+			if (gameStage == "early") {
+				if(unit.getType()==UnitType.Terran_Factory || game.self().supplyUsed()>=60) {
+					updateGameStage();
+				}
+			}
+			
+			if (produceMilitary == false) {
+				if(unit.getType()==UnitType.Terran_Barracks) {
+					produceMilitary = true; ;
+				}
 			}
 		}
 		

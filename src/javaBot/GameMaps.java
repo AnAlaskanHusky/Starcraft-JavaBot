@@ -5,6 +5,7 @@ import bwem.Base;
 
 import java.util.*;
 import economy.MacroEconomyNew;
+import botMath.IntMath;
 
 public class GameMaps {
     private bwem.BWEM newBWEM; 
@@ -17,7 +18,7 @@ public class GameMaps {
     private LinkedList<Double> startLocationDistances = new LinkedList<Double>();
     private LinkedList<Double> startLocationDistancesSorted = new LinkedList<Double>();
     private List<TilePosition> startLocationSorted = new LinkedList<TilePosition>();
-
+    private int startLocationSortedSelf; 
     private LinkedList<Site> siteList = new LinkedList<Site>();
     private int startingSite = -1; 
     private int mapHeight = 0; 
@@ -69,9 +70,15 @@ public class GameMaps {
 	
 	private void assignSite(Game game, Unit unit) {
 		// very crude heuristic 
-		int siteID = closestSite(unit);
-		unitIDToSiteMap.put(unit.getID(),siteID);
-		
+		//int siteID = closestSite(unit);
+		int siteID = findNearestSite(unit); 
+		if(!unitIDToSiteMap.containsKey(unit.getID())) {
+			unitIDToSiteMap.put(unit.getID(),siteID);
+		}else {
+			if (unitIDToSiteMap.get(unit.getID())!=siteID) {
+				unitIDToSiteMap.replace(unit.getID(),siteID);
+			}
+		}		
 	}
 	
 	private void calculateSiteDistance(Game game) {
@@ -190,6 +197,24 @@ public class GameMaps {
 		return -1; 
 	}
 	
+	public int findNearestSite(Unit unit) {
+		int maxDistance = Integer.MAX_VALUE;
+		int currentDistance; 
+		int nearestSiteID = 0; 
+		TilePosition tilePosition1 = unit.getTilePosition();
+		TilePosition tilePosition2;
+		for (int i = 0; i < siteList.size(); i++) {
+			tilePosition2 = siteList.get(i).getLocation(); 
+			currentDistance = IntMath.distanceSquared(tilePosition1, tilePosition2);
+			if (currentDistance < maxDistance) {
+				maxDistance = currentDistance;
+				nearestSiteID = i; 
+			}
+		}
+		
+		return nearestSiteID; 
+	}
+	
 	public Site findNextNearestOwnedSite(Site referenceSite, int badID, Game game) {		
 		Site site; 
 		List<Site> ownedSiteList = new LinkedList();
@@ -283,18 +308,6 @@ public class GameMaps {
 		return siteDistances; 
 	}
 
-	public int[][] getReservedLocations(){
-		return reservedLocations; 
-	}
-	
-	public int getSortedSite(int indexLocation){
-		return siteSorted.get(indexLocation); 
-	}
-	
-	public List<Integer> getSortedSites(){
-		return siteSorted; 
-	}
-	
 	public LinkedList<Double> getListOfStartLocationDistances(){
 		return startLocationDistances; 
 	}
@@ -311,8 +324,29 @@ public class GameMaps {
 		return siteList.size(); 
 	}
 	
+	public int[][] getReservedLocations(){
+		return reservedLocations; 
+	}
+	
+	public int getSortedSite(int indexLocation){
+		return siteSorted.get(indexLocation); 
+	}
+	
+	public List<Integer> getSortedSites(){
+		return siteSorted; 
+	}
+	
+	public int getStartLocationSortedSelf() {
+		return startLocationSortedSelf; 
+	}
+	
+
+	
 	public Site getSite(int siteNumber) {
-		return siteList.get(siteNumber);
+		if (siteNumber > -1) {
+			return siteList.get(siteNumber);
+		}	
+		return null; 
 	}
 	
 	public int getSiteID(TilePosition tilePosition) {
@@ -324,7 +358,12 @@ public class GameMaps {
 	}
 	
 	public int getUnitSiteID(Unit unit) {
-		return unitIDToSiteMap.get(unit.getID()); 
+		if (unit != null) {
+			if (unitIDToSiteMap.containsKey(unit.getID())) {
+				return unitIDToSiteMap.get(unit.getID());
+			}
+		}
+		return -1; 
 	}
 	
 	public void initialize(Game game) {
@@ -426,14 +465,14 @@ public class GameMaps {
 		starScience[0][4] = true;
 		starScience[0][5] = true;
 
-		boolean[][] refinery = new boolean[1][1];
-		refinery = fillArray(refinery, false);
+		//boolean[][] refinery = new boolean[1][1];
+		//refinery = fillArray(refinery, false);
 		
 		hashMap.replace(UnitType.Terran_Command_Center, commandCenter);
 		hashMap.replace(UnitType.Terran_Factory, factory);
 		hashMap.replace(UnitType.Terran_Starport, starScience);
 		hashMap.replace(UnitType.Terran_Science_Facility, starScience);
-		hashMap.replace(UnitType.Terran_Refinery, refinery);
+		//hashMap.replace(UnitType.Terran_Refinery, refinery);
 		
 		return hashMap;  
 	}
@@ -640,6 +679,22 @@ public class GameMaps {
 		}
 	}
 	
+	public boolean outsideMap(TilePosition tilePosition) {
+		return outsideMap(tilePosition.getX(), tilePosition.getY()); 
+	}
+	
+	public boolean outsideMap(int tilePositionX, int tilePositionY) {
+		int col = tilePositionX;
+		int row = tilePositionY; 
+		
+		if (col < mapWidth) {
+			if (row < mapHeight) {
+				return false; 
+			}
+		}
+		
+		return true; 
+	}
 	
 	private void removeBuilding(Unit unit) {
 		UnitType unitType = unit.getType();
@@ -941,6 +996,7 @@ public class GameMaps {
 					}
 				}
 			}
+
 			siteDistancesSorted.add(minVal);
 			siteSorted.add(minValLoc);
 			
@@ -954,6 +1010,7 @@ public class GameMaps {
 			sortStatus.add(false); 
 		}
 		
+		int counter = 0; 
 		while (startLocationDistances.size()>startLocationDistancesSorted.size()) {
 			minVal = Double.MAX_VALUE;
 			for (int i = 0; i<startLocationDistances.size();i++) {
@@ -964,13 +1021,16 @@ public class GameMaps {
 					}
 				}
 			}
+			
+			if (counter == 0 ) {
+				startLocationSortedSelf = minValLoc;
+			}
 			startLocationDistancesSorted.add(minVal);
 			startLocationSorted.add(game.getStartLocations().get(minValLoc));
 			sortStatus.set(minValLoc, true); 
-			
-		}
-		//System.out.println("check"); 
-		
+			counter = counter + 1; 
+
+		}		
 	}
 
 	private void switchTiles(int row, int col, boolean[][] truefalse ) {
@@ -1015,12 +1075,12 @@ public class GameMaps {
 		
 		if (unit.exists()) {
 			if (MacroEconomyNew.hasMacroEconomicValue(unit)) {				
-				
+				if (!outsideMap(unit.getTilePosition())) {
 					assignSite(game, unit);
 					int siteID = unitIDToSiteMap.get(unit.getID()); 
 					Site site = getSite(siteID);
 					site.update(game, unit);
-				
+				}
 			}			
 		}else {
 			if (MacroEconomyNew.hasMacroEconomicValue(unit)) {
