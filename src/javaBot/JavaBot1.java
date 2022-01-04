@@ -143,8 +143,8 @@ public class JavaBot1 extends DefaultBWListener {
     @Override
     public void onUnitDiscover(Unit unit) {
     	gameMaps.update(game, unit);
-    	strategy.getReconnaissance().updateEnemyUnits(self, unit);
-    	strategy.getReconnaissance().unitDiscovered(game, gameMaps, unit); 
+    	//strategy.getReconnaissance().updateEnemyUnits(self, unit);
+    	//strategy.getReconnaissance().unitDiscovered(game, gameMaps, unit); 
 
     }
     

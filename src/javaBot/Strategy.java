@@ -105,7 +105,7 @@ public class Strategy {
         }
         
         if (attacking==false) {
-	        if (military.getUnitTypeCount(UnitType.Terran_Marine)>=10){
+	        if (military.getUnitTypeCount(UnitType.Terran_Marine)>=8){
 	        	enemySiteID = gameMaps.findNearestEnemySite();
 	        	if (enemySiteID > -1) {
 	        		military.attack(game, gameMaps, gameStatus, enemySiteID);
@@ -127,7 +127,7 @@ public class Strategy {
 	        }
         }
         
-        if(military.getUnitTypeCount(UnitType.Terran_Marine) < 10) {
+        if(military.getUnitTypeCount(UnitType.Terran_Marine) < 8) {
         	attacking = false; 
         }
         military.maintainUnitProduction(buildOrder);

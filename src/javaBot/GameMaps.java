@@ -263,7 +263,7 @@ public class GameMaps {
 	}
 	
 	public boolean[][] getBuildLayout(UnitType unitType){
-		boolean[][] buildLayout = buildingSize.get(unitType).clone();	
+		boolean[][] buildLayout = buildingSize.get(unitType);	
 		//System.out.println("Height: " + buildLayout.length + 
 		//" " + "Width: " + buildLayout[0].length + " " + unitType);
 		return buildLayout.clone();
@@ -1039,7 +1039,9 @@ public class GameMaps {
 		for (int i = 0; i < height; i++) {
 			
 			for (int j = 0; j < width; j++) {
-				buildableLocations[row + i][col + j] = truefalse[i][j];
+				//if (truefalse[i][j]==false) {
+					buildableLocations[row + i][col + j] = truefalse[i][j];
+				//}
 			}
 		}
 		
@@ -1066,6 +1068,7 @@ public class GameMaps {
 		}else {
 			if (unit.getPlayer()==game.self()) {
 				removeReservationByUnit(unit);
+				removeBuilding(unit);
 			}
 			
 			if(unit.getType().isBuilding()) {

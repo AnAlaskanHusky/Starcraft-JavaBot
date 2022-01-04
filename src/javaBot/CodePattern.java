@@ -76,6 +76,16 @@ public class CodePattern {
 		return list; 
 	}
 	
+	public static List<Integer> removeAllIntFromList(List<Integer> list, int val) {
+		List<Integer> newList = new LinkedList<Integer>(); 
+		for (int i = 0; i < list.size(); i++) {
+			if (list.get(i)!=val){
+				newList.add(list.get(i));  
+			}			
+		}
+		return newList; 
+	}
+	
 	public static void removeIntFromHashMaps(HashMap<Integer,Integer> hashMap1, 
 			HashMap<Integer,List<Integer>> hashMap2, int hashMap1Value) {
 		int map2Key = hashMap1.get(hashMap1Value); 
