@@ -28,14 +28,21 @@ public class BuildOrder {
 	private UpgradeType[] upgradeQueue = new UpgradeType[researchSize];
 	private int[] upgradeSupply = new int[researchSize];
 	
+	private TechType[] abilityQueue = new TechType[researchSize];
+	private int[] abilitySupply = new int[researchSize];
+
 	
-	public void addToQueue(UnitType unitType, int supplyCount, int siteNumber) {
-		if (unitType.isBuilding()){
-			addToBuildingQueue(unitType,supplyCount,siteNumber); 
-		}else{
-			addToUnitQueue(unitType,supplyCount,siteNumber); 
+	
+	public void addToAbilityQueue(TechType techType, int supplyCount) {
+		for (int i = 0; i < abilityQueue.length; i++) {			
+			if (abilityQueue[i] == null ) {				
+				abilityQueue[i] = techType; 
+				abilitySupply[i] = supplyCount; 
+				break;
+			}
 		}
 	}
+
 	
 	public void addToBuildingQueue(UnitType unitType, int supplyCount) {
 		for (int i = 0; i < buildingQueue.length; i++) {
@@ -55,6 +62,14 @@ public class BuildOrder {
 				buildingSiteLocation[i] = siteNumber; 
 				break;
 			}
+		}
+	}
+	
+	public void addToQueue(UnitType unitType, int supplyCount, int siteNumber) {
+		if (unitType.isBuilding()){
+			addToBuildingQueue(unitType,supplyCount,siteNumber); 
+		}else{
+			addToUnitQueue(unitType,supplyCount,siteNumber); 
 		}
 	}
 	
@@ -111,6 +126,19 @@ public class BuildOrder {
 			
 		}
 	}
+
+	public TechType getAbilityQueue(int indexLocation) {
+		return abilityQueue[indexLocation];
+	}
+	
+	public int getAbilityQueueLength() {
+		return abilityQueue.length;
+	}
+	
+	public int getAbilityQueueSupply(int indexLocation) {
+		return abilitySupply[indexLocation];
+	}
+
 	
 	public int getAssignedWorker(int indexLocation) {
 		return workerAssigned[indexLocation];
@@ -150,6 +178,10 @@ public class BuildOrder {
 	
 	public int getUnitSupply(int indexLocation) {
 		return unitSupply[indexLocation];
+	}
+	
+	public UpgradeType getUpgradeQueue(int place) {
+		return upgradeQueue[place];
 	}
 	
 	public int getUpgradeQueueLength() {
@@ -248,6 +280,15 @@ public class BuildOrder {
 		return unitQueued;
 	}
 	
+	public void removeFromAbilityQueue(TechType techType) {
+		for (int i = 0; i < abilityQueue.length; i++) {
+			if (abilityQueue[i]==techType) {
+				abilityQueue[i] = null; 
+				break; 
+			}
+		}
+	}
+	
 	public void removeFromQueue(UnitType unitType) {
 		if (unitType.isBuilding()) {
 			for (int i = 0; i < buildingQueue.length; i++) {
@@ -304,7 +345,7 @@ public class BuildOrder {
 		}
 	}
 	
-	public void removeFromUpgradeQueue(Player self, UpgradeType upgradeType, GameStatus gameStatus) {
+	public void removeFromUpgradeQueue(UpgradeType upgradeType) {
 		for (int i = 0; i < upgradeQueue.length; i++) {
 			if (upgradeQueue[i]==upgradeType) {
 				upgradeQueue[i] = null; 
