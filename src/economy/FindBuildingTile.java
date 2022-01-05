@@ -130,7 +130,22 @@ public class FindBuildingTile {
 				siteLocation = site.getLocation();
 
 				// expansion criteria
-				if ( game.getPlayer(playerID).isNeutral()){
+				/*
+				if (game.self().getID()==playerID) {
+					if (game.isExplored(site.getLocation())){
+						if (noCreepBlockage(game, gameMaps, UnitType.Terran_Command_Center, siteLocation)) {
+							if(!gameMaps.reserved(siteLocation, UnitType.Terran_Command_Center) ||
+									gameMaps.reservedBy(siteLocation) == builderID) {
+								if (gameMaps.isClear(siteLocation, UnitType.Terran_Command_Center)) {
+									bestLocation = site.getLocation();
+									break;
+								}
+							}
+						}
+					}
+				}else 
+				*/	
+					if ( game.getPlayer(playerID).isNeutral()){
 					if (game.isExplored(site.getLocation())){
 						if (noCreepBlockage(game, gameMaps, UnitType.Terran_Command_Center, siteLocation)) {
 							if(!gameMaps.reserved(siteLocation, UnitType.Terran_Command_Center) ||

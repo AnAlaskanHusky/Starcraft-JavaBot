@@ -26,5 +26,20 @@ public class SiteMicro {
 		}
 		
 	}
-
+	
+	public static void removeWorkerFromResourceMap(HashMap<Integer,List<Integer>> resourceIDToWorkerListMap,
+			HashMap<Integer,Integer> workerIDToResourceMap, int workerID) {
+		
+		if (workerIDToResourceMap.containsKey(workerID)) {
+			if (workerIDToResourceMap.get(workerID) != null) {
+				int resourceID = workerIDToResourceMap.get(workerID);
+				
+				if(resourceIDToWorkerListMap.containsKey(resourceID)) {
+					List<Integer> workerIDList = resourceIDToWorkerListMap.get(resourceID);
+					CodePattern.removeAllIntFromList(workerIDList, workerID); 
+				}			
+				workerIDToResourceMap.replace(workerID, null);
+			}
+		}		
+	}
 }

@@ -90,6 +90,8 @@ public class Visualization {
         	
         
             game.drawTextScreen(500, (40+ 10*(i+1)), "Site " + site.getSiteNumber() + ": " + owner + " " + site.getOwnerID());
+            game.drawTextScreen(400, (40+ 10*(i+1)), "Minerals " + site.getNumberOfMineralPatches());
+
         }
 	}
 	

@@ -10,7 +10,7 @@ import javaBot.GameStatus;
 
 
 public class BuildOrder {
-	private int arraySize = 200; 
+	private int arraySize = 100; 
 	private int researchSize = 12;
 	
 	private UnitType[] buildingQueue = new UnitType[arraySize];

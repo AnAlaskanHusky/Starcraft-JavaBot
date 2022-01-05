@@ -26,6 +26,9 @@ public class MacroEconomyNew {
 	private int numberOfMineralGatherers = 0;
 	private int numberOfIdleWorkers = 0;
 	
+	int availableMinerals = 0; 
+	int availableGas = 0;
+	
 	private List<Integer> underConstruction = new LinkedList<>(); 
 	
 	private HashMap<Integer,List<Integer>> siteIDToWorkerListMap = new HashMap<Integer,List<Integer>>();
@@ -43,8 +46,8 @@ public class MacroEconomyNew {
 			BuildOrder buildOrder, GameMaps gameMaps, boolean expansionStatus) {
 		Player self = game.self(); 
 		
-		int availableMinerals = game.self().minerals();
-		int availableGas = game.self().gas();
+		availableMinerals = game.self().minerals();
+		availableGas = game.self().gas();
 		UnitType unitInQueue = null;
 		int orderPosition = -1; 
 		for (int i = 0; i < buildOrder.getBuildingQueueLength(); i++) {
@@ -123,14 +126,26 @@ public class MacroEconomyNew {
 			orderPosition = i;
 			upgradeInQueue = buildOrder.getUpgradeQueue(i);
 			if (upgradeInQueue != null) {
-
-				availableMinerals = availableMinerals - upgradeInQueue.mineralPrice(); 
-				availableGas = availableGas - upgradeInQueue.gasPrice();				
+				if(availableMinerals >= upgradeInQueue.mineralPrice() && 
+						availableGas >= upgradeInQueue.gasPrice()) {
+					if (2*buildOrder.getAbilitySupply(i) <= self.supplyUsed()) {
+						
+						availableMinerals = availableMinerals - upgradeInQueue.mineralPrice(); 
+						availableGas = availableGas - upgradeInQueue.gasPrice();
+					}
+				}
 			}
 		}
 		
 	}
 
+	public int getAvailableGas(){
+		return availableGas; 
+	}
+	
+	public int getAvailableMinerals(){
+		return availableMinerals; 
+	}
 	
 	public int getDesiredNumberOfWorkers() {
 		return desiredGlobalNumberOfWorkers; 
@@ -272,26 +287,36 @@ public class MacroEconomyNew {
 				if (unitType.supplyProvided()>0){
 					//currentSupply = currentSupply + unitType.supplyProvided();
 					addedSupply = addedSupply + unitType.supplyProvided(); 
-				}else{
+				}
+			}
+			unitType = buildOrder.getUnitQueue(i); 
+			if(unitType != null) {
+				if(unitType.supplyRequired()>0) {
 					//currentSupply = currentSupply - unitType.supplyRequired(); 
-					neededSupply = neededSupply + 	unitType.supplyRequired();
+					neededSupply = neededSupply + unitType.supplyRequired();
 				}
 			}
 				
 		}
-
-		if (game.self().supplyTotal() + addedSupply <400) {		
-			if (supplyDifferential < 8 && game.self().supplyTotal() > 40) {
-				int waitingTime = nearestConstructionCompletion(game, UnitType.Terran_Command_Center);
-				if (waitingTime > UnitType.Terran_Supply_Depot.buildTime()) {		
-					buildOrder.addToQueue(UnitType.Terran_Supply_Depot, 0, gameMaps.getStartingSite());					
-				}else {
-					if(game.self().minerals() > 500) {
+		supplyDifferential = currentSupply + addedSupply - neededSupply; 
+		
+		if (supplyDifferential < 12 && game.self().supplyTotal() > 40) {
+			int waitingTime = nearestConstructionCompletion(game, UnitType.Terran_Command_Center);
+			int waitingTime2 = nearestConstructionCompletion(game, UnitType.Terran_Supply_Depot);
+			
+			if(waitingTime2 < waitingTime) {
+				waitingTime = waitingTime2; 
+			}
+			
+			if (waitingTime > UnitType.Terran_Supply_Depot.buildTime()) {		
+				if (game.self().supplyTotal() + addedSupply < 400) {		
+					if(!buildOrder.inBuildingQueue(UnitType.Terran_Supply_Depot)) {
 						buildOrder.addToQueue(UnitType.Terran_Supply_Depot, 0, gameMaps.getStartingSite());
-					}	
+					}
 				}
 			}
 		}
+		
 		
 		
 	}

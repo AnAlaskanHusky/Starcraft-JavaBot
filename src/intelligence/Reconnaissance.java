@@ -258,10 +258,12 @@ public class Reconnaissance {
 	
 	private Unit selectInitialScout(Game game, GameStatus gameStatus, GameMaps gameMaps, 
 			BuildOrder buildOrder) {
-		
-		Unit scout = game.getUnit(gameStatus.getScout(0));
-		if (!listOfScouts.contains(gameStatus.getScout(0))) {
-			addScouts(scout.getID());
+		Unit scout = null; 
+		if (gameStatus.getScout(0)>-1) {
+			scout = game.getUnit(gameStatus.getScout(0));
+			if (!listOfScouts.contains(gameStatus.getScout(0))) {
+				addScouts(scout.getID());
+			}
 		}
 		
 		if (scout == null || !scout.exists()) {

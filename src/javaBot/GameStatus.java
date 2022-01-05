@@ -69,7 +69,10 @@ public class GameStatus {
 	}
 	
 	public int getScout(int indexNumber) {
-		return listOfScouts.get(indexNumber); 
+		if (listOfScouts.size()>indexNumber) {
+			return listOfScouts.get(indexNumber);
+		}
+		return -1; 
 	}
 	
 	public int getUnitID(UnitType unitType, int index){

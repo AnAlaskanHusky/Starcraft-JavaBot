@@ -112,9 +112,10 @@ public class Site {
 		worker.gather(resourceUnit);
 				
 		if(resourceUnit.getType().isMineralField()) {
-			SiteMicro.addWorkerToResourceMap(mineralIDToWorkerListsMap, workerIDToMineralIDMap, workerID, resourceID);
-			
+			SiteMicro.removeWorkerFromResourceMap(gasIDToWorkerListsMap, workerIDToGasIDMap, workerID);
+			SiteMicro.addWorkerToResourceMap(mineralIDToWorkerListsMap, workerIDToMineralIDMap, workerID, resourceID);			
 		}else if (resourceUnit.getType().isRefinery()) {
+			SiteMicro.removeWorkerFromResourceMap(mineralIDToWorkerListsMap, workerIDToMineralIDMap, workerID);
 			SiteMicro.addWorkerToResourceMap(gasIDToWorkerListsMap,workerIDToGasIDMap, workerID, resourceID);
 			
 		}
@@ -362,17 +363,17 @@ public class Site {
 		for (int i = 0; i < workersList.size(); i++) {
 			workerID = workersList.get(i); 
 			if (game.getUnit(workerID).isIdle()) {
-				boolean assigned = false; 
 				if (refineries>0) {
 					if (desiredNumberOfGasWorkers > numberOfGasWorkers) {
 						//gasIDToWorkerListsMap
-						int assignedWorkers = 3; //Integer.MAX_VALUE;
+						int assignedWorkers = 4; //Integer.MAX_VALUE;
 						int resourceID = -1; 
 						
 						for (Map.Entry<Integer,List<Integer>> set :	gasIDToWorkerListsMap.entrySet()) {							
 							if (set.getValue().size() < assignedWorkers) {
 								resourceID = set.getKey();
 								assignedWorkers = set.getValue().size();
+								
 							}
 						}						
 						// assign worker
@@ -398,7 +399,8 @@ public class Site {
 							
 							if (set.getValue().size() < assignedWorkers) {
 								resourceID = set.getKey();
-								assignedWorkers = set.getValue().size();  
+								assignedWorkers = set.getValue().size();
+								 
 							}
 						} 
 						// assign worker
@@ -434,15 +436,6 @@ public class Site {
 		
 		
 	}
-	
-	/*
-	private void maintainWorkerCount(BuildOrder buildOrder) {
-		if (desiredNumberOfWorkers > workersList.size()){
-			buildOrder.addToQueue(UnitType.Terran_SCV, 0, siteNumber);
-			
-		}
-	}
-	 */
 	
 	public boolean needWorkers() {
 		
@@ -567,6 +560,8 @@ public class Site {
 
 	private void removeMineral(int resourceID) {
 		CodePattern.removeListFromHashMaps(mineralIDToWorkerListsMap, workerIDToMineralIDMap, resourceID);
+		mineralPatches = CodePattern.removeIntFromList(mineralPatches, resourceID); 
+		
 		/*
 		List<Integer> workerList = mineralIDToWorkerListsMap.get(resourceID);
 		for (int i = 0; i<workerList.size(); i++){
@@ -598,7 +593,7 @@ public class Site {
 		if(workerIDToMineralIDMap.get(workerID)!=null) {
 			resourceID = workerIDToMineralIDMap.get(workerID); 
 			List<Integer> workerList = mineralIDToWorkerListsMap.get(resourceID);
-			CodePattern.removeIntFromList(workerList, workerID);
+			workerList = CodePattern.removeIntFromList(workerList, workerID);
 			
 			numberOfMineralWorkers = numberOfMineralWorkers - 1; 
 			
@@ -606,7 +601,7 @@ public class Site {
 		}else if (workerIDToGasIDMap.get(workerID)!=null){
 				resourceID = workerIDToGasIDMap.get(workerID);
 				List<Integer> workerList = gasIDToWorkerListsMap.get(resourceID);
-				CodePattern.removeIntFromList(workerList, workerID);
+				workerList = CodePattern.removeAllIntFromList(workerList, workerID);
 				
 				numberOfGasWorkers = numberOfGasWorkers - 1; 
 				
@@ -733,9 +728,9 @@ public class Site {
 					gasGeysers.add(unitID);
 				}
 				
-				if (!gasIDToWorkerListsMap.containsKey(unitID)) {
-					gasIDToWorkerListsMap.put(unitID,  new LinkedList<Integer>());
-				}
+				//if (!gasIDToWorkerListsMap.containsKey(unitID)) {
+				//	gasIDToWorkerListsMap.put(unitID,  new LinkedList<Integer>());
+				//}
 			}
 		}else if (unit.getPlayer().isAlly(game.self())) {
 			if (unit.exists()) {
@@ -798,8 +793,7 @@ public class Site {
 	private void updateSiteOwner(Game game) {
 		int mostBuildings = 0;		
 		int numOfBuildings; 
-		int siteOwner = game.neutral().getID(); 
-
+		int siteOwner = game.neutral().getID();
  
 		for (int i : playerBuildingMap.keySet()) {
 			numOfBuildings = playerBuildingMap.get(i).size();
