@@ -15,8 +15,10 @@ public class SiteMicro {
 		
 		if(resourceIDToWorkerListMap.containsKey(resourceID)) {
 			List<Integer> workerIDList = resourceIDToWorkerListMap.get(resourceID);
-			workerIDList.add(workerID);
-			resourceIDToWorkerListMap.replace(resourceID, workerIDList);
+			if (!workerIDList.contains(workerID)) {
+				workerIDList.add(workerID);
+				resourceIDToWorkerListMap.replace(resourceID, workerIDList);
+			}
 		}else {
 			List<Integer> workerIDList = new LinkedList<Integer>();
 			workerIDList.add(workerID); 
