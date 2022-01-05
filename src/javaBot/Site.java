@@ -721,16 +721,21 @@ public class Site {
 		}else if (unit.getPlayer().isNeutral()) {
 			if (unitType.isMineralField()) {
 				if (unit.exists()) {
-					mineralPatches.add(unitID); 
-					mineralIDToWorkerListsMap.put(unitID, new LinkedList<Integer>());
+					if (!mineralPatches.contains(unitID)) {
+						mineralPatches.add(unitID); 
+						mineralIDToWorkerListsMap.put(unitID, new LinkedList<Integer>());
+					}
 				}else {
 					CodePattern.removeIntFromList(mineralPatches, unitID);
 				}
 			}else if (unitType==UnitType.Resource_Vespene_Geyser ){
-				gasGeysers.add(unitID);
-				//if (!gasIDToWorkerListsMap.containsKey(unitID)) {
-				//	gasIDToWorkerListsMap.put(unitID,  new LinkedList<Integer>());
-				//}
+				if (!gasGeysers.contains(unitID)) {
+					gasGeysers.add(unitID);
+				}
+				
+				if (!gasIDToWorkerListsMap.containsKey(unitID)) {
+					gasIDToWorkerListsMap.put(unitID,  new LinkedList<Integer>());
+				}
 			}
 		}else if (unit.getPlayer().isAlly(game.self())) {
 			if (unit.exists()) {

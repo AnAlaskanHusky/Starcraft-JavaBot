@@ -82,6 +82,7 @@ public class JavaBot1 extends DefaultBWListener {
     
     @Override
     public void onUnitCreate(Unit unit) {
+    	
     	//System.out.println("Unit Created: " + unit.getID() + " " + unit.getType() + " Time: " + game.elapsedTime());
     	if (unit.getPlayer()==self) {
     		gameStatus.update(unit);
@@ -142,6 +143,16 @@ public class JavaBot1 extends DefaultBWListener {
     
     @Override
     public void onUnitDiscover(Unit unit) {
+    	if(unit.getPlayer().isEnemy(self)) {
+    		if (unit.isBurrowed()) {
+    			System.out.println(unit.getType());
+    		}
+    		
+    		if (unit.isCloaked()) {
+    			System.out.println(unit.getType());
+    		}
+    	}
+    	   	
     	gameMaps.update(game, unit);
     	//strategy.getReconnaissance().updateEnemyUnits(self, unit);
     	//strategy.getReconnaissance().unitDiscovered(game, gameMaps, unit); 

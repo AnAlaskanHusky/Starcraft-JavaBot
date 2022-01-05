@@ -16,6 +16,10 @@ public class Military {
 		army.attack(game, gameMaps, siteID);
 	}
 	
+	public void execute(Game game, GameMaps gameMaps, GameStatus gameStatus, BuildOrder buildOrder) {
+		
+	}
+	
 	public int getDesiredUnitTypeCount(UnitType unitType) {
 		return unitTypeToDesiredCountMap.get(unitType); 
 	}

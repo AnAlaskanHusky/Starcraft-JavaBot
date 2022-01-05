@@ -24,6 +24,7 @@ public class ConstructUnits {
 				for (int unitID : buildingList) {
 					if (!game.getUnit(unitID).isTraining()) {
 						game.getUnit(unitID).train(unitType);
+						buildOrder.addToUnitFacility(orderPosition, unitID); 
 						break;
 					}
 				}

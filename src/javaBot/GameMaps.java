@@ -698,33 +698,16 @@ public class GameMaps {
 	
 	private void removeBuilding(Unit unit) {
 		UnitType unitType = unit.getType();
-		int x = unit.getTilePosition().getX();
-		int y = unit.getTilePosition().getY();
-		int row = y;
-		int col = x; 
-
-		boolean[][] buildLayout = getBuildLayout(unitType);
-
-		switchTiles(row, col, buildLayout);
-		
-		/*
-		boolean[][] buildLayout = buildingSize.get(unitType);
-		int height = 0;
-		int width = 0; 
-		if (buildLayout == null){
-			height = unitType.tileHeight();
-			width = unitType.tileWidth();	
-		}else {
-			height = buildLayout.length;
-			width = buildLayout[0].length;
+		if (unitType.isBuilding()) {
+			int x = unit.getTilePosition().getX();
+			int y = unit.getTilePosition().getY();
+			int row = y;
+			int col = x; 
+	
+			boolean[][] buildLayout = getBuildLayout(unitType);
+	
+			switchTiles(row, col, buildLayout);
 		}
-		switchTiles(row, col, width, height, true);
-		*/
-		//for (int i = row; i < row + height; i++) {
-		//	for (int j = col; j < col + width; j++ ) {					
-		//		buildableLocations[i][j] = true; 
-		//	}
-		//}
 		
 	}
 

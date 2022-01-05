@@ -70,8 +70,7 @@ public class MacroEconomyNew {
 				}
 			}
 		}
-		
-		
+				
 		for (int i = 0; i < buildOrder.getUnitQueueLength(); i++) {
 			orderPosition = i; 
 			unitInQueue = buildOrder.getUnitQueue(i);
@@ -79,8 +78,11 @@ public class MacroEconomyNew {
 				if(availableMinerals >= unitInQueue.mineralPrice() && availableGas >= unitInQueue.gasPrice()) {
 					if (2*buildOrder.getUnitSupply(i) <= self.supplyUsed()) {
 						ConstructUnits.constructUnit(game, gameStatus, buildOrder, unitInQueue, orderPosition, gameMaps, expansionStatus);
-						availableMinerals = availableMinerals - unitInQueue.mineralPrice(); 
-						availableGas = availableGas - unitInQueue.gasPrice();
+						
+						if(!buildOrder.isUnitUnderConstruction(i)) {
+							availableMinerals = availableMinerals - unitInQueue.mineralPrice(); 
+							availableGas = availableGas - unitInQueue.gasPrice();
+						}
 					}
 				}
 			}
@@ -99,6 +101,34 @@ public class MacroEconomyNew {
 				}
 			}
 		}
+		
+		TechType abilityInQueue; 
+		for (int i = 0; i < buildOrder.getAbilityQueueLength(); i++) {
+			orderPosition = i;
+			abilityInQueue = buildOrder.getAbilityQueue(i); 
+			if (abilityInQueue != null) {
+				if(availableMinerals >= abilityInQueue.mineralPrice() && 
+						availableGas >= abilityInQueue.gasPrice()) {
+					if (2*buildOrder.getAbilitySupply(i) <= self.supplyUsed()) {
+						
+						availableMinerals = availableMinerals - abilityInQueue.mineralPrice(); 
+						availableGas = availableGas - abilityInQueue.gasPrice();
+					}
+				}
+			}
+		}
+		
+		UpgradeType upgradeInQueue; 
+		for (int i = 0; i < buildOrder.getUpgradeQueueLength(); i++) {
+			orderPosition = i;
+			upgradeInQueue = buildOrder.getUpgradeQueue(i);
+			if (upgradeInQueue != null) {
+
+				availableMinerals = availableMinerals - upgradeInQueue.mineralPrice(); 
+				availableGas = availableGas - upgradeInQueue.gasPrice();				
+			}
+		}
+		
 	}
 
 	
@@ -249,17 +279,20 @@ public class MacroEconomyNew {
 			}
 				
 		}
-		supplyDifferential = currentSupply + addedSupply - neededSupply; 
-		
-		
-		if (supplyDifferential < 8 && game.self().supplyTotal() > 40) {
-			int waitingTime = nearestConstructionCompletion(game, UnitType.Terran_Command_Center);
-			if (waitingTime > UnitType.Terran_Supply_Depot.buildTime()) {	
-				if (game.self().supplyTotal() + addedSupply <400) {
-					buildOrder.addToQueue(UnitType.Terran_Supply_Depot, 0, gameMaps.getStartingSite());
-				}	
+
+		if (game.self().supplyTotal() + addedSupply <400) {		
+			if (supplyDifferential < 8 && game.self().supplyTotal() > 40) {
+				int waitingTime = nearestConstructionCompletion(game, UnitType.Terran_Command_Center);
+				if (waitingTime > UnitType.Terran_Supply_Depot.buildTime()) {		
+					buildOrder.addToQueue(UnitType.Terran_Supply_Depot, 0, gameMaps.getStartingSite());					
+				}else {
+					if(game.self().minerals() > 500) {
+						buildOrder.addToQueue(UnitType.Terran_Supply_Depot, 0, gameMaps.getStartingSite());
+					}	
+				}
 			}
 		}
+		
 		
 	}
 	

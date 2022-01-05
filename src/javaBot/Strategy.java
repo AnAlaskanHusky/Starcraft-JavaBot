@@ -94,8 +94,8 @@ public class Strategy {
         macroEconomyNew.maintain(game, gameStatus, gameMaps, buildOrder, expand, gameStage); 
         reconnaissance.maintain(game, gameStatus, gameMaps, buildOrder);
         if (produceMilitary==true) {
-        	if (military.getDesiredUnitTypeCount(UnitType.Terran_Marine) < 10) {
-        		military.setDesiredUnitTypeCount(UnitType.Terran_Marine, 36);
+        	if (military.getDesiredUnitTypeCount(UnitType.Terran_Marine) < 8) {
+        		military.setDesiredUnitTypeCount(UnitType.Terran_Marine, 8);
         	}
         	/*
         	if (military.getDesiredUnitTypeCount(UnitType.Terran_Medic) < 8) {
@@ -105,7 +105,7 @@ public class Strategy {
         }
         
         if (attacking==false) {
-	        if (military.getUnitTypeCount(UnitType.Terran_Marine)>=8){
+	        if (military.getUnitTypeCount(UnitType.Terran_Marine)>=24){
 	        	enemySiteID = gameMaps.findNearestEnemySite();
 	        	if (enemySiteID > -1) {
 	        		military.attack(game, gameMaps, gameStatus, enemySiteID);
@@ -127,8 +127,12 @@ public class Strategy {
 	        }
         }
         
-        if(military.getUnitTypeCount(UnitType.Terran_Marine) < 8) {
+        if(military.getUnitTypeCount(UnitType.Terran_Marine) < 24) {
         	attacking = false; 
+        }
+        
+        if(military.getUnitTypeCount(UnitType.Terran_Marine) >= 36) {
+        	attacking = true; 
         }
         military.maintainUnitProduction(buildOrder);
         

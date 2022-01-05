@@ -11,7 +11,7 @@ import javaBot.GameStatus;
 
 public class BuildOrder {
 	private int arraySize = 200; 
-	private int researchSize = 20;
+	private int researchSize = 12;
 	
 	private UnitType[] buildingQueue = new UnitType[arraySize];
 	private int[] buildingSupply = new int[arraySize];
@@ -24,14 +24,18 @@ public class BuildOrder {
 	private UnitType[] unitQueue = new UnitType[arraySize];
 	private int[] unitSupply = new int[arraySize];
 	private int[] unitSiteLocation = new int[arraySize];
-	
+	private int[] unitFacility = new int[arraySize]; 
+	private boolean[] unitUnderConstruction = new boolean[arraySize];
+
 	private UpgradeType[] upgradeQueue = new UpgradeType[researchSize];
 	private int[] upgradeSupply = new int[researchSize];
+	private boolean[] upgradeUnderResearch = new boolean[researchSize];
+	private int[] upgradeFacility = new int[researchSize];
 	
 	private TechType[] abilityQueue = new TechType[researchSize];
 	private int[] abilitySupply = new int[researchSize];
-
-	
+	private boolean[] abilityUnderResearch = new boolean[researchSize];
+	private int[] abilityFacility = new int[researchSize];
 	
 	public void addToAbilityQueue(TechType techType, int supplyCount) {
 		for (int i = 0; i < abilityQueue.length; i++) {			
@@ -43,6 +47,9 @@ public class BuildOrder {
 		}
 	}
 
+	public void addToAbilityFacility(int place, int facilityID) {
+		abilityFacility[place] = facilityID; 
+	}
 	
 	public void addToBuildingQueue(UnitType unitType, int supplyCount) {
 		for (int i = 0; i < buildingQueue.length; i++) {
@@ -73,6 +80,10 @@ public class BuildOrder {
 		}
 	}
 	
+	public void addToUnitFacility(int place, int facilityID) {
+		unitFacility[place] = facilityID; 
+	}
+	
 	public void addToUnitQueue(UnitType unitType, int supplyCount) {
 		for (int i = 0; i < unitQueue.length; i++) {
 			
@@ -97,6 +108,9 @@ public class BuildOrder {
 		}
 	}
 	
+	public void addToUpgradeFacility(int place, int facilityID) {
+		upgradeFacility[place] = facilityID; 
+	}
 	
 	public void addToUpgradeQueue(UpgradeType upgradeType, int supplyCount) {
 		for (int i = 0; i < upgradeQueue.length; i++) {			
@@ -127,6 +141,10 @@ public class BuildOrder {
 		}
 	}
 
+	public int getAbilityFacility(int indexLocation) {
+		return abilityFacility[indexLocation];
+	}
+	
 	public TechType getAbilityQueue(int indexLocation) {
 		return abilityQueue[indexLocation];
 	}
@@ -135,7 +153,7 @@ public class BuildOrder {
 		return abilityQueue.length;
 	}
 	
-	public int getAbilityQueueSupply(int indexLocation) {
+	public int getAbilitySupply(int indexLocation) {
 		return abilitySupply[indexLocation];
 	}
 
@@ -180,6 +198,10 @@ public class BuildOrder {
 		return unitSupply[indexLocation];
 	}
 	
+	public int getUpgradeFacility(int indexLocation) {
+		return upgradeFacility[indexLocation];
+	}
+	
 	public UpgradeType getUpgradeQueue(int place) {
 		return upgradeQueue[place];
 	}
@@ -191,9 +213,21 @@ public class BuildOrder {
 	public int getUpgradeSupply(int indexLocation) {
 		return upgradeSupply[indexLocation];
 	}
+
+	public boolean isAbilityUnderResearch(int place) {
+		return abilityUnderResearch[place]; 
+	}
 	
 	public boolean isBuildingUnderConstruction(int place) {
 		return buildingUnderConstruction[place];
+	}
+
+	public boolean isUnitUnderConstruction(int place) {
+		return unitUnderConstruction[place];
+	}
+	
+	public boolean isUpgradeUnderResearch(int place) {
+		return upgradeUnderResearch[place]; 
 	}
 	
 	public boolean inBuildingQueue(UnitType unitType) {
@@ -246,8 +280,16 @@ public class BuildOrder {
 	      }
 		for (int i = 0; i < buildingUnderConstruction.length; i++) {
 			buildingUnderConstruction[i] = false; 
+			unitUnderConstruction[i] = false; 
 		}		
 	    
+		for (int i = 0; i < upgradeUnderResearch.length; i++) {
+			upgradeFacility[i] = -1; 
+			upgradeUnderResearch[i] = false;
+			abilityFacility[i] = -1; 
+			abilityUnderResearch[i] = false; 
+		}
+		
 	}
 	
 	public boolean isWorkerAssigned(int unitID){
@@ -280,10 +322,17 @@ public class BuildOrder {
 		return unitQueued;
 	}
 	
+	public void removeFromAbilityFacility(int place) {
+		abilityFacility[place] = -1; 
+	}
+	
 	public void removeFromAbilityQueue(TechType techType) {
 		for (int i = 0; i < abilityQueue.length; i++) {
 			if (abilityQueue[i]==techType) {
-				abilityQueue[i] = null; 
+				abilityQueue[i] = null;
+				abilitySupply[i] = 0; 
+				abilityUnderResearch[i] = false; 
+				abilityFacility[i] = -1; 
 				break; 
 			}
 		}
@@ -338,6 +387,8 @@ public class BuildOrder {
 						unitQueue[i] = null;
 						unitSupply[i] = 0;
 						unitSiteLocation[i] = -1; 
+						unitUnderConstruction[i] = false;
+						unitFacility[i] = -1; 
 						break;
 					}
 				}
@@ -345,10 +396,17 @@ public class BuildOrder {
 		}
 	}
 	
+	public void removeFromUpgradeFacility(int place) {
+		upgradeFacility[place] = -1; 
+	}
+	
 	public void removeFromUpgradeQueue(UpgradeType upgradeType) {
 		for (int i = 0; i < upgradeQueue.length; i++) {
 			if (upgradeQueue[i]==upgradeType) {
-				upgradeQueue[i] = null; 
+				upgradeQueue[i] = null;
+				upgradeSupply[i] = 0; 
+				upgradeUnderResearch[i] = false; 
+				upgradeFacility[i] = -1; 
 				break; 
 			}
 		}
@@ -360,23 +418,43 @@ public class BuildOrder {
 		}
 	}
 	
-	public void underConstructionUpdate(Game game, Unit building) {
-		UnitType buildingType = building.getType(); 
+
+	
+	public void underConstructionUpdate(Game game, Unit unit) {
+		UnitType unitType = unit.getType(); 
 		//workerAssigned[0];
 		//buildingSupply[0];
-		if(buildingType.isBuilding()) { 
+		if(unitType.isBuilding()) { 
 			for (int i = 0; i < buildingQueue.length; i++) {
-				if (buildingQueue[i]==buildingType) {
+				if (buildingQueue[i]==unitType) {
 					
 					// is it 2x ? 
 					if (2*buildingSupply[i]<=game.self().supplyUsed()) {
-						if (game.getUnit(workerAssigned[i]).isConstructing()) {
-							buildingUnderConstruction[i] = true; 
-							break; 
+						if (workerAssigned[i]>-1) {
+							if (game.getUnit(workerAssigned[i]).isConstructing()) {
+								buildingUnderConstruction[i] = true; 
+								break; 
+							}
 						}
 					}
 				}
 			}
+		}else {
+			for (int i = 0; i < unitQueue.length; i++) {
+				if (unitQueue[i]==unitType) {
+					
+					// is it 2x ? 
+					if (2*unitSupply[i]<=game.self().supplyUsed()) {
+						if (unitFacility[i]>-1) {
+							if (game.getUnit(unitFacility[i]).isTraining()) {							
+								buildingUnderConstruction[i] = true; 
+								break; 
+							}
+						}
+					}
+				}
+			}
+
 		}
 		
 	}
