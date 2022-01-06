@@ -15,13 +15,13 @@ public class Site {
 	private boolean walkable = true; 
 	
 	// resources and workers
-	private List<Integer> gasGeysers = new LinkedList<Integer>();
+	private Set<Integer> gasGeysers = new HashSet<Integer>();
 	private int refineries = 0; 
 	private int gasReserves = 0; 
-	private List<Integer> mineralPatches = new LinkedList<Integer>();
+	private Set<Integer> mineralPatches = new HashSet<Integer>();
 	private int mineralReserves = 0;
 	
-	private List<Integer> workersList =  new LinkedList<Integer>();
+	private Set<Integer> workersList =  new HashSet<Integer>();
 	private List<Integer> idleWorkersList =  new LinkedList<Integer>();
 	private int numberOfGasWorkers = 0;
 	private int numberOfMineralWorkers = 0;
@@ -179,8 +179,9 @@ public class Site {
 					}
 				}
 			}
+			
 			if (workerID==-1) {
-				workerID = CodePattern.findDifferentIntFromList(workersList, badID);
+				workerID = CodePattern.findDifferentIntFromSet(workersList, badID);
 				if (!buildOrder.isWorkerAssigned(workerID)) { 
 					if (!gameStatus.isScout(workerID)) {
 						return workerID;
@@ -209,8 +210,8 @@ public class Site {
 		
 		Unit geyserUnit; 
 		if (gasGeysers.size() - gasIDToWorkerListsMap.size() > 0) {
-			for (int i = 0; i < gasGeysers.size(); i++) {
-				geyserUnit = game.getUnit(gasGeysers.get(i)); 
+			for (int i : gasGeysers) {
+				geyserUnit = game.getUnit(i); 
 				if (geyserUnit.exists()) {
 					if (geyserUnit.getType()==UnitType.Resource_Vespene_Geyser){
 						return geyserUnit.getTilePosition(); 
@@ -263,8 +264,15 @@ public class Site {
 		return siteNumber; 
 	}
 	
+	
 	public int getWorker(int place) {
-		return workersList.get(place); 
+		for(int i : workersList) {
+			if (i==place) {
+				return i; 
+			}
+		}
+		
+		return -1; 
 	}
 	
 	public List<Integer> idleWorkersList(){
@@ -359,9 +367,9 @@ public class Site {
 		//System.out.println("Needed Gas Workers: " + (desiredNumberOfGasWorkers - numberOfGasWorkers));
 		//System.out.println("Mineral Workers: " + numberOfMineralWorkers);
 		//System.out.println("Needed Mineral Workers: " + (desiredNumberOfMineralWorkers - numberOfMineralWorkers));
-		int workerID;
-		for (int i = 0; i < workersList.size(); i++) {
-			workerID = workersList.get(i); 
+		
+		for (int workerID : workersList) {
+			//workerID = workersList.get(i); 
 			if (game.getUnit(workerID).isIdle()) {
 				if (refineries>0) {
 					if (desiredNumberOfGasWorkers > numberOfGasWorkers) {
@@ -560,8 +568,8 @@ public class Site {
 
 	private void removeMineral(int resourceID) {
 		CodePattern.removeListFromHashMaps(mineralIDToWorkerListsMap, workerIDToMineralIDMap, resourceID);
-		mineralPatches = CodePattern.removeIntFromList(mineralPatches, resourceID); 
-		
+		//mineralPatches = CodePattern.removeIntFromList(mineralPatches, resourceID); 
+		mineralPatches.remove(resourceID); 
 		/*
 		List<Integer> workerList = mineralIDToWorkerListsMap.get(resourceID);
 		for (int i = 0; i<workerList.size(); i++){
@@ -671,14 +679,12 @@ public class Site {
 		
 		if (unit.getType().isWorker()){
 			int workerID = unit.getID();
-			for (int i = 0; i < workersList.size(); i++) {
-				if (workersList.get(i)==workerID) {
-					workersList.remove(i);
-					break; 
-				}
+			if(workersList.contains(workerID)) {
+				workersList.remove(workerID); 
 			}
+			
 			removeWorkerOrResource(unit);
-			idleWorkersList = CodePattern.removeIntFromList(idleWorkersList, unit.getID());
+			idleWorkersList = CodePattern.removeIntFromList(idleWorkersList, workerID);
 		}
 	}
 	
@@ -721,7 +727,8 @@ public class Site {
 						mineralIDToWorkerListsMap.put(unitID, new LinkedList<Integer>());
 					}
 				}else {
-					CodePattern.removeIntFromList(mineralPatches, unitID);
+					//CodePattern.removeIntFromList(mineralPatches, unitID);
+					mineralPatches.remove(unitID); 
 				}
 			}else if (unitType==UnitType.Resource_Vespene_Geyser ){
 				if (!gasGeysers.contains(unitID)) {
@@ -775,15 +782,15 @@ public class Site {
 		
 		Unit resource; 
 		int gasCount = 0; 
-		for (int i = 0; i < gasGeysers.size(); i++) {
-			resource = game.getUnit(gasGeysers.get(i));
+		for (int i : gasGeysers) {
+			resource = game.getUnit(i);
 			gasCount = gasCount + resource.getResources();
 		}
 		gasReserves = gasCount; 
 		
 		int mineralCount = 0; 
-		for (int i = 0; i < mineralPatches.size(); i++) {
-			resource = game.getUnit(mineralPatches.get(i));
+		for (int i : mineralPatches) {
+			resource = game.getUnit(i);
 			mineralCount = mineralCount + resource.getResources();
 		}
 		mineralReserves = mineralCount; 

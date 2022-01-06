@@ -49,6 +49,19 @@ public class CodePattern {
 		return -1; 
 	}
 	
+	public static int findDifferentIntFromSet(Set<Integer> set, int val) {
+		Random random = new Random();
+		int startingPoint = random.nextInt(set.size());		
+		
+		for (int i : set) {
+			if (i !=val) {
+				return i;
+			}
+		}
+		
+		return -1; 
+	}
+	
 	public static Site findDifferentSiteFromList(List<Site> list, int siteID) {
 		Random random = new Random();
 		int startingPoint = random.nextInt(list.size());

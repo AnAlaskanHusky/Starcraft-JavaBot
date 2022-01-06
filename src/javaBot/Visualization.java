@@ -89,31 +89,36 @@ public class Visualization {
         	}
         	
         
-            game.drawTextScreen(500, (40+ 10*(i+1)), "Site " + site.getSiteNumber() + ": " + owner + " " + site.getOwnerID());
-            game.drawTextScreen(400, (40+ 10*(i+1)), "Minerals " + site.getNumberOfMineralPatches());
+            game.drawTextScreen(370, (40+ 10*(i+1)), "Site " + site.getSiteNumber() + ": " + owner + " " + site.getOwnerID());
+            game.drawTextScreen(460, (40+ 10*(i+1)), "Minerals " + site.getNumberOfMineralPatches());
+            game.drawTextScreen(530, (40+ 10*(i+1)), "Workers " + site.getNumberOfWorkers());
 
         }
 	}
 	
 	private void siteInfo(Game game, GameMaps gameMaps, int siteID) {
 		String activity; 
-		Site site = gameMaps.getSite(siteID); 
+		Site site = gameMaps.getSite(siteID);
+		int workerID; 
         if (site.getSiteNumber()==siteID) {
         	for(int j = 0; j < site.getNumberOfWorkers(); j++) {
-        		if(game.getUnit(site.getWorker(j)).isGatheringGas()) {
-        			activity = "gas";
-        		}else if(game.getUnit(site.getWorker(j)).isGatheringMinerals()) {
-        			activity = "minerals";
-        		}else if(game.getUnit(site.getWorker(j)).isConstructing()) {
-        			activity = "building"; 
-        		}else if (game.getUnit(site.getWorker(j)).isIdle()){
-        			activity = "idle"; 
-        		}else{
-        			activity = "unknown";              					
-        		}           		
-        		
-        		game.drawTextScreen(350, (10+ 10*(j+1)), "Worker " + site.getWorker(j) + ": " + activity);
-        		game.drawCircleMap(game.getUnit(site.getWorker(j)).getPosition(), 12, Color.Cyan);
+        		workerID = site.getWorker(j); 
+        		if (workerID > -1) {
+	        		if(game.getUnit(workerID).isGatheringGas()) {
+	        			activity = "gas";
+	        		}else if(game.getUnit(workerID).isGatheringMinerals()) {
+	        			activity = "minerals";
+	        		}else if(game.getUnit(workerID).isConstructing()) {
+	        			activity = "building"; 
+	        		}else if (game.getUnit(workerID).isIdle()){
+	        			activity = "idle"; 
+	        		}else{
+	        			activity = "unknown";              					
+	        		}           		
+	        		
+	        		game.drawTextScreen(350, (10+ 10*(j+1)), "Worker " + workerID + ": " + activity);
+	        		game.drawCircleMap(game.getUnit(workerID).getPosition(), 12, Color.Cyan);
+        		}
         	}
         	
         }
