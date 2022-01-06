@@ -32,9 +32,9 @@ public class Site {
 	
 	
 	// infrastructure
-	private List<Integer> listOfOwnBuildings = new LinkedList<Integer>();
-	private List<Integer> listOfAllyBuildings = new LinkedList<Integer>();
-	private List<Integer> listOfEnemyBuildings = new LinkedList<Integer>();
+	private Set<Integer> listOfOwnBuildings = new HashSet<Integer>();
+	private Set<Integer> listOfAllyBuildings = new HashSet<Integer>();
+	private Set<Integer> listOfEnemyBuildings = new HashSet<Integer>();
 
 	private List<Integer> commandBuilding = new LinkedList<Integer>(); 
 	private List<Integer> supplyBuildings = new LinkedList<Integer>();
@@ -56,10 +56,10 @@ public class Site {
 	private HashMap<Integer,Integer> workerIDToMineralIDMap = new HashMap<Integer,Integer>();
 		
 	// gas -> worker, worker -> gas
-	private HashMap<Integer,List<Integer>> gasIDToWorkerListsMap = new HashMap<Integer,List<Integer>>();	
+	private HashMap<Integer,Set<Integer>> gasIDToWorkerListsMap = new HashMap<Integer,Set<Integer>>();	
 	private HashMap<Integer,Integer> workerIDToGasIDMap = new HashMap<Integer,Integer>();
 	
-	private Map<Integer,List<Integer>> playerBuildingMap = new HashMap<Integer,List<Integer>>();
+	private Map<Integer,Set<Integer>> playerBuildingMap = new HashMap<Integer,Set<Integer>>();
 	
 	private void addAllyBuilding(int buildingID, UnitType buildingType) {
 		if (!listOfAllyBuildings.contains(buildingID)) {
@@ -112,11 +112,11 @@ public class Site {
 		worker.gather(resourceUnit);
 				
 		if(resourceUnit.getType().isMineralField()) {
-			SiteMicro.removeWorkerFromResourceMap(gasIDToWorkerListsMap, workerIDToGasIDMap, workerID);
+			SiteMicro.removeWorkerFromResourceMapSet(gasIDToWorkerListsMap, workerIDToGasIDMap, workerID);
 			SiteMicro.addWorkerToResourceMap(mineralIDToWorkerListsMap, workerIDToMineralIDMap, workerID, resourceID);			
 		}else if (resourceUnit.getType().isRefinery()) {
 			SiteMicro.removeWorkerFromResourceMap(mineralIDToWorkerListsMap, workerIDToMineralIDMap, workerID);
-			SiteMicro.addWorkerToResourceMap(gasIDToWorkerListsMap,workerIDToGasIDMap, workerID, resourceID);
+			SiteMicro.addWorkerToResourceMapSet(gasIDToWorkerListsMap,workerIDToGasIDMap, workerID, resourceID);
 			
 		}
 	}
@@ -130,7 +130,7 @@ public class Site {
 			if (unitList.get(i).getType().isRefinery() || 
 					unitList.get(i).getType() == UnitType.Resource_Vespene_Geyser) {
 				resourceID = unitList.get(i).getID();
-				SiteMicro.addWorkerToResourceMap(gasIDToWorkerListsMap,workerIDToGasIDMap, workerID, resourceID);
+				SiteMicro.addWorkerToResourceMapSet(gasIDToWorkerListsMap,workerIDToGasIDMap, workerID, resourceID);
 				break; 
 			}
 		}
@@ -284,7 +284,7 @@ public class Site {
 		
 		int playerID = -1; 
 		for (int i = 0; i < playerList.size(); i++) {
-			List<Integer> list = new LinkedList<Integer>();
+			Set<Integer> list = new HashSet<Integer>();
 			playerID = playerList.get(i).getID(); 
 			playerBuildingMap.put(playerID,list); 
 		}
@@ -377,7 +377,7 @@ public class Site {
 						int assignedWorkers = 4; //Integer.MAX_VALUE;
 						int resourceID = -1; 
 						
-						for (Map.Entry<Integer,List<Integer>> set :	gasIDToWorkerListsMap.entrySet()) {							
+						for (Map.Entry<Integer,Set<Integer>> set :	gasIDToWorkerListsMap.entrySet()) {							
 							if (set.getValue().size() < assignedWorkers) {
 								resourceID = set.getKey();
 								assignedWorkers = set.getValue().size();
@@ -464,8 +464,10 @@ public class Site {
 	
 	private void removeAllyBuilding(int buildingID, UnitType buildingType) {
 		
-		
-		listOfAllyBuildings = CodePattern.removeIntFromList(listOfAllyBuildings, buildingID);
+		if(listOfAllyBuildings.contains(buildingID)) {
+			listOfAllyBuildings.remove(buildingID); 
+		}
+		//listOfAllyBuildings = CodePattern.removeIntFromList(listOfAllyBuildings, buildingID);
 		//for (int i = 0; i < listOfAllyBuildings.size(); i++) {
 		//	if (listOfAllyBuildings.get(i)==buildingID) {
 		//		listOfAllyBuildings.remove(i); 
@@ -500,8 +502,11 @@ public class Site {
 
 	private void removeEnemyBuilding(int buildingID, UnitType buildingType) {
 		
-		listOfEnemyBuildings = 
-				CodePattern.removeAllIntFromList(listOfEnemyBuildings, buildingID);	
+		if(listOfEnemyBuildings.contains(buildingID)) {
+			listOfEnemyBuildings.remove(buildingID); 
+		}
+		//listOfEnemyBuildings = 
+		//		CodePattern.removeAllIntFromList(listOfEnemyBuildings, buildingID);	
 		
 		if (buildingType.canAttack()) {
 			List<Integer> buildingList2 = enemyDefenseStructureMap.get(buildingType);
@@ -528,8 +533,11 @@ public class Site {
 
 	private void removeOwnBuilding(int buildingID, UnitType buildingType) {
 		
-		listOfOwnBuildings = 
-				CodePattern.removeIntFromList(listOfOwnBuildings,buildingID);
+		if(listOfOwnBuildings.contains(buildingID)) {
+			listOfOwnBuildings.remove(buildingID); 
+		}
+		//listOfOwnBuildings = 
+		//		CodePattern.removeIntFromList(listOfOwnBuildings,buildingID);
 		//for (int i = 0; i < listOfOwnBuildings.size(); i++) {
 		//	if (listOfOwnBuildings.get(i)==buildingID) {
 		//		listOfOwnBuildings.remove(i); 
@@ -584,10 +592,10 @@ public class Site {
 	
 	private void removeRefinery(int resourceID) {
 		if (gasIDToWorkerListsMap.get(resourceID) != null) {
-			List<Integer> workerList = gasIDToWorkerListsMap.get(resourceID);
-			for (int i = 0; i<workerList.size(); i++){
+			Set<Integer> workerList = gasIDToWorkerListsMap.get(resourceID);
+			for (int i : workerList){
 				// instead of replace ("null" the set to be cheaper)
-				workerIDToGasIDMap.replace(workerList.get(i),null); 
+				workerIDToGasIDMap.replace(i,null); 
 			}
 			// gasID's worker list is nulled. .  
 			// too computationally intensive? 
@@ -608,8 +616,9 @@ public class Site {
 			mineralIDToWorkerListsMap.replace(resourceID, workerList);
 		}else if (workerIDToGasIDMap.get(workerID)!=null){
 				resourceID = workerIDToGasIDMap.get(workerID);
-				List<Integer> workerList = gasIDToWorkerListsMap.get(resourceID);
-				workerList = CodePattern.removeAllIntFromList(workerList, workerID);
+				Set<Integer> workerList = gasIDToWorkerListsMap.get(resourceID);
+				workerList.remove(workerID); 
+				//workerList = CodePattern.removeAllIntFromList(workerList, workerID);
 				
 				numberOfGasWorkers = numberOfGasWorkers - 1; 
 				
@@ -764,18 +773,19 @@ public class Site {
 	}
 	
 	private void updatePlayerBuildingMap(Game game, Unit unit) {
-		List<Integer> list; 
+		Set<Integer> set; 
 		int playerID = unit.getPlayer().getID(); 
-		list = playerBuildingMap.get(playerID);
+		set = playerBuildingMap.get(playerID);
 		
 		if (unit.exists()) {
-			if (!list.contains(unit.getID())) {
-				list.add(unit.getID()); 
+			if (!set.contains(unit.getID())) {
+				set.add(unit.getID()); 
 			}
 		}else {
-			list = CodePattern.removeAllIntFromList(list, unit.getID()); 
+			set.remove(unit.getID()); 
+			//list = CodePattern.removeAllIntFromList(list, unit.getID()); 
 		}
-		playerBuildingMap.replace(playerID, list);
+		playerBuildingMap.replace(playerID, set);
 	}
 	
 	public void updateResourceCount(Game game) {

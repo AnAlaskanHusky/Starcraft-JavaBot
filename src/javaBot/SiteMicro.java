@@ -27,6 +27,29 @@ public class SiteMicro {
 		
 	}
 	
+	public static void addWorkerToResourceMapSet(HashMap<Integer,Set<Integer>> resourceIDToWorkerListMap,
+			HashMap<Integer,Integer> workerIDToResourceMap, int workerID, int resourceID){
+		
+		if (!workerIDToResourceMap.containsKey(workerID)) {			
+			workerIDToResourceMap.put(workerID, resourceID);		
+		}else {
+			workerIDToResourceMap.replace(workerID, resourceID);
+		}
+		
+		if(resourceIDToWorkerListMap.containsKey(resourceID)) {
+			Set<Integer> workerIDList = resourceIDToWorkerListMap.get(resourceID);
+			if (!workerIDList.contains(workerID)) {
+				workerIDList.add(workerID);
+				resourceIDToWorkerListMap.replace(resourceID, workerIDList);
+			}
+		}else {
+			Set<Integer> workerIDList = new HashSet<Integer>();
+			workerIDList.add(workerID); 
+			resourceIDToWorkerListMap.put(resourceID, workerIDList); 			
+		}
+		
+	}
+	
 	public static void removeWorkerFromResourceMap(HashMap<Integer,List<Integer>> resourceIDToWorkerListMap,
 			HashMap<Integer,Integer> workerIDToResourceMap, int workerID) {
 		
@@ -42,4 +65,24 @@ public class SiteMicro {
 			}
 		}		
 	}
+	
+	public static void removeWorkerFromResourceMapSet(HashMap<Integer,Set<Integer>> resourceIDToWorkerListMap,
+			HashMap<Integer,Integer> workerIDToResourceMap, int workerID) {
+		
+		if (workerIDToResourceMap.containsKey(workerID)) {
+			if (workerIDToResourceMap.get(workerID) != null) {
+				int resourceID = workerIDToResourceMap.get(workerID);
+				
+				if(resourceIDToWorkerListMap.containsKey(resourceID)) {
+					Set<Integer> workerIDList = resourceIDToWorkerListMap.get(resourceID);
+					if(workerIDList.contains(workerID)) {
+						workerIDList.remove(workerID); 
+					}
+				}
+				
+				workerIDToResourceMap.replace(workerID, null);
+			}
+		}		
+	}
+	
 }
