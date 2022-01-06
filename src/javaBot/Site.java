@@ -576,18 +576,7 @@ public class Site {
 
 	private void removeMineral(int resourceID) {
 		CodePattern.removeListFromHashMaps(mineralIDToWorkerListsMap, workerIDToMineralIDMap, resourceID);
-		//mineralPatches = CodePattern.removeIntFromList(mineralPatches, resourceID); 
 		mineralPatches.remove(resourceID); 
-		/*
-		List<Integer> workerList = mineralIDToWorkerListsMap.get(resourceID);
-		for (int i = 0; i<workerList.size(); i++){
-			// instead of replace ("null" the set to be cheaper)
-			workerIDToMineralIDMap.replace(workerList.get(i),null); 
-		}
-		// is it a good idea to remove the old mineral list? 
-		// too computationally intensive? 
-		mineralIDToWorkerListsMap.remove(resourceID);
-		*/	
 	}
 	
 	private void removeRefinery(int resourceID) {
@@ -757,7 +746,7 @@ public class Site {
 		}
 		
 		if (unit.getType().isBuilding()) {
-			updatePlayerBuildingMap(game, unit);
+			updatePlayerBuildingMap(unit);
 			if(!unit.exists()) {
 				updateSiteOwner(game);
 			}else {
@@ -772,7 +761,7 @@ public class Site {
 		explored = true; 
 	}
 	
-	private void updatePlayerBuildingMap(Game game, Unit unit) {
+	private void updatePlayerBuildingMap(Unit unit) {
 		Set<Integer> set; 
 		int playerID = unit.getPlayer().getID(); 
 		set = playerBuildingMap.get(playerID);
