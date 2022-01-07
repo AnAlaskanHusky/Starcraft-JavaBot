@@ -219,7 +219,7 @@ public class MacroEconomyNew {
 				
 				 
 				siteIDToNumberOfMineralWorkers.replace(siteNumber,site.getNumberOfMineralWorkers());
-				siteIDToNumberOfGasWorkers.replace(siteNumber,site.getNumberOfGasWorkers());
+				siteIDToNumberOfGasWorkers.replace(siteNumber,site.numberOfGasWorkers());
 				
 				// move to "update"
 				siteIDToDesiredNumberOfWorkers.replace(siteNumber, site.getDesiredNumberOfWorkers());
@@ -245,7 +245,7 @@ public class MacroEconomyNew {
 					desiredGlobalNumberOfWorkers = desiredMaxNumberOfWorkers;
 				}
 				
-				site.maintainActivity(game, buildOrder);
+				site.maintainActivity(game, gameStatus, buildOrder);
 				
 				if (gameStage!="early") {
 					if (site.getNumberOfGasGeysers() - site.getNumberOfRefineries() > 0) {
@@ -376,18 +376,20 @@ public class MacroEconomyNew {
 						if (site2.getOwnerID()==game.self().getID()) {
 							numOfAdditionalWorkersNeeded = site2.getDesiredNumberOfWorkers() - site2.getNumberOfWorkers();
 							//for (int k = 0; k < site1.idleWorkersList().size(); k++) {
-							for (int workerID : site1.idleWorkersList()) {
-								if (numOfAdditionalWorkersNeeded>0 && numOfWorkersToReassign>0) {
-									//workerID = k;
-									site1.unassignWorkerFromSite(game.getUnit(workerID));
-									numOfWorkersToReassign = numOfWorkersToReassign - 1; 
-									site2.assignWorkerToSite(workerID);
-									//game.getUnit(workerID).move(new Position(site2.getLocation()));
-									numOfAdditionalWorkersNeeded = numOfAdditionalWorkersNeeded - 1;
-								}else {
-									break; 
+							if (numOfWorkersToReassign>0) {
+								for (int workerID : site1.idleWorkersList()) {
+									if (numOfAdditionalWorkersNeeded>0) { //&& numOfWorkersToReassign>0) {
+										//workerID = k;
+										site1.unassignWorkerFromSite(game.getUnit(workerID));
+										numOfWorkersToReassign = numOfWorkersToReassign - 1; 
+										site2.assignWorkerToSite(workerID);
+										//game.getUnit(workerID).move(new Position(site2.getLocation()));
+										numOfAdditionalWorkersNeeded = numOfAdditionalWorkersNeeded - 1;
+									}else {
+										break; 
+									}
+									
 								}
-								
 							}
 						}
 					}else {

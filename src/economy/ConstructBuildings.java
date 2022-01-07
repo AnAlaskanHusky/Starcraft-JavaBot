@@ -116,10 +116,8 @@ public class ConstructBuildings {
 				//gameMaps.occupySpace(unitType, buildTile); 
 				gameMaps.reserveSpace(unitType, buildTile, workerID);
 				worker.build(unitType,buildTile);
-				referenceSite.updateWorkerOnResourceStatus(workerID);
-				if (unitType.isRefinery()) {
-					referenceSite.assignWorkerToRefinery(game, worker, buildTile); 
-				}
+				//referenceSite.updateWorkerOnResourceStatus(workerID);
+
 			}
 		}
 		

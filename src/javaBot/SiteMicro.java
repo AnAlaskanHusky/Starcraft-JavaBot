@@ -80,7 +80,7 @@ public class SiteMicro {
 					}
 				}
 				
-				workerIDToResourceMap.replace(workerID, null);
+				workerIDToResourceMap.remove(workerID);
 			}
 		}		
 	}

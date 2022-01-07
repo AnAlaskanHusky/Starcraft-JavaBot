@@ -15,6 +15,7 @@ public class Visualization {
 		MacroEconomyNew macroEconomyNew = strategy.getMacroEconomy();
 		boolean[][] buildableLocations = gameMaps.getBuildableLocations();
 		int[][] reservedLocations = gameMaps.getReservedLocations();
+		
 		//Unit unit; 
 		int row0 = 0; 
 		int rows = 0;
@@ -51,7 +52,7 @@ public class Visualization {
         	}
         }
         baseOwnership(game, gameMaps); 
-        //siteInfo(game, gameMaps, gameMaps.getStartingSite()); 
+        siteInfo(game, gameMaps, gameMaps.getStartingSite()); 
         
 
         game.drawTextScreen(20,10, "Clock: " + game.elapsedTime());
@@ -66,8 +67,15 @@ public class Visualization {
         game.drawTextScreen(20, 90, "Game Stage: " + strategy.getGameStage());
         game.drawTextScreen(20, 100, "Expansion Status: " + strategy.getExpandStatus());
         game.drawTextScreen(20, 110, "Marines: " + strategy.getMilitary().getUnitTypeCount(UnitType.Terran_Marine));
-
         
+        int workerID2; 
+        for (int i = 0; i < strategy.getBuildOrder().getBuildingQueueLength(); i++) {
+        	workerID2 = strategy.getBuildOrder().getAssignedWorker(i);
+        	if (workerID2 > -1 ) {
+        		game.drawCircleMap(game.getUnit(workerID2).getPosition(), 14, Color.White);
+        	}
+        }
+         
 	}
 
 	private void baseOwnership(Game game, GameMaps gameMaps) {
@@ -89,10 +97,11 @@ public class Visualization {
         	}
         	
         
-            game.drawTextScreen(370, (40+ 10*(i+1)), "Site " + site.getSiteNumber() + ": " + owner + " " + site.getOwnerID());
-            game.drawTextScreen(460, (40+ 10*(i+1)), "Minerals " + site.getNumberOfMineralPatches());
-            game.drawTextScreen(530, (40+ 10*(i+1)), "Workers " + site.getNumberOfWorkers());
+            game.drawTextScreen(350, (40+ 10*(i+1)), "Site " + site.getSiteNumber() + ": " + owner + " " + site.getOwnerID());
+            game.drawTextScreen(445, (40+ 10*(i+1)), "Workers " + site.getNumberOfWorkers());
 
+            game.drawTextScreen(510, (40+ 10*(i+1)), "Minerals " + site.getNumberOfMineralWorkers());
+            game.drawTextScreen(570, (40+ 10*(i+1)), "Gas " + site.numberOfGasWorkers());
         }
 	}
 	
@@ -116,7 +125,7 @@ public class Visualization {
 	        			activity = "unknown";              					
 	        		}           		
 	        		
-	        		game.drawTextScreen(350, (10+ 10*(j+1)), "Worker " + workerID + ": " + activity);
+	        		game.drawTextScreen(250, (10+ 10*(j+1)), "Worker " + workerID + ": " + activity);
 	        		game.drawCircleMap(game.getUnit(workerID).getPosition(), 12, Color.Cyan);
         		}
         	}
