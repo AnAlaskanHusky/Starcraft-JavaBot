@@ -50,8 +50,6 @@ public class CodePattern {
 	}
 	
 	public static int findDifferentIntFromSet(Set<Integer> set, int val) {
-		Random random = new Random();
-		int startingPoint = random.nextInt(set.size());		
 		
 		for (int i : set) {
 			if (i !=val) {
@@ -125,4 +123,16 @@ public class CodePattern {
 		
 	}
 	
+	public static void removeListFromHashMapSet(HashMap<Integer,Set<Integer>> hashMap1, 
+			HashMap<Integer,Integer> hashMap2, int hashMap1Value) {
+		
+		Set<Integer> set = hashMap1.get(hashMap1Value); 
+		
+		for (int map2Key : set) { 
+			hashMap2.replace(map2Key,null);
+		}		
+		 
+		hashMap1.replace(hashMap1Value, null); 
+		
+	}
 }

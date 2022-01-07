@@ -333,7 +333,7 @@ public class MacroEconomyNew {
 		int workersInTraining = buildOrder.numberOfUnitQueued(UnitType.Terran_SCV); 		
 		int numOfAdditionalWorkersNeeded = 0; 
 		int numOfWorkersToReassign = 0;
-		int workerID; 
+		//int workerID; 
 		int newTrainingRequests = 0; 
 		
 		for (int i = 0; i < gameMaps.getNumberOfSites() - 1; i++) {
@@ -346,9 +346,10 @@ public class MacroEconomyNew {
 						site2 = gameMaps.getSite(j);
 						if (site2.getOwnerID()==game.self().getID()) {
 							if(site2.getNumberOfIdleWorkers()>0) {
-								for (int k = 0; k < site2.idleWorkersList().size(); k++) {
+								for (int workerID : site2.idleWorkersList()) {
+								//for (int k = 0; k < site2.idleWorkersList().size(); k++) {
 									if (numOfAdditionalWorkersNeeded>0) {
-										workerID = site2.idleWorkersList().get(k);
+										//workerID = k;
 										site2.unassignWorkerFromSite(game.getUnit(workerID));
 										site1.assignWorkerToSite(workerID);
 										//game.getUnit(workerID).move(new Position(site1.getLocation())); 
@@ -374,10 +375,10 @@ public class MacroEconomyNew {
 						site2 = gameMaps.getSite(j);
 						if (site2.getOwnerID()==game.self().getID()) {
 							numOfAdditionalWorkersNeeded = site2.getDesiredNumberOfWorkers() - site2.getNumberOfWorkers();
-							for (int k = 0; k < site1.idleWorkersList().size(); k++) {
-								
+							//for (int k = 0; k < site1.idleWorkersList().size(); k++) {
+							for (int workerID : site1.idleWorkersList()) {
 								if (numOfAdditionalWorkersNeeded>0 && numOfWorkersToReassign>0) {
-									workerID = site1.idleWorkersList().get(k);
+									//workerID = k;
 									site1.unassignWorkerFromSite(game.getUnit(workerID));
 									numOfWorkersToReassign = numOfWorkersToReassign - 1; 
 									site2.assignWorkerToSite(workerID);

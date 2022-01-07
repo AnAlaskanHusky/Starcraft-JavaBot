@@ -22,7 +22,7 @@ public class Site {
 	private int mineralReserves = 0;
 	
 	private Set<Integer> workersList =  new HashSet<Integer>();
-	private List<Integer> idleWorkersList =  new LinkedList<Integer>();
+	private Set<Integer> idleWorkersList =  new HashSet<Integer>();
 	private int numberOfGasWorkers = 0;
 	private int numberOfMineralWorkers = 0;
 	
@@ -52,7 +52,7 @@ public class Site {
 
 	
 	// mineral -> worker, worker -> mineral
-	private HashMap<Integer,List<Integer>> mineralIDToWorkerListsMap = new HashMap<Integer,List<Integer>>();	
+	private HashMap<Integer,Set<Integer>> mineralIDToWorkerListsMap = new HashMap<Integer,Set<Integer>>();	
 	private HashMap<Integer,Integer> workerIDToMineralIDMap = new HashMap<Integer,Integer>();
 		
 	// gas -> worker, worker -> gas
@@ -113,9 +113,9 @@ public class Site {
 				
 		if(resourceUnit.getType().isMineralField()) {
 			SiteMicro.removeWorkerFromResourceMapSet(gasIDToWorkerListsMap, workerIDToGasIDMap, workerID);
-			SiteMicro.addWorkerToResourceMap(mineralIDToWorkerListsMap, workerIDToMineralIDMap, workerID, resourceID);			
+			SiteMicro.addWorkerToResourceMapSet(mineralIDToWorkerListsMap, workerIDToMineralIDMap, workerID, resourceID);			
 		}else if (resourceUnit.getType().isRefinery()) {
-			SiteMicro.removeWorkerFromResourceMap(mineralIDToWorkerListsMap, workerIDToMineralIDMap, workerID);
+			SiteMicro.removeWorkerFromResourceMapSet(mineralIDToWorkerListsMap, workerIDToMineralIDMap, workerID);
 			SiteMicro.addWorkerToResourceMapSet(gasIDToWorkerListsMap,workerIDToGasIDMap, workerID, resourceID);
 			
 		}
@@ -148,7 +148,7 @@ public class Site {
 		int workerID = -1; 
 		if (getNumberOfWorkers()>0) {
 			if (idleWorkersList.size()>0) {
-				workerID = CodePattern.findDifferentIntFromList(idleWorkersList, badID); 
+				workerID = CodePattern.findDifferentIntFromSet(idleWorkersList, badID); 
 				if (workerID > -1 && workerID != badID) {
 					if (!buildOrder.isWorkerAssigned(workerID)) {
 						if (!gameStatus.isScout(workerID)) {
@@ -275,7 +275,7 @@ public class Site {
 		return -1; 
 	}
 	
-	public List<Integer> idleWorkersList(){
+	public Set<Integer> idleWorkersList(){
 		return idleWorkersList; 
 	}
 	
@@ -403,7 +403,7 @@ public class Site {
 						//mineralIDToWorkerListsMap
 						int assignedWorkers = Integer.MAX_VALUE;
 						int resourceID = -1; 
-						for (Map.Entry<Integer,List<Integer>> set :	mineralIDToWorkerListsMap.entrySet()) {
+						for (Map.Entry<Integer,Set<Integer>> set :	mineralIDToWorkerListsMap.entrySet()) {
 							
 							if (set.getValue().size() < assignedWorkers) {
 								resourceID = set.getKey();
@@ -575,7 +575,7 @@ public class Site {
 	
 
 	private void removeMineral(int resourceID) {
-		CodePattern.removeListFromHashMaps(mineralIDToWorkerListsMap, workerIDToMineralIDMap, resourceID);
+		CodePattern.removeListFromHashMapSet(mineralIDToWorkerListsMap, workerIDToMineralIDMap, resourceID);
 		mineralPatches.remove(resourceID); 
 	}
 	
@@ -597,8 +597,9 @@ public class Site {
 		int resourceID;
 		if(workerIDToMineralIDMap.get(workerID)!=null) {
 			resourceID = workerIDToMineralIDMap.get(workerID); 
-			List<Integer> workerList = mineralIDToWorkerListsMap.get(resourceID);
-			workerList = CodePattern.removeIntFromList(workerList, workerID);
+			Set<Integer> workerList = mineralIDToWorkerListsMap.get(resourceID);
+			//workerList = CodePattern.removeIntFromList(workerList, workerID);
+			workerList.remove(workerID);
 			
 			numberOfMineralWorkers = numberOfMineralWorkers - 1; 
 			
@@ -682,7 +683,8 @@ public class Site {
 			}
 			
 			removeWorkerOrResource(unit);
-			idleWorkersList = CodePattern.removeIntFromList(idleWorkersList, workerID);
+			idleWorkersList.remove(workerID); 
+			//idleWorkersList = CodePattern.removeIntFromList(idleWorkersList, workerID);
 		}
 	}
 	
@@ -722,7 +724,7 @@ public class Site {
 				if (unit.exists()) {
 					if (!mineralPatches.contains(unitID)) {
 						mineralPatches.add(unitID); 
-						mineralIDToWorkerListsMap.put(unitID, new LinkedList<Integer>());
+						mineralIDToWorkerListsMap.put(unitID, new HashSet<Integer>());
 					}
 				}else {
 					//CodePattern.removeIntFromList(mineralPatches, unitID);
